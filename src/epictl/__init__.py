@@ -3,6 +3,6 @@
 __author__ = "Jacob Graham"
 __email__ = "jacobgraham@woosterbrush.com"
 
-from .epictl import EpiCtl
+from .client import EpiCtlClient
 
-__all__ = ["EpiCtl"]
+__all__ = ["EpiCtlClient"]

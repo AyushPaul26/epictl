@@ -1,45 +1,60 @@
-import typer
+import json
+import uuid
 
-from .epictl import EpiCtl
+import typer
+from tabulate import tabulate
+
+from .client import EpiCtlClient
 
 app = typer.Typer()
 
-# get all entities of a given type
+# epictl config-set 123e4567-e89b-12d3-a456-426614174000
 @app.command()
-def get(
-    entity_type: str = typer.Argument(..., help="The type of entity to get."),
+def config_set(
+    config_id: str = typer.Argument(..., help="The ID of the config to set as active."),
 ) -> None:
     """
-    Get all entities of the given type.
-
-    Args:
-        entity_type: The type of entity to get.
-
-    Examples:
-        epictl get boms
-        epictl get bpms
+    Set the active config.
     """
-    EpiCtl.get(entity_type)
 
-# get a full readout of a single entity of a given type
+    #set the active config
+    e = EpiCtlClient()
+    e.set_active_config(config_id)
+
+    #notify the user that the active config has been set
+    typer.echo(f"Active config set to: {config_id}")
+
+
+# epictl config-get --output json
 @app.command()
-def describe(
-    entity_type: str = typer.Argument(..., help="The type of entity to get."),
-    entity_id: str = typer.Argument(..., help="The UUID of the entity to get."),
-) -> None:
+def config_get(output: str = typer.Option("table", help="Output the configs in JSON format.")) -> None:
     """
-    Get a full readout of a single entity of the given type.
-
-    Args:
-        entity_type: The type of entity to get.
-        entity_id: The UUID of the entity to get.
-
-    Examples:
-        epictl describe boms 123e4567-e89b-12d3-a456-426614174000
-        epictl describe bpms 123e4567-e89b-12d3-a456-426614174000
+    Get the active config.
     """
-    EpiCtl.describe(entity_type, entity_id)
+    #get the configuration file contents
+    e = EpiCtlClient()
+    configs = e.get_all_configs()
 
+    #output the configs as raw json for machine consumption
+    if output == "json":
+        typer.echo(json.dumps(configs, indent=2))
+    #output the configs as a table
+    else:
+        typer.echo(tabulate(configs, headers="keys", tablefmt="grid"))
+
+# epictl delete-config 123e4567-e89b-12d3-a456-426614174000
+@app.command()
+def config_delete(config_id: str = typer.Argument(..., help="The ID of the config to delete.")) -> None:
+    """
+    Delete a config.
+    """
+    #delete the config
+    e = EpiCtlClient()
+    success = e.delete_config(config_id)
+    if success:
+        typer.echo(f"Config {config_id} deleted.")
+    else:
+        typer.echo(f"Failed to delete config {config_id}.")
 
 def main() -> None:
     app()
