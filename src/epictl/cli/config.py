@@ -1,12 +1,9 @@
-import json
-import uuid
+from . import app
+from ..client import EpiCtlClient
 
 import typer
+import json
 from tabulate import tabulate
-
-from .client import EpiCtlClient
-
-app = typer.Typer()
 
 # epictl config-set 123e4567-e89b-12d3-a456-426614174000
 @app.command()
@@ -55,19 +52,3 @@ def config_delete(config_id: str = typer.Argument(..., help="The ID of the confi
         typer.echo(f"Config {config_id} deleted.")
     else:
         typer.echo(f"Failed to delete config {config_id}.")
-
-@app.command()
-def auth_test() -> None:
-    """
-    Test the authentication credentials.
-    """
-    #test the authentication credentials
-    e = EpiCtlClient()
-    success = e.test_auth()
-    if success:
-        typer.echo("Authentication credentials are valid.")
-    else:
-        typer.echo("Authentication credentials are invalid.")
-
-def main() -> None:
-    app()
