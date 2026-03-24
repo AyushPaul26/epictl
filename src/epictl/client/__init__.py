@@ -3,8 +3,9 @@ import requests
 from .config import EpiCtlConfig
 from .queries import EpiCtlQueries
 from .mutators import EpiCtlMutators
+from .auth import EpiCtlAuth
 
-class EpiCtlClient(EpiCtlConfig, EpiCtlQueries, EpiCtlMutators):
+class EpiCtlClient(EpiCtlConfig, EpiCtlQueries, EpiCtlMutators, EpiCtlAuth):
 
     def __init__(self) -> None:
         """
@@ -21,7 +22,8 @@ class EpiCtlClient(EpiCtlConfig, EpiCtlQueries, EpiCtlMutators):
                     "username": "admin",
                     "password": "password"
                     "api_key": "123e4567-e89b-12d3-a456-426614174000"
-                }
+                },
+                ...
             ]
         }
         """
@@ -40,6 +42,9 @@ class EpiCtlClient(EpiCtlConfig, EpiCtlQueries, EpiCtlMutators):
         #create a session for connection pooling and cookie persistence
         self.session = requests.Session()
         self.session.auth = (self.config["username"], self.config["password"])
+        # Epicor Cloud / REST v2: X-API-Key is required on every call.
+        # Do NOT send API key as Bearer — Bearer must be an access token from
+        # TokenResource.svc (Basic on token endpoint, or IdP/Entra per tenant).
         self.session.headers.update({
             "X-API-Key": self.config["api_key"],
             "Content-Type": "application/json",

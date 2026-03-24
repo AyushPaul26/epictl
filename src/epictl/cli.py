@@ -56,5 +56,18 @@ def config_delete(config_id: str = typer.Argument(..., help="The ID of the confi
     else:
         typer.echo(f"Failed to delete config {config_id}.")
 
+@app.command()
+def auth_test() -> None:
+    """
+    Test the authentication credentials.
+    """
+    #test the authentication credentials
+    e = EpiCtlClient()
+    success = e.test_auth()
+    if success:
+        typer.echo("Authentication credentials are valid.")
+    else:
+        typer.echo("Authentication credentials are invalid.")
+
 def main() -> None:
     app()
