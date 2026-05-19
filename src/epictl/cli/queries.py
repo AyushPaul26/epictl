@@ -63,6 +63,12 @@ def describe(
         typer.echo(f"Error getting entity: {e}")
         raise typer.Exit(1)
 
+
+    #set entries: body, thumbnail to empty strings
+    for entry in entity[1]:
+        entry["Body"] = ""
+        entry["Thumbnail"] = ""
+
     #output the entity
     if output == "json":
         #try to echo it as json
@@ -73,8 +79,12 @@ def describe(
             raise typer.Exit(1)
     else:
         #try to echo it as a table
-        try:
-            typer.echo(tabulate(entity, headers="keys", tablefmt="grid"))
+        try:    
+            print("Business Object")
+            typer.echo(tabulate(entity[0], headers="keys", tablefmt="grid"))
+            print("\n")
+            print("Business Object Directive (BPMs)")
+            typer.echo(tabulate(entity[1], headers="keys", tablefmt="grid"))
         except Exception as e:
             typer.echo(f"Error outputting entity as table: {e}")
             raise typer.Exit(1)

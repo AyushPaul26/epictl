@@ -17,13 +17,12 @@ class EpiCtlQueries:
             epictl get boms
             epictl get bpms
         """
-        #TODO: implement this
 
         # output array of dictionaries
         results: list[dict] = []
 
         # add the context header to the session
-        match entity_typ.tolower():
+        match entity_type.lower():
             case "boms":
                 self.session.headers["Context"] = json.dumps(BOM_CONTEXT_HEADER)
                 payload = BOM_PAYLOAD
@@ -57,11 +56,6 @@ class EpiCtlQueries:
             raise Exception(f"Failed to get entities: {response.status_code} {response.text}")
     
 
-        # print the results as a table, for debugging purposes
-        table = Table("BpMethodCode", "Name")
-        for bo in results:
-            table.add_row(bo["BpMethodCode"], bo["Name"])
-        console.print(table)
 
         return results
 
@@ -72,10 +66,21 @@ class EpiCtlQueries:
             entity_type: The type of entity to get.
             entity_id: The UUID of the entity to get.
         """
-        #TODO: implement this
-        print(f"TODO: Implement describe for {entity_type} {entity_id}")
-        return {
-            "entity_type": entity_type,
-            "entity_id": entity_id,
-            "status": "not implemented",
-        }
+
+        entities = self.get(entity_type)
+
+        # find the entity in the list of entities
+        entity = next((e for e in entities if e["SysRowID"] == entity_id), None)
+        if entity is None:
+            raise Exception(f"Entity {entity_id} not found")
+
+        # get the BPMs for the business object
+        response = self.session.get(
+            f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/GetByID?source={entity['Source']}&bpMethodCode={entity['BpMethodCode']}",
+        )
+        if response.status_code != 200:
+                raise Exception(f"Failed to get entity: {response.status_code} {response.text}")
+        
+        result = response.json()['returnObj']['BpDirective']
+        
+        return [[entity], result]
