@@ -108,3 +108,6 @@ ENV/
 #input/output files
 in/
 out/
+
+# debug test files
+test.txt

@@ -12,7 +12,7 @@ def update(
     entity_id: str,
     name: str = typer.Option(..., help="The name of the entity."),
     group: str = typer.Option(..., help="The group of the entity."),
-    #todo: more fields will need to be added here, to update other aspects of the entity
+    #TODO: more fields will need to be added here, to update other aspects of the entity
 ) -> None:
     """Update an existing entity of the given type.
     """
