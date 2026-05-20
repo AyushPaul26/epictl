@@ -45,6 +45,7 @@ def get(
 def describe(
     entity_type: str, 
     entity_id: str, 
+    bpm_id: str = typer.Option(None, help="The ID of the BPM to get."),
     output: str = typer.Option("table", help="Output the entity in JSON format.")
 ) -> None:
     """Get a full readout of a single entity of the given type.
@@ -55,10 +56,10 @@ def describe(
         output: The output format to use.
     """
     e = EpiCtlClient()
-
+    
     #get the entity
     try:
-        entity = e.describe(entity_type, entity_id)
+        entity = e.describe(entity_type, entity_id, bpm_id)
     except Exception as e:
         typer.echo(f"Error getting entity: {e}")
         raise typer.Exit(1)
@@ -80,11 +81,13 @@ def describe(
     else:
         #try to echo it as a table
         try:    
-            print("Business Object")
-            typer.echo(tabulate(entity[0], headers="keys", tablefmt="grid"))
-            print("\n")
-            print("Business Object Directive (BPMs)")
-            typer.echo(tabulate(entity[1], headers="keys", tablefmt="grid"))
+            if entity[0]:
+                print("Business Object")
+                typer.echo(tabulate(entity[0], headers="keys", tablefmt="grid"))
+                print("\n")
+            if entity[1]:
+                print("Business Object Directive (BPMs)")
+                typer.echo(tabulate(entity[1], headers="keys", tablefmt="grid"))
         except Exception as e:
             typer.echo(f"Error outputting entity as table: {e}")
             raise typer.Exit(1)
