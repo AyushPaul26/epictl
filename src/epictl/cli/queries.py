@@ -45,7 +45,7 @@ def get(
 def describe(
     entity_type: str, 
     entity_id: str, 
-    bpm_id: str = typer.Option(None, help="The ID of the BPM to get."),
+    aux_id: str = typer.Option(None, "--bom-id", help="The ID of the BOM to get."),
     output: str = typer.Option("table", help="Output the entity in JSON format.")
 ) -> None:
     """Get a full readout of a single entity of the given type.
@@ -53,13 +53,14 @@ def describe(
     Args:
         entity_type: The type of entity to get.
         entity_id: The ID of the entity to get.
+        aux_id: The ID of the BOM to get. (--bom-id <bom_id>)
         output: The output format to use.
     """
     e = EpiCtlClient()
-    
+
     #get the entity
     try:
-        entity = e.describe(entity_type, entity_id, bpm_id)
+        entity = e.describe(entity_type, entity_id, aux_id)
     except Exception as e:
         typer.echo(f"Error getting entity: {e}")
         raise typer.Exit(1)
