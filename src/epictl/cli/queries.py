@@ -36,7 +36,8 @@ def get(
     else:
         #try to echo it as a table
         try:
-            typer.echo(tabulate(entities, headers="keys", tablefmt="grid"))
+            typer.echo(tabulate(entities, headers="keys", tablefmt="fancy_grid", numalign="center",
+    stralign="left", maxcolwidths=50))
         except Exception as e:
             typer.echo(f"Error outputting entities as table: {e}")
             raise typer.Exit(1)
@@ -84,11 +85,13 @@ def describe(
         try:    
             if entity[0]:
                 print("Business Object")
-                typer.echo(tabulate(entity[0], headers="keys", tablefmt="grid"))
+                typer.echo(tabulate(entity[0], headers="keys", tablefmt="fancy_grid", numalign="center",
+    stralign="left", maxcolwidths=50))
                 print("\n")
             if entity[1]:
                 print("Business Object Directive (BPMs)")
-                typer.echo(tabulate(entity[1], headers="keys", tablefmt="grid"))
+                typer.echo(tabulate(entity[1], headers="keys", tablefmt="fancy_grid", numalign="center",
+    stralign="left", maxcolwidths=50))
         except Exception as e:
             typer.echo(f"Error outputting entity as table: {e}")
             raise typer.Exit(1)
