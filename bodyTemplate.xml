@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-16"?>
+<DirectiveDefinition2
+    xmlns="clr-namespace:Ice.Lib.Bpm.Model;assembly=Ice.Lib.Bpm.Shared"
+    xmlns:icbb="clr-namespace:Ice.Contracts.BO.BpMethod;assembly=Ice.Contracts.BO.BpMethod"
+    xmlns:ilbma="clr-namespace:Ice.Lib.Bpm.Model.Actions;assembly=Ice.Lib.Bpm.Shared"
+    xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    AdditionalUsings=""
+    Version="3">
+  <DirectiveDefinition2.AdditionalReferences>
+    <scg:List x:TypeArguments="icbb:ReferencesGroup" Capacity="0" />
+  </DirectiveDefinition2.AdditionalReferences>
+  <DirectiveDefinition2.Nodes>
+    <x:Reference>__ReferenceID0</x:Reference>
+  </DirectiveDefinition2.Nodes>
+  <DirectiveDefinition2.StartNode>
+    <DirectiveStep
+        Next="{x:Null}"
+        x:Name="__ReferenceID0"
+        DisplayName="Execute Custom Code 0"
+        Id="323521b0-cd6e-4b61-b617-d5e3e17dbe6b">
+      <DirectiveStep.Action>
+        <ilbma:CustomCodeAction
+            Code="string example = &quot;example var&quot;;&#xD;&#xA;int variable = 1;&#xD;&#xA;int variable2 = 2;"
+            ExecutionRule="OnceForAllMatching"
+            Id="0"
+            IsAsync="False"
+            PrimaryTable="ds.OrderHed"
+            RecordMode="Nothing"
+            TerminateOnError="False"
+            ValidationState="Valid" />
+      </DirectiveStep.Action>
+      <DirectiveStep.VisualProperties>
+        <VisualPropertiesStorage>
+          <x:Int64 x:Key="ElementX">195</x:Int64>
+          <x:Int64 x:Key="ElementY">95</x:Int64>
+          <LinkProperties
+              x:Key="ExitLink"
+              DestinationConnectorId="-1"
+              SourceConnectorId="-1" />
+        </VisualPropertiesStorage>
+      </DirectiveStep.VisualProperties>
+    </DirectiveStep>
+  </DirectiveDefinition2.StartNode>
+  <DirectiveDefinition2.Variables>
+    <scg:List x:TypeArguments="DirectiveVariable2" Capacity="0" />
+  </DirectiveDefinition2.Variables>
+  <DirectiveDefinition2.VisualProperties>
+    <VisualPropertiesStorage>
+      <x:Int64 x:Key="ElementX">10</x:Int64>
+      <x:Int64 x:Key="ElementY">10</x:Int64>
+      <x:Int64 x:Key="Ice.UI.Bpm.Widgets.CustomCodeActionPluginInstanceCounter">1</x:Int64>
+      <LinkProperties
+          x:Key="ExitLink"
+          DestinationConnectorId="7"
+          SourceConnectorId="10">
+        <LinkProperties.Points>
+          <Point>125,55</Point>
+          <Point>145,55</Point>
+          <Point>180,55</Point>
+          <Point>180,140</Point>
+          <Point>200,140</Point>
+        </LinkProperties.Points>
+      </LinkProperties>
+    </VisualPropertiesStorage>
+  </DirectiveDefinition2.VisualProperties>
+</DirectiveDefinition2>
+
+
+
+
+
+
+
+########################################################################################################################
+
+
+
+########################################################################################################################
+
+
+
+
+<DirectiveDefinition2
+  xmlns="clr-namespace:Ice.Lib.Bpm.Model;assembly=Ice.Lib.Bpm.Shared"
+  xmlns:icbb="clr-namespace:Ice.Contracts.BO.BpMethod;assembly=Ice.Contracts.BO.BpMethod"
+  xmlns:ilbma="clr-namespace:Ice.Lib.Bpm.Model.Actions;assembly=Ice.Lib.Bpm.Shared"
+  xmlns:ilbmc="clr-namespace:Ice.Lib.Bpm.Model.Conditions;assembly=Ice.Lib.Bpm.Shared"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  AdditionalUsings=""
+  Version="3">
+
+  <DirectiveDefinition2.AdditionalReferences>
+    <scg:List x:TypeArguments="icbb:ReferencesGroup" Capacity="0" />
+  </DirectiveDefinition2.AdditionalReferences>
+
+  <DirectiveDefinition2.Nodes>
+    <x:Reference>__ReferenceID0</x:Reference>
+    <x:Reference>__ReferenceID1</x:Reference>
+    <x:Reference>__ReferenceID2</x:Reference>
+  </DirectiveDefinition2.Nodes>
+
+  <DirectiveDefinition2.StartNode>
+    <!-- Condition 0: OTSAddress1 changed -->
+    <DirectiveCondition
+      False="{x:Null}"
+      x:Name="__ReferenceID0"
+      DisplayName="Condition 0"
+      Id="8a371987-873f-421e-84a9-4e2b0b7fc644">
+      <DirectiveCondition.Condition>
+        <ConditionBlock>
+          <ConditionBlock.Items>
+            <ConditionBlockItem Operator="None" Postfix="" Prefix="">
+              <ConditionBlockItem.Condition>
+                <ilbmc:FieldChangedCondition
+                  FromValue="{x:Null}"
+                  ToValue="{x:Null}"
+                  VisualProperties="{x:Null}"
+                  Id="0"
+                  ValidationState="Valid">
+                  <ilbmc:FieldChangedCondition.Field>
+                    <ColumnInfo
+                      ColumnName="OTSAddress1"
+                      DataType="System.String"
+                      IsExtensionTable="False"
+                      IsUd="False"
+                      TableName="ds.OrderHed"
+                      TableRowTypeName="Erp.Tablesets.OrderHedRow" />
+                  </ilbmc:FieldChangedCondition.Field>
+                </ilbmc:FieldChangedCondition>
+              </ConditionBlockItem.Condition>
+            </ConditionBlockItem>
+          </ConditionBlock.Items>
+        </ConditionBlock>
+      </DirectiveCondition.Condition>
+
+      <DirectiveCondition.True>
+        <!-- Condition 1: OTSCountryNum = 0 OR OTSContact = "" (both Changed) -->
+        <DirectiveCondition
+          False="{x:Null}"
+          x:Name="__ReferenceID1"
+          DisplayName="Condition 1"
+          Id="5e489186-f0d2-4480-8895-0f4d009eb007">
+          <DirectiveCondition.Condition>
+            <ConditionBlock>
+              <ConditionBlock.Items>
+                <ConditionBlockItem Operator="None" Postfix="" Prefix="">
+                  <ConditionBlockItem.Condition>
+                    <ilbmc:FieldCondition
+                      VisualProperties="{x:Null}"
+                      Filter="Changed"
+                      Id="0"
+                      Operator="EqualsTo"
+                      ValidationState="Valid">
+                      <ilbmc:FieldCondition.Expression>
+                        <ExpressionDefinition Text="0">
+                          <ExpressionDefinition.TableParameters>
+                            <scg:List x:TypeArguments="TableParameter" Capacity="0" />
+                          </ExpressionDefinition.TableParameters>
+                        </ExpressionDefinition>
+                      </ilbmc:FieldCondition.Expression>
+                      <ilbmc:FieldCondition.Field>
+                        <ColumnInfo
+                          ColumnName="OTSCountryNum"
+                          DataType="System.Int32"
+                          IsExtensionTable="False"
+                          IsUd="False"
+                          TableName="ds.OrderHed"
+                          TableRowTypeName="Erp.Tablesets.OrderHedRow" />
+                      </ilbmc:FieldCondition.Field>
+                    </ilbmc:FieldCondition>
+                  </ConditionBlockItem.Condition>
+                </ConditionBlockItem>
+
+                <ConditionBlockItem Operator="Or" Postfix="" Prefix="">
+                  <ConditionBlockItem.Condition>
+                    <ilbmc:FieldCondition
+                      VisualProperties="{x:Null}"
+                      Filter="Changed"
+                      Id="0"
+                      Operator="EqualsTo"
+                      ValidationState="Valid">
+                      <ilbmc:FieldCondition.Expression>
+                        <ExpressionDefinition Text="&quot;&quot;">
+                          <ExpressionDefinition.TableParameters>
+                            <scg:List x:TypeArguments="TableParameter" Capacity="0" />
+                          </ExpressionDefinition.TableParameters>
+                        </ExpressionDefinition>
+                      </ilbmc:FieldCondition.Expression>
+                      <ilbmc:FieldCondition.Field>
+                        <ColumnInfo
+                          ColumnName="OTSContact"
+                          DataType="System.String"
+                          IsExtensionTable="False"
+                          IsUd="False"
+                          TableName="ds.OrderHed"
+                          TableRowTypeName="Erp.Tablesets.OrderHedRow" />
+                      </ilbmc:FieldCondition.Field>
+                    </ilbmc:FieldCondition>
+                  </ConditionBlockItem.Condition>
+                </ConditionBlockItem>
+              </ConditionBlock.Items>
+            </ConditionBlock>
+          </DirectiveCondition.Condition>
+
+          <DirectiveCondition.True>
+            <!-- Raise Exception 0 -->
+            <DirectiveStep
+              Next="{x:Null}"
+              x:Name="__ReferenceID2"
+              DisplayName="Raise Exception 0"
+              Id="7f1e7c0b-8a7a-4470-bf76-6fa7ee2cc91e">
+              <DirectiveStep.Action>
+                <ilbma:RaiseExceptionAction
+                  ExecutionRule="OnceForAllMatching"
+                  Id="0"
+                  MessageType="Error"
+                  Name="MyMessage"
+                  PrimaryTable="ds.OrderHed"
+                  TerminateOnError="True"
+                  ValidationState="Valid">
+                  <ilbma:RaiseExceptionAction.StructuredText>
+                    <StructuredMessage>
+                      <StructuredMessage.Items>
+                        <x:String>Country and contact are required when entering a one-time ship address</x:String>
+                      </StructuredMessage.Items>
+                    </StructuredMessage>
+                  </ilbma:RaiseExceptionAction.StructuredText>
+                </ilbma:RaiseExceptionAction>
+              </DirectiveStep.Action>
+              <DirectiveStep.VisualProperties>
+                <VisualPropertiesStorage>
+                  <x:Int64 x:Key="ElementX">175</x:Int64>
+                  <x:Int64 x:Key="ElementY">300</x:Int64>
+                  <LinkProperties x:Key="ExitLink" DestinationConnectorId="-1" SourceConnectorId="-1" />
+                </VisualPropertiesStorage>
+              </DirectiveStep.VisualProperties>
+            </DirectiveStep>
+          </DirectiveCondition.True>
+
+          <DirectiveCondition.VisualProperties>
+            <VisualPropertiesStorage>
+              <x:Int64 x:Key="ElementX">335</x:Int64>
+              <x:Int64 x:Key="ElementY">185</x:Int64>
+              <LinkProperties x:Key="TrueExitLink" DestinationConnectorId="1" SourceConnectorId="7">
+                <LinkProperties.Points>
+                  <Point>340,230</Point>
+                  <Point>320,230</Point>
+                  <Point>235,230</Point>
+                  <Point>235,295</Point>
+                  <Point>235,315</Point>
+                </LinkProperties.Points>
+              </LinkProperties>
+              <LinkProperties x:Key="FalseExitLink" DestinationConnectorId="-1" SourceConnectorId="-1" />
+            </VisualPropertiesStorage>
+          </DirectiveCondition.VisualProperties>
+        </DirectiveCondition>
+      </DirectiveCondition.True>
+
+      <DirectiveCondition.VisualProperties>
+        <VisualPropertiesStorage>
+          <x:Int64 x:Key="ElementX">520</x:Int64>
+          <x:Int64 x:Key="ElementY">75</x:Int64>
+          <LinkProperties x:Key="TrueExitLink" DestinationConnectorId="1" SourceConnectorId="7">
+            <LinkProperties.Points>
+              <Point>525,120</Point>
+              <Point>505,120</Point>
+              <Point>395,120</Point>
+              <Point>395,180</Point>
+              <Point>395,200</Point>
+            </LinkProperties.Points>
+          </LinkProperties>
+          <LinkProperties x:Key="FalseExitLink" DestinationConnectorId="-1" SourceConnectorId="-1" />
+        </VisualPropertiesStorage>
+      </DirectiveCondition.VisualProperties>
+    </DirectiveCondition>
+  </DirectiveDefinition2.StartNode>
+
+  <DirectiveDefinition2.Variables>
+    <scg:List x:TypeArguments="DirectiveVariable2" Capacity="0" />
+  </DirectiveDefinition2.Variables>
+
+  <DirectiveDefinition2.VisualProperties>
+    <VisualPropertiesStorage>
+      <x:Int64 x:Key="ElementX">10</x:Int64>
+      <x:Int64 x:Key="ElementY">10</x:Int64>
+      <x:Int64 x:Key="Ice.UI.Bpm.Widgets.DecisionPluginInstanceCounter">2</x:Int64>
+      <LinkProperties x:Key="ExitLink" DestinationConnectorId="1" SourceConnectorId="10">
+        <LinkProperties.Points>
+          <Point>125,55</Point>
+          <Point>145,55</Point>
+          <Point>580,55</Point>
+          <Point>580,70</Point>
+          <Point>580,90</Point>
+        </LinkProperties.Points>
+      </LinkProperties>
+      <x:Int64 x:Key="Ice.UI.Bpm.Widgets.RaiseExceptionActionPluginInstanceCounter">1</x:Int64>
+    </VisualPropertiesStorage>
+  </DirectiveDefinition2.VisualProperties>
+</DirectiveDefinition2>

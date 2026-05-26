@@ -5,6 +5,8 @@ CONFIG_FILE_DEFAULT = {
     "configs": []
 }
 
+HOME_DIR = os.path.expanduser("~")
+
 BOM_PAYLOAD = {
    "source": "BO",
     "group": "",
@@ -109,3 +111,187 @@ BOM_CONTEXT_HEADER = {"Context":{
       ]
    }
 }
+
+
+BPM_DIRECTIVE_KEYS = [
+    "DirectiveID",
+    "Source",
+    "BpMethodCode",
+    "DirectiveType",
+    "Name",
+    "Order",
+    "IsEnabled",
+    "ReenterMax",
+    "PreventDeadloops",
+    "VisibilityScope",
+    "Company",
+    "DirectiveGroup",
+    "IsUpToDate",
+    "CGCCode",
+    "Body",
+    "Thumbnail",
+    "SysRevID",
+    "SysRowID",
+    "Description",
+    "IsProtected",
+    "DisplayOrder",
+    "CompilerDiagnostics",
+    "BitFlag",
+    "RowMod",
+]
+
+INITIAL_BPM_UPDATE_CONFIG = {
+    "BitFlag": 0,
+    "Body": None,
+    "BpMethodCode": "Erp.BO.SalesOrder.MasterUpdate",
+    "CGCCode": None,
+    "Company": "165371",
+    "CompilerDiagnostics": "",
+    "Description": "PLACEHOLDER",
+    "DirectiveGroup": "WBC",
+    "DirectiveID": "2ed382de-4264-40e0-a0fb-9907ba7d31dc",
+    "DirectiveType": 1,
+    "DisplayOrder": 0,
+    "IsEnabled": False,
+    "IsProtected": False,
+    "IsUpToDate": True,
+    "Name": "PLACEHOLDER", # update with manifest 
+    "Order": 70,
+    "PreventDeadloops": False,
+    "ReenterMax": 1000,
+    "RowMod": "A",
+    "Source": "BO",
+    "SysRevID": 0,
+    "SysRowID": "00000000-0000-0000-0000-000000000000",
+    "Thumbnail": None,
+    "VisibilityScope": 0,
+}
+
+
+MANIFEST_FILE = {
+    "version": "1.0.0",
+    "bpmConfig": {
+        "Source": "BO",
+        "BpMethodCode": "Erp.BO.SalesOrder.MasterUpdate",
+        "Name": "WBC_CalcTotalCubeAndWeight",
+        "Order": 30,
+        "IsEnabled": False,
+        "ReenterMax": 1000,
+        "PreventDeadloops": False,
+        "VisibilityScope": 0,
+        "Company": "165371",
+        "DirectiveGroup": "WBC",
+        "IsUpToDate": True,
+        "CGCCode": None,
+        "Description": None,
+        "IsProtected": False,
+        "DisplayOrder": 30,
+        "CompilerDiagnostics": "",
+        "BitFlag": 0, 
+    }
+}
+
+NOT_IN_MANIFEST = ["DirectiveID", "DirectiveType", "Body", "Thumbnail", "SysRevID", "SysRowID"]
+
+BODY_TEMPLATE = {
+    "Body": (
+        '<?xml version="1.0" encoding="utf-16"?>'
+        '<DirectiveDefinition2 AdditionalUsings="" Version="3" '
+        'xmlns="clr-namespace:Ice.Lib.Bpm.Model;assembly=Ice.Lib.Bpm.Shared" '
+        'xmlns:icbb="clr-namespace:Ice.Contracts.BO.BpMethod;assembly=Ice.Contracts.BO.BpMethod" '
+        'xmlns:ilbma="clr-namespace:Ice.Lib.Bpm.Model.Actions;assembly=Ice.Lib.Bpm.Shared" '
+        'xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" '
+        'xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">'
+        '<DirectiveDefinition2.AdditionalReferences>'
+        '<scg:List x:TypeArguments="icbb:ReferencesGroup" Capacity="0" />'
+        '</DirectiveDefinition2.AdditionalReferences>'
+        '<DirectiveDefinition2.Nodes>'
+        '<x:Reference>__ReferenceID0</x:Reference>'
+        '</DirectiveDefinition2.Nodes>'
+        '<DirectiveDefinition2.StartNode>'
+        '<DirectiveStep Next="{x:Null}" x:Name="__ReferenceID0" '
+        'DisplayName="Execute Custom Code 0" Id="323521b0-cd6e-4b61-b617-d5e3e17dbe6b">'
+        '<DirectiveStep.Action>'
+        '<ilbma:CustomCodeAction Code="" ExecutionRule="OnceForAllMatching" Id="0" '
+        'IsAsync="False" PrimaryTable="ds.OrderHed" RecordMode="Nothing" '
+        'TerminateOnError="False" ValidationState="NotConfigured" />'
+        '</DirectiveStep.Action>'
+        '<DirectiveStep.VisualProperties>'
+        '<VisualPropertiesStorage>'
+        '<x:Int64 x:Key="ElementX">195</x:Int64>'
+        '<x:Int64 x:Key="ElementY">95</x:Int64>'
+        '<LinkProperties x:Key="ExitLink" DestinationConnectorId="-1" SourceConnectorId="-1" />'
+        '</VisualPropertiesStorage>'
+        '</DirectiveStep.VisualProperties>'
+        '</DirectiveStep>'
+        '</DirectiveDefinition2.StartNode>'
+        '<DirectiveDefinition2.Variables>'
+        '<scg:List x:TypeArguments="DirectiveVariable2" Capacity="0" />'
+        '</DirectiveDefinition2.Variables>'
+        '<DirectiveDefinition2.VisualProperties>'
+        '<VisualPropertiesStorage>'
+        '<x:Int64 x:Key="ElementX">10</x:Int64>'
+        '<x:Int64 x:Key="ElementY">10</x:Int64>'
+        '<x:Int64 x:Key="Ice.UI.Bpm.Widgets.CustomCodeActionPluginInstanceCounter">1</x:Int64>'
+        '<LinkProperties x:Key="ExitLink" DestinationConnectorId="7" SourceConnectorId="10">'
+        '<LinkProperties.Points>'
+        '<Point>125,55</Point><Point>145,55</Point><Point>180,55</Point>'
+        '<Point>180,140</Point><Point>200,140</Point>'
+        '</LinkProperties.Points>'
+        '</LinkProperties>'
+        '</VisualPropertiesStorage>'
+        '</DirectiveDefinition2.VisualProperties>'
+        '</DirectiveDefinition2>'
+    ),
+}
+
+# example_body_code_update{
+#  {
+#     "Version": 3,
+#     "Nodes": [
+#         {
+#             "$type": "Ice.Lib.Bpm.Model.DirectiveStep, Ice.Lib.Bpm.Shared",
+#             "VisualProperties": {
+#                 "$type": "Ice.Lib.Bpm.Model.VisualPropertiesStorage, Ice.Lib.Bpm.Shared",
+#                 "ElementX": 280,
+#                 "ElementY": 85,
+#                 "ExitLink": {
+#                     "$type": "Ice.Lib.Bpm.Model.LinkProperties, Ice.Lib.Bpm.Shared",
+#                 },
+#             },
+#             "Id": "70f7831f-8557-444d-998f-dc6aca8d7074",
+#             "DisplayName": "Execute Custom Code 5",
+#             "Action": {
+#                 "$type": "Ice.Lib.Bpm.Model.Actions.CustomCodeAction, Ice.Lib.Bpm.Shared",
+#                 "ValidationState": 0,
+#                 "ExecutionRule": 2,
+#                 "PrimaryTable": "ds.OrderHed",
+#                 "Code": "",
+#                 "IsAsync": False,
+#                 "RecordMode": 0,
+#             },
+#         },
+#     ],
+#     "Links": {
+#         "StartNodeId": "70f7831f-8557-444d-998f-dc6aca8d7074",
+#         "TrueNodes": {},
+#         "FalseNodes": {},
+#         "NextNodes": {},
+#     },
+#     "AdditionalUsings": "",
+#     "AdditionalReferences": [],
+#     "Variables": [],
+#     "VisualProperties": {
+#         "$type": "Ice.Lib.Bpm.Model.VisualPropertiesStorage, Ice.Lib.Bpm.Shared",
+#         "ElementX": 10,
+#         "ElementY": 10,
+#         "Ice.UI.Bpm.Widgets.CustomCodeActionPluginInstanceCounter": 6,
+#         "ExitLink": {
+#             "$type": "Ice.Lib.Bpm.Model.LinkProperties, Ice.Lib.Bpm.Shared",
+#             "SourceConnectorId": 10,
+#             "DestinationConnectorId": 7,
+#             "Points": ["125,55", "145,55", "265,55", "265,130", "285,130"],
+#         },
+#     },
+# }
+# }
