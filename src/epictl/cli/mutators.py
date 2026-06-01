@@ -1,6 +1,5 @@
 from . import app
 from ..client import EpiCtlClient
-
 import typer
 import json
 from tabulate import tabulate
@@ -13,13 +12,37 @@ def update(
     entity_id: str,
     name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
     description: Annotated[str | None, typer.Option(help="The description of the entity.")] = None,
-    body: Annotated[str | None, typer.Option(help="The body of the entity.")] = None,
-    is_enabled: Annotated[str | None, typer.Option(help="Whether the entity is enabled.")] = None,
+    bodyFile: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
+    isEnabled: Annotated[bool | None, typer.Option(help="Whether the entity is enabled.")] = None,
     group: Annotated[str | None, typer.Option(help="The group of the entity.")] = None,
-
-    #TODO: more fields will need to be added here, to update other aspects of the entity
+    order: Annotated[int | None, typer.Option(help="The order of the entity.")] = None,
+    source: Annotated[str | None, typer.Option(help="The source of the entity.")] = None,
+    reenter_max: Annotated[int | None, typer.Option(help="The reenter max of the entity.")] = None,
+    preventDeadloops: Annotated[bool | None, typer.Option(help="Whether the entity has prevent deadloops.")] = None,
+    visibilityScope: Annotated[int | None, typer.Option(help="The visibility scope of the entity.")] = None,
+    company: Annotated[int | None, typer.Option(help="The company of the entity.")] = None,
+    directiveGroup: Annotated[str | None, typer.Option(help="The directive group of the entity.")] = None,
+    isUpToDate: Annotated[bool | None, typer.Option(help="Whether the entity is up to date.")] = None,
+    cgccode: Annotated[str | None, typer.Option(help="The CGCCode of the entity.")] = None,
+    thumbnail: Annotated[str | None, typer.Option(help="The thumbnail of the entity.")] = None,
+    compilerDiagnostics: Annotated[str | None, typer.Option(help="The compiler diagnostics of the entity.")] = None,
+    bitFlag: Annotated[int | None, typer.Option(help="The bit flag of the entity.")] = None,
+    rowMod: Annotated[str | None, typer.Option(help="The row mod of the entity.")] = None,
+    directiveType: Annotated[int | None, typer.Option(help="The directive type of the entity.")] = None,
 ) -> None:
     """Update an existing entity of the given type.
+
+        Args:
+            entity_type: The type of entity to update.
+            entity_id: The UUID of the entity to update.
+            name: The name of the entity.
+            description: The description of the entity.
+            body: The body of the entity.
+            is_enabled: Whether the entity is enabled.
+            group: The group of the entity.
+
+        Examples:
+            epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled T
     """
     e = EpiCtlClient()
 
@@ -28,8 +51,22 @@ def update(
         "Name": name if name else None,
         "Group": group if group else None,
         "Description": description if description else None,
-        "Body": body if body else None,
-        "IsEnabled": True if is_enabled == "T" else False if is_enabled == "F" else None,
+        "Body": bodyFile if bodyFile else None,
+        "IsEnabled": isEnabled,
+        "Order": order if order and order > 0 else None,
+        "Source": source if source else None,
+        "ReenterMax": reenter_max if reenter_max and reenter_max > 0 else None,
+        "PreventDeadloops": preventDeadloops,
+        "VisibilityScope": visibilityScope if visibilityScope and visibilityScope > 0 else None,
+        "Company": company if company and company > 0 else None,
+        "DirectiveGroup": directiveGroup if directiveGroup else None,
+        "IsUpToDate": isUpToDate,
+        "CGCCode": cgccode if cgccode else None,
+        "Thumbnail": thumbnail if thumbnail else None,
+        "CompilerDiagnostics": compilerDiagnostics if compilerDiagnostics else None,
+        "BitFlag": bitFlag if bitFlag and bitFlag > 0 else None,
+        "RowMod": rowMod if rowMod else None,
+        "DirectiveType": directiveType if directiveType and directiveType > 0 else None,
     }
 
     if not entity_data:
@@ -50,25 +87,54 @@ def update(
 @app.command()
 def apply(
     entity_type: str,
-    entity_id: Annotated[str,typer.Option("--bom-id", help="The UUID of the entity to apply.")],
-    file: str =  Annotated[str, typer.Option("--f", help="The file to apply the entity from.")],
-    #TODO: add other options here, such as --name, --group, etc.
+    file: Annotated[str, typer.Option(help="The file to apply the entity from.")],
+    bodyFile: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
 ) -> None:
     """Apply an entity to the Epicor system.
 
     Args:
+        entity_type: The type of entity to apply.
         file: The file to apply the entity from.
+        bodyFile: The file path to the body code file.
+    Examples:
+        epictl apply bpm --file manifest.json --bodyFile <body_code_file_path>
     """
     e = EpiCtlClient()
 
-    #TODO: should we read the file here, or should the client do it?
-
     #apply the entity
     try:
-        e.apply(entity_type, file, entity_id)
+        response = e.apply(entity_type, file, bodyFile)
     except Exception as e:
         typer.echo(f"Error applying entity: {e}")
         raise typer.Exit(1)
 
+
     #notify the user that the entity has been applied
     typer.echo(f"Entity has been applied from {file}.")
+    typer.echo(f"Directive ID: {response['DirectiveID']}")
+
+
+
+@app.command()
+def delete(
+    entity_type: str,
+    entity_id: str,
+    aux_id: Annotated[str | None, typer.Option(help="The parent ID of the entity to delete.")] = None
+) -> None:
+    """Delete an entity from the Epicor system.
+
+    Args:
+        entity_type: The type of entity to delete.
+        entity_id: The UUID of the entity to delete.
+        aux_id: The auxiliary ID of the entity to delete.
+    """
+
+    e = EpiCtlClient()
+    try: 
+        e.delete(entity_type, entity_id, aux_id)
+    except Exception as e:
+        typer.echo(f"Error deleting entity: {e}")
+        raise typer.Exit(1)
+
+    #notify the user that the entity has been deleted
+    typer.echo(f"Entity {entity_id} of type {entity_type} has been deleted.")

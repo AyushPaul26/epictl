@@ -1,3 +1,4 @@
+import json
 class EpiCtlAuth:
 
     def test_auth(self) -> bool:
@@ -15,4 +16,5 @@ class EpiCtlAuth:
             f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/GetDirectiveGroups",
             json=payload,
         )
-        return response.status_code == 200
+        print(response.status_code)
+        return response

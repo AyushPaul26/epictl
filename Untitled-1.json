@@ -1,0 +1,66 @@
+{
+    "codeSnippetWithScope": {
+      "Code": "string bpm_name = \"WBC_EnsureNoDuplicateLines\";\nbool traceLog = false;\nbool debug = true;\n\n// logging function\nAction<string, string> Log = (msg, logLevel) =>\n{\n    if (!debug)\n    {\n        return;\n    }\n\n    if (traceLog)\n    {\n        string timestamp = DateTime.Now.ToString(\"yyyy-MM-dd HH:mm:ss\");\n        string log_msg = $\"{bpm_name} | {timestamp} | {msg}\";\n        Ice.Diagnostics.Log.WriteEntry(log_msg);\n    }\n\n    string fullModule = bpm_name;\n    try\n    {\n        this.InvokeFunction(\n            \"WBCLogger\",\n            \"LogMessage\",\n            Tuple.Create(fullModule, \"DATADIR\", logLevel, callContextClient.CurrentUserId, msg, \"\")\n        );\n    }\n    catch (Exception)\n    {\n        // TargetException / TargetInvocationException often originate here; inner exception has the real cause.\n        if (traceLog)\n        {\n            Ice.Diagnostics.Log.WriteEntry($\"{bpm_name} | WBCLogger.LogMessage failed (check function signature / Azure sink)\");\n        }\n    }\n};\n\n// OrderHed may be empty on some updates; prefer OrderNum from detail rows.\nvar orderNum = ds.OrderDtl.FirstOrDefault()?.OrderNum ?? 0;\nif (orderNum == 0 && ds.OrderHed != null && ds.OrderHed.Any())\n{\n    orderNum = ds.OrderHed.First().OrderNum;\n}\n\nif (orderNum == 0)\n{\n    Log(\"No OrderNum on ds.OrderDtl or ds.OrderHed; cannot query Db.OrderDtl\", \"WARNING\");\n    return;\n}\n\n// get all new lines' part numbers in the datasource\nvar newPartLines = ds.OrderDtl.Where(x => x.RowMod == IceRow.ROWSTATE_ADDED).ToList();\nvar newPartNums = newPartLines.Select(x => x.PartNum).ToList();\nLog($\"New part numbers: {string.Join(\", \", newPartNums)}\", \"INFO\");\n\n// get all lines' part numbers on the order\nvar existingLines = Db.OrderDtl.Where(x => x.Company == callContextClient.CurrentCompany && x.OrderNum == orderNum).ToList();\nvar existingPartNums = existingLines.Select(x => x.PartNum).ToList();\nLog($\"Existing part numbers: {string.Join(\", \", existingPartNums)}\", \"INFO\");\n\n// iterate over datasource detail lines\nforeach (var partLine in newPartLines)\n{\n    var partNum = partLine.PartNum;\n\n    if (existingPartNums.Contains(partNum))\n    {\n        var dupLines = existingLines\n            .Where(l => l.PartNum == partNum)\n            .OrderBy(n => n.OrderLine)\n            .ToList();\n\n        var dupLineNumbers = dupLines.Select(x => x.OrderLine).ToList();\n\n        Log($\"Duplicate line found for part {partNum} on order {orderNum}. Already on Lines: {string.Join(\", \", dupLineNumbers)}\", \"ERROR\");\n\n        throw new Ice.BLException(\n            $\"Duplicate PartNum on Order {orderNum}. PartNum={partNum}. \" +\n            $\"Part Already Found on line(s): {string.Join(\", \", dupLineNumbers)}. \" +\n            \"Update cancelled.\"\n        );\n    }\n}",
+      "IsCondition": false
+    },
+  
+    "functionDefinition": {
+      "FunctionKind": 0,
+      "Target": {
+        "kind": 0,
+        "id": "Erp.BO.SalesOrder.MasterUpdate",
+        "alias": "Erp.BO.SalesOrder.MasterUpdate",
+        "productCode": {
+          "value": "Erp"
+        },
+        "name": "SalesOrder",
+        "method": "MasterUpdate",
+        "hasRootTransaction": false
+      },
+      "SupportsAdvancedFeatures": true,
+      "SupportsDbAccessInCode": 0,
+      "DebugMode": false,
+  
+      "Arguments": [
+        { "Name": "lCheckForOrderChangedMsg", "TypeName": "System.Boolean", "Direction": 0, "Kind": 1 },
+        { "Name": "lcheckForResponse", "TypeName": "System.Boolean", "Direction": 0, "Kind": 1 },
+        { "Name": "cTableName", "TypeName": "System.String", "Direction": 0, "Kind": 1 },
+        { "Name": "iCustNum", "TypeName": "System.Int32", "Direction": 0, "Kind": 1 },
+        { "Name": "iOrderNum", "TypeName": "System.Int32", "Direction": 0, "Kind": 1 },
+        { "Name": "lweLicensed", "TypeName": "System.Boolean", "Direction": 0, "Kind": 1 },
+        { "Name": "lContinue", "TypeName": "System.Boolean", "Direction": 1, "Kind": 1 },
+        { "Name": "cResponseMsg", "TypeName": "System.String", "Direction": 1, "Kind": 1 },
+        { "Name": "cCreditShipAction", "TypeName": "System.String", "Direction": 1, "Kind": 1 },
+        { "Name": "cDisplayMsg", "TypeName": "System.String", "Direction": 1, "Kind": 1 },
+        { "Name": "cCompliantMsg", "TypeName": "System.String", "Direction": 1, "Kind": 1 },
+        { "Name": "cResponseMsgOrdRel", "TypeName": "System.String", "Direction": 1, "Kind": 1 },
+        { "Name": "cAgingMessage", "TypeName": "System.String", "Direction": 1, "Kind": 1 },
+        { "Name": "cShipByDateMessage", "TypeName": "System.String", "Direction": 1, "Kind": 1 },
+        { "Name": "cNeedByDateMessage", "TypeName": "System.String", "Direction": 1, "Kind": 1 },
+        { "Name": "cMsgTypeSaleable", "TypeName": "System.String", "Direction": 1, "Kind": 1 },
+        {
+          "Name": "ds",
+          "Type": {
+            "wellknownType": 2,
+            "namespace": "Erp.Tablesets",
+            "name": "SalesOrderTableset",
+            "assembly": "Erp.Contracts.BO.SalesOrder",
+            "options": 2,
+            "elementType": null,
+            "genericArguments": null
+          },
+          "TypeName": "Erp.Tablesets.SalesOrderTableset",
+          "Direction": 2,
+          "Kind": 2
+        }
+      ],
+  
+      "LocalVariables": [],
+      "CustomReferences": [],
+      "CustomUsings": "",
+      "EfxLibrary": null,
+      "EfxCurrentFunctionId": "dc05999d-ec96-4d7a-9779-78e10f661d08"
+    },
+  
+    "isAsync": false
+  }

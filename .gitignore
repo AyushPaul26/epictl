@@ -112,3 +112,8 @@ out/
 # debug test files
 test.txt
 test.json
+payload.json
+singgleCustomCode.xml
+multipleCustomCode.xml
+BodyTemplate.xml
+code_validation.json
