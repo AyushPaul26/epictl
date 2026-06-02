@@ -1,9 +1,36 @@
 import typer
+import json
 from rich.syntax import Syntax
 from rich.console import Console
 from ...client.constants import METHOD_KEYS_TO_REMOVE, TABLE_KEYS_TO_REMOVE
 
 console = Console()
+
+def format_data_for_display(entity_type: str, entity: list[dict], code: int | None = None) -> list[dict]:
+    """Format the data for display.
+
+    Args:
+        entity: The entity to format for display.
+    Returns:
+        The formatted entity.
+    """
+    if entity_type == "bpm":
+        try: 
+            print_bpm_code_to_terminal(entity[1][0], code)
+        except Exception as e:
+            typer.echo(f"Error printing BPM code to terminal: {e}")
+        entity[1] = remove_BPM_keys(entity[1])
+        entity[1] = convert_table_format(entity[1])
+        return entity
+    else:
+        del entity[0][0]["RowMod"]
+        entity[0] = convert_table_format(entity[0])
+        entity[1] = entity[1]["returnObj"]["BpDirective"]
+        entity[1] = remove_BPM_keys(entity[1])
+        entity[1] = sort_bpm_data(entity[1])
+    return [[entity[0]], entity[1]]
+   
+
 #--------------------------
 #Method Queries Utils     |
 #--------------------------
@@ -35,10 +62,10 @@ def has_multiple_custom_code(body: str) -> bool:
         A boolean indicating whether the body has multiple custom code.
     """
     #check if the body has multiple custom code
-    result = body.find("<DirectiveCondition")
-    if result != -1:
+    num_appearances = body.count("ilbma:CustomCodeAction")
+    if num_appearances > 1:
         return True
-    return False
+    return False 
 
 def body_parser(body: str, start_tag: str, end_tag: str) -> dict:
     """Parse the body of the BPM.
@@ -87,12 +114,13 @@ def clean_code_line(code_line: str) -> str:
     """
     #create a lookup table of keys and values
     lookup_table = {
-        "&#xA;": "\\n",
+        "&#xA;": "\n",
         "&quot;": "\"",
         "&lt;": "<",
         "&gt;": ">",
         "&amp;": "&",
         "&apos;": "'",
+        "&#xD;": "\r",
     }
     #replace the keys with the values
     for key, value in lookup_table.items():

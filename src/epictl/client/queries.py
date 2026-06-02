@@ -8,7 +8,7 @@ from rich.console import Console
 from rich.table import Table
 from rich.syntax import Syntax
 from .constants import BOM_CONTEXT_HEADER, TABLE_CONTEXT_HEADER, CODE_VALIDATION_FUNCTION_DEFINITION, CWD, HOME_DIR
-from .utils.queries import get_bom_id, get_table_id
+from .utils.queries import get_bom_id, get_table_id, find_entity
 console = Console()
 
 class EpiCtlQueries:
@@ -76,41 +76,46 @@ class EpiCtlQueries:
             epictl describe bpms <bpm_id> --parent-type bom --bom-id <bom_id>
             epictl describe bpms <bpm_id> --aux-id <bom_id> --code <number of lines of code to display>
         """
-        #get manifest data
-        if entity_type != "table" and parent_type != "table":
-            entity_id = get_bom_id(parent_type, entity_id, parent_id)
-            # get the list of BOMs
-            entities = self.get("bom", entity_id)["returnObj"]["BpMethodList"]
-        else: 
-            entity_id = get_table_id(entity_type, entity_id, parent_id)
-            entities = self.get("table", get_table_id)["returnObj"]["BpMethodList"]
+        #get the entities based on the entity type and parent type
+        if parent_type == "table" or entity_type == "table":
+            entity_to_get = "table"
+        else:
+            entity_to_get = parent_type
+        
+        #getting the parent entity, either BOM or Table
+        match entity_to_get:
+            case "bom":
+                bom_id = get_bom_id(entity_type, entity_id, parent_id)
+                entities = self.get("bom", parent_id)["returnObj"]["BpMethodList"]
+                entity = find_entity(entities, bom_id)
+            case "table":
+                table_id = get_table_id(entity_type, entity_id, parent_id)
+                entities = self.get("table", parent_id)["returnObj"]["BpMethodList"]
+                entity = find_entity(entities, table_id)
+            case _:
+                raise Exception(f"Invalid parent type: {parent_type}")
 
-        # find the BOM in the list of BOMs
-        entity = next((e for e in entities if e["SysRowID"] == entity_id), None)
+        # find the entity in the list of entitie
         if entity is None:
             raise Exception(f"Entity {entity_id} not found")
 
-
-        # get the list of BPMs for the BOM
+        # get the list of BPMs for the entity
         response = self.session.get(
             f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/GetByID?source={entity['Source']}&bpMethodCode={entity['BpMethodCode']}",
         )
         if response.status_code != 200:
             raise Exception(f"Failed to get entity: {response.status_code} {response.text}")
-        entity_data = response.json()['returnObj']
-
+        entity_data = response.json()
 
         if entity_type == "bpm":
-            bpm_data = entity_data["BpDirective"]
-            # find the BPM in the list of BPMs
-            bpm = next((b for b in bpm_data if b["DirectiveID"] == entity_id), None)
+            bpm_data = entity_data["returnObj"]["BpDirective"]
+            bpm = find_entity(bpm_data, entity_id, key="DirectiveID")
             if bpm is None:
                 raise Exception(f"BPM {entity_id} not found")
-
-            # return a list of lists for the table output
+            # return a list of lists for the tabular output
             return [[], [bpm]]
         
-        # return a list of lists for the table output, [BO, bpms]
+        # return a list of lists for the table output, [BO, bpms] or [table, bpm]
         return [[entity], entity_data]
 
 

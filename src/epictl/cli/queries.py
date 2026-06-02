@@ -7,7 +7,14 @@ from typing import Annotated
 from tabulate import tabulate
 from rich.syntax import Syntax
 from rich.console import Console
-from .utils.queries import print_bpm_code_to_terminal, remove_entity_keys_and_move_sysrowid, remove_BPM_keys, convert_table_format, sort_bpm_data
+from .utils.queries import (
+    print_bpm_code_to_terminal,
+    remove_entity_keys_and_move_sysrowid,
+    remove_BPM_keys,
+    convert_table_format,
+    sort_bpm_data,
+    format_data_for_display,
+)
 
 
 console = Console()
@@ -52,16 +59,12 @@ def get(
             raise typer.Exit(1)
     else:
         if entity_type != "table":
-            # remove the keys from the entities
             entities = remove_entity_keys_and_move_sysrowid(entity_type, entities["returnObj"]["BpMethodList"])
-
-          #try to echo it as a table
             try:
                 typer.echo(tabulate(entities, headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
             except Exception as e:
                 typer.echo(f"Error outputting entities as table: {e}")
                 raise typer.Exit(1)
-    
         else:
             entities = remove_entity_keys_and_move_sysrowid(entity_type, entities["returnObj"]["BpMethodList"])
             try:
@@ -76,7 +79,7 @@ def describe(
     entity_id: str, 
     code: Annotated[int | None, typer.Option(help="How much code to display. -1 for all. (used for BPMs)")]=None,
     parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity to get the child entities from.")] = "bom",
-    bom_id: Annotated[str | None, typer.Option(help="The ID of the BOM to get the BPMs from.")] = None,
+    parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity to get the child entities from.")] = None,
     output: Annotated[str | None, typer.Option(help="Output the entity in JSON format.")] = "table",
 ) -> None:
     """Get a full readout of a single entity of the given type.
@@ -86,24 +89,19 @@ def describe(
         entity_id: The ID of the entity to get.
         code: The number of lines of code to display. (-1 for all)
         parent_type: The type of the parent entity to get the child entities from.
-        bom_id: The ID of the BOM to get the BPMs from.
+        parent_id: The ID of the parent entity to get the child entities from.
         output: The output format to use.
     """
 
     e = EpiCtlClient()
-
 
     if entity_type in VALID_ENTITY_TYPES.keys():
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
 
-
-    #--------------------------------
-    #Entity type is a mehtod type   |
-    #--------------------------------
     try:
-        entity = e.describe(entity_type, entity_id, code, parent_type, bom_id, output)
+        entity = e.describe(entity_type, entity_id, code, parent_type, parent_id, output)
     except Exception as e:
         typer.echo(f"Error getting entity: {e}")
         raise typer.Exit(1)
@@ -121,40 +119,35 @@ def describe(
         except Exception as e:
             typer.echo(f"Error outputting entity as JSON: {e}")
             raise typer.Exit(1)
+    #output not json
     else:
         if entity_type != "table":
-            if entity_type == "bpm":
-                try: 
-                    print_bpm_code_to_terminal(entity[1][0], code)
-                except Exception as e:
-                    typer.echo(f"Error printing BPM code to terminal: {e}")
-                    raise typer.Exit(1)
-                entity[1] = remove_BPM_keys(entity[1])
-                entity[1] = convert_table_format(entity[1])
-            else:
-                del entity[0][0]["RowMod"]
-                entity[0] = convert_table_format(entity[0])
-                entity[1] = entity[1]["BpDirective"]
-                entity[1] = remove_BPM_keys(entity[1])
-                entity[1] = sort_bpm_data(entity[1])
-
-            #try to echo it as a table
             try:    
-                if entity[0]:
-                    print("Business Object")
-                    typer.echo(tabulate(entity[0], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
-                    print("\n")
-                if entity[1]:
-                    print("Business Process Management (BPM)")
-                    typer.echo(tabulate(entity[1], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+                formatted_entity = format_data_for_display(entity_type, entity, code)
+                if formatted_entity[0]:
+                    typer.echo("Business Object")
+                    typer.echo(tabulate(formatted_entity[0][0], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+                    typer.echo("\n")
+                if formatted_entity[1]:
+                    typer.echo("Business Process Management (BPM)")
+                    typer.echo(tabulate(formatted_entity[1], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+            except Exception as e:
+                typer.echo(f"Error outputting entity as table: {e}")
+                raise typer.Exit(1)
+        else:
+            try:
+                formatted_entity = format_data_for_display(entity_type, entity, code)
+                if formatted_entity[0]:
+                    typer.echo(f"Table")
+                    typer.echo(tabulate(formatted_entity[0][0], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+                    typer.echo("\n")
+                if formatted_entity[1]:
+                    typer.echo(f"Business Process Management (BPM)")
+                    typer.echo(tabulate(formatted_entity[1], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
             except Exception as e:
                 typer.echo(f"Error outputting entity as table: {e}")
                 raise typer.Exit(1)
 
-        #-----------------------        
-        #Entity type is a table |
-        #-----------------------
-        
 
 @app.command()
 def validate_code(
