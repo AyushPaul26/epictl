@@ -27,7 +27,7 @@ def format_data_for_display(entity_type: str, entity: list[dict], code: int | No
         entity[0] = convert_table_format(entity[0])
         entity[1] = entity[1]["returnObj"]["BpDirective"]
         entity[1] = remove_BPM_keys(entity[1])
-        entity[1] = sort_bpm_data(entity[1])
+        entity[1] = sort_bpm_data(entity[1], entity_type)
     return [[entity[0]], entity[1]]
    
 
@@ -272,7 +272,7 @@ def format_description_data(description: str) -> str:
     else:
         return description
 
-def sort_bpm_data(entity: list[dict]) -> list[dict]:
+def sort_bpm_data(entity: list[dict], entity_type: str) -> list[dict]:
     """Sort the bpm data.
 
     Args:
@@ -280,8 +280,9 @@ def sort_bpm_data(entity: list[dict]) -> list[dict]:
     Returns:
         The sorted bpm data.
     """
+    sign = -1 if entity_type == "table" else 1
     #sort the bpm data
-    sort_by_directive_type = sorted(entity, key=lambda x: (x["DirectiveType"], x["Order"]))
+    sort_by_directive_type = sorted(entity, key=lambda x: (sign*x["DirectiveType"], x["Order"]))
     return sort_by_directive_type
 
 def format_bpm_data(entity: list[dict]) -> list[dict]:

@@ -10,6 +10,8 @@ from typing import Annotated
 def update(
     entity_type: str,
     entity_id: str,
+    paren_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None,
+    paren_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
     name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
     description: Annotated[str | None, typer.Option(help="The description of the entity.")] = None,
     bodyFile: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
@@ -75,7 +77,7 @@ def update(
 
     #update the entity
     try:
-        e.update(entity_type, entity_id, entity_data)
+        e.update(entity_type, entity_id, entity_data, paren_type, paren_id)
     except Exception as e:
         typer.echo(f"Error updating entity: {e}")
         raise typer.Exit(1)
@@ -83,34 +85,40 @@ def update(
     #notify the user that the entity has been updated
     typer.echo(f"Entity {entity_id} of type {entity_type} has been updated.")
 
-# epictl apply BPM -f manifest.json
+# epictl apply BPM -f manifest.json. parent_id from manifest.json
 @app.command()
 def apply(
     entity_type: str,
     file: Annotated[str, typer.Option(help="The file to apply the entity from.")],
-    bodyFile: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
+    parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = "bom",
+    body_file: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
 ) -> None:
     """Apply an entity to the Epicor system.
 
     Args:
         entity_type: The type of entity to apply.
         file: The file to apply the entity from.
-        bodyFile: The file path to the body code file.
+        parent_type: The type of the parent entity.
+        body_file: The file path to the body code file.
     Examples:
-        epictl apply bpm --file manifest.json --bodyFile <body_code_file_path>
+        epictl apply bpm --file manifest.json --body_file <body_code_file_path>
     """
     e = EpiCtlClient()
 
     #apply the entity
     try:
-        response = e.apply(entity_type, file, bodyFile)
+        response, updated = e.apply(entity_type, parent_type, file, body_file)
     except Exception as e:
         typer.echo(f"Error applying entity: {e}")
         raise typer.Exit(1)
 
 
     #notify the user that the entity has been applied
-    typer.echo(f"Entity has been applied from {file}.")
+    if updated: 
+        typer.echo(f"Entity has been updated from {file}.")
+    else: 
+        typer.echo(f"Entity has been applied from {file}.")
+
     typer.echo(f"Directive ID: {response['DirectiveID']}")
 
 

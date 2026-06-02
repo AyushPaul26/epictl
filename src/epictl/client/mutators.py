@@ -7,9 +7,16 @@ from tabulate import tabulate
 from typing import Annotated
 import xml.etree.ElementTree as ET
 from .constants import (
-    HOME_DIR, MANIFEST_FILE, BOM_CONTEXT_HEADER, NOT_IN_MANIFEST, BPM_DIRECTIVE_KEYS, 
-    INITIAL_BPM_UPDATE_CONFIG, BODY_PAYLOAD, BODY_CODE_FILE_PATH,
-    CODE_VALIDATION_FUNCTION_DEFINITION, CWD
+    HOME_DIR,
+    MANIFEST_FILE,
+    BOM_CONTEXT_HEADER,
+    NOT_IN_MANIFEST,
+    BPM_DIRECTIVE_KEYS,
+    INITIAL_BPM_UPDATE_CONFIG,
+    BODY_PAYLOAD,
+    BODY_CODE_FILE_PATH,
+    CODE_VALIDATION_FUNCTION_DEFINITION,
+    CWD,
 )
 
 class EpiCtlMutators:
@@ -88,17 +95,18 @@ class EpiCtlMutators:
     def apply(
         self, 
         entity_type: str, 
+        parent_type: str | None,
         filename: str,
-        bodyFile: str | None,
+        body_file: str | None,
     ) -> None:
         """Apply an entity to the Epicor system.
 
         Args:
             entity_type: The type of entity to apply.
             filename: The file to apply the entity from.
-            bodyFile: The file path to the body code file.
+            body_file: The file path to the body code file.
         Examples:
-            epictl apply bpm --file manifest.json --bodyFile <body_code_file_path>
+            epictl apply bpm --file manifest.json --body_file <body_code_file_path>
         """
 
         # check if the filename is a json file, if not add .json to the filename
@@ -107,6 +115,7 @@ class EpiCtlMutators:
 
         # get the manifest file path
         manifest_file_path = os.path.join(HOME_DIR, filename)
+        print(f"manifest_file_path: {manifest_file_path}")
 
         # load the manifest data
         try: 
@@ -115,29 +124,42 @@ class EpiCtlMutators:
         except Exception as e:
             raise Exception(f"Error loading manifest file: {e}")
 
-        if manifest_data.get("bomId") is None:
-            raise Exception("BOM ID required in manifest file")
+        #print(f"manifest_data: {json.dumps(manifest_data, indent=2)}")
+        parent_id = "bomId" if parent_type == "bom" else "tableId"
+        if manifest_data.get(parent_id) is None:
+            raise Exception(f"{parent_id} required in manifest file")
 
+        # print(f"{parent_id}: {manifest_data[parent_id]}")
         #get both the bom and bpm data
-        entity_data = self.describe("bom", manifest_data["bomId"])  # returns a list of lists, [0] is the bom data, [1] is the list of bpm dataS
-
+        entity_data = self.describe(parent_type, manifest_data[parent_id])  # returns a list of lists, [0] is the bom data, [1] is the list of bpm dataS
 
         #determine if manifest already has a corresponding bpm in the system
         is_created = False
         directive_name = manifest_data["bpmConfig"].get("Name", "")
         if len(directive_name) > 0: #if the directive name is not empty
-            exists, bpm_to_update = self._bpm_name_exists(directive_name, manifest_data["bomId"])
+            exists, bpm_to_update = self._bpm_name_exists(directive_name, entity_data[1]["returnObj"]["BpDirective"])
             if exists:
                 is_created = True
        
         if not is_created:
             #send api request to create a new bpm
-            payload = {
-                "bpMethodCode": entity_data[0][0]["BpMethodCode"],
-                "directiveType": 1,
-                "ds": entity_data[1],
-                "source": entity_data[0][0]["Source"],
-            }
+            if entity_type != "table" or parent_type != "table":
+                payload = {
+                    "bpMethodCode": entity_data[0][0]["BpMethodCode"],
+                    "directiveType": 1,
+                    "ds": entity_data[1],
+                    "source": entity_data[0][0]["Source"],
+                }
+            else: 
+                payload = {
+                    "bpMethodCode": entity_data[0][0]["BpMethodCode"],
+                    "directiveType": 1,
+                    "ds": {
+                        "BpArgument": [],
+                    }
+                }
+
+            print(f"payload: {json.dumps(payload, indent=2)}")
 
 
             response = self.session.post(
@@ -148,7 +170,8 @@ class EpiCtlMutators:
             if response.status_code != 200:
                 raise Exception(f"Failed to create new bpm: {response.status_code} {response.text}")
 
-
+            print(f"response: {json.dumps(response.json(), indent=2)}")
+            
             #get the new bpm object from the response
             for bpm in response.json()["parameters"]["ds"]["BpDirective"]:
                 if bpm["RowMod"] == "A":
@@ -160,12 +183,22 @@ class EpiCtlMutators:
 
             #update the initial bpm with the data from the initial bpm update config
             INITIAL_BPM_UPDATE_CONFIG["DirectiveID"] = new_bpm["DirectiveID"]
-            payload = {
-                "ds": {
-                    "BpDirective": [INITIAL_BPM_UPDATE_CONFIG],
-                    "BpMethod": [],
+            if entity_type != "table" or parent_type != "table":
+                payload = {
+                    "ds": {
+                        "BpDirective": [INITIAL_BPM_UPDATE_CONFIG],
+                        "BpMethod": [],
+                    }
                 }
-            }
+            else: 
+                payload = {
+                    "ds": {
+                        "BpArgument": [],
+                        "BpDirective": [INITIAL_BPM_UPDATE_CONFIG],
+                        "BpMethod": [],
+                        "ExtensionTables": [],
+                    }
+                }
 
 
             response = self.session.post(
@@ -192,10 +225,10 @@ class EpiCtlMutators:
             for key in BPM_DIRECTIVE_KEYS:
                 if key == "Body":
                     body_payload = copy.deepcopy(BODY_PAYLOAD)
-                    if bodyFile: 
-                        with open(bodyFile, "r") as f:
+                    if body_file: 
+                        with open(body_file, "r") as f:
                             code = f.read()
-                        validation_results = self.validate_code(bodyFile, bpm_id=bpm_after_first_update["DirectiveID"])
+                        validation_results = self.validate_code(body_file, bpm_id=bpm_after_first_update["DirectiveID"])
                         body_payload["Nodes"][0]["Action"]["Code"] = code
                         manifest_in_order[key] = json.dumps(body_payload)
                     else:
@@ -237,15 +270,10 @@ class EpiCtlMutators:
                 json.dump(manifest_data, f, indent=2)
 
             #return the bpm after the second update
-            return bpm_after_second_update
+            return (bpm_after_second_update, False)
 
         #A bpm was alread created, updating the bpm with the manifest data
         manifest_data["bpmConfig"]["RowMod"] = "U"
-
-
-        print(f"bpm_to_update: {json.dumps(bpm_to_update, indent=2)}")
-        print(json.dumps(manifest_data["bpmConfig"], indent=2))
-
         new_bpm = copy.deepcopy(bpm_to_update)
         SKIP_KEYS = {"RowMod", "SysRevID", "SysRowID", "DirectiveID"}
         new_bpm["RowMod"] = "U"
@@ -262,7 +290,7 @@ class EpiCtlMutators:
             }
         }
 
-        print(f"payload: {json.dumps(payload, indent=2)}")
+       # print(f"payload: {json.dumps(payload, indent=2)}")
         response = self.session.post(
             f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
             json=payload)
@@ -271,7 +299,8 @@ class EpiCtlMutators:
             raise Exception(f"Failed to update bpm: {response.status_code} {response.text}")
 
         #return the bpm after the update
-        return response.json()["parameters"]["ds"]["BpDirective"][0]
+        #(bpm_data, updated)
+        return (response.json()["parameters"]["ds"]["BpDirective"][0], True)
 
 
     def delete(self, entity_type: str, entity_id: str, aux_id: str) -> None: 
@@ -320,14 +349,14 @@ class EpiCtlMutators:
         return response.json()
 
 
-    def _bpm_name_exists(self, directive_name: str, entity_id: str) -> tuple[bool, dict | None]:
+    def _bpm_name_exists(self, directive_name: str, bpm_data: list[dict]) -> tuple[bool, dict | None]:
         """Check if the bpm name exists in the system.
 
         Args:
             directive_name: The name of the directive to check.
             entity_id: The UUID of the entity to check.
         """
-        bpm_data = self.describe("bom", entity_id=entity_id)[1]["BpDirective"]
+        print(f"bpm_data: {json.dumps(bpm_data, indent=2)}")
         for bpm in bpm_data:
             if bpm["Name"] == directive_name:
                 return True, bpm

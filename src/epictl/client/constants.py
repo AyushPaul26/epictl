@@ -556,3 +556,73 @@ TABLE_CONTEXT_HEADER = {
   }
 }
 
+
+TABLE_CREATION_ARGUMENT = {
+    "Source": "DB",
+    "BpMethodCode": "Erp.BOLHead.Update",
+    "Order": 0,
+    "BpArgumentName": "ttBOLHead",
+    "Direction": "INPUT-OUTPUT",
+    "RowMod": "",
+    "BitFlag": 0,
+    "SysRevID": 834837612,
+    "SysRowID": "702a62b9-5716-4d40-b568-cb0b2985d7c9",
+    "SystemFlag": False,
+    "Type": "@EFTABLE@",
+    "TypeInfo": """
+{
+    "name": "BOLHead",
+    "extension": false,
+    "typeName": "System.Collections.Generic.List<Erp.Bpm.TempTables.BOLHeadTempRow>",
+    "rowTypeName": "Erp.Bpm.TempTables.BOLHeadTempRow",
+    "linqRowTypeName": "Erp.Tables.BOLHead",
+    "columns": [
+        {"name": "Company", "typeName": "System.String", "kind": 0},
+        {"name": "BOLNum", "typeName": "System.Int32", "kind": 0},
+        {"name": "BOLType", "typeName": "System.String", "kind": 0},
+        {"name": "ShipDate", "typeName": "System.DateTime?", "kind": 0},
+        {"name": "CustNum", "typeName": "System.Int32", "kind": 0},
+        {"name": "ShipToNum", "typeName": "System.String", "kind": 0},
+        {"name": "Carrier", "typeName": "System.String", "kind": 0},
+        {"name": "ShipperNum", "typeName": "System.String", "kind": 0},
+        {"name": "ProNumber", "typeName": "System.String", "kind": 0},
+        {"name": "FreightCharges", "typeName": "System.String", "kind": 0},
+
+        # ... many columns omitted for brevity ...
+
+        {"name": "SealNum_c", "typeName": "System.String", "kind": 0},
+        {"name": "TrailerNum_c", "typeName": "System.String", "kind": 0},
+        {"name": "Warehouse_c", "typeName": "System.String", "kind": 0},
+        {"name": "RowMod", "typeName": "System.String", "kind": 0}
+    ],
+    "keyColumns": [39]
+}
+"""
+}
+
+TABLE_CREATION_METHOD = {
+     "AdvTracing": False,
+    "BitFlag": 0,
+    "BpMethodCode": "Erp.BOLHead.Update",
+    "BusinessObject": "BOLHead",
+    "DebugMode": False,
+    "Description": None,
+    "Disabled": False,
+    "DumpSources": False,
+    "HasBaseProcessing": False,
+    "HasOutdatedDirectives": False,
+    "HasPostProcessing": False,
+    "HasPreProcessing": True,
+    "HasRootTransaction": False,
+    "IsMDRSEnabled": True,
+    "Name": "Update",
+    "ObjectNS": "",
+    "RowMod": "",
+    "SignatureStatus": 1,
+    "Source": "DB",
+    "SysRevID": 834837613,
+    "SysRowID": "160cf819-24c5-44ad-9c82-82641269e184",
+    "SystemCode": "ERP",
+    "SystemFlag": False,
+    "Version": None,
+}
