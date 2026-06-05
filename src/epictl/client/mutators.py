@@ -6,17 +6,29 @@ import typer
 from tabulate import tabulate
 from typing import Annotated
 import xml.etree.ElementTree as ET
+from .utils.mutators import create_in_order_manifest, get_initial_bom_bpm
+from .utils.queries import validate_code
 from .constants import (
     HOME_DIR,
-    MANIFEST_FILE,
-    BOM_CONTEXT_HEADER,
-    NOT_IN_MANIFEST,
-    BPM_DIRECTIVE_KEYS,
-    INITIAL_BPM_UPDATE_CONFIG,
+    CWD,
+    CODE_VALIDATION_FUNCTION_DEFINITION,
+
     BODY_PAYLOAD,
     BODY_CODE_FILE_PATH,
-    CODE_VALIDATION_FUNCTION_DEFINITION,
-    CWD,
+
+    BOM_CONTEXT_HEADER,
+    NOT_IN_MANIFEST,
+
+    BPM_DIRECTIVE_KEYS,
+
+    INITIAL_BPM_BOM_UPDATE_CONFIG,
+    INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS,
+
+    INITIAL_BPM_TABLE_UPDATE_CONFIG,
+    INITIAL_BPM_TABLE_UPDATE_CONFIG_KEYS,
+
+    BP_TABLE_METHOD_TEMPLATE,
+    BP_TABLE_METHOD_TEMPLATE_KEYS,
 )
 
 class EpiCtlMutators:
@@ -60,7 +72,7 @@ class EpiCtlMutators:
         if entity_data.get("Body"):
             with open(entity_data["Body"], "r") as f:
                 code = f.read() 
-                validation_results = self.validate_code(entity_data["Body"])
+                validation_results = validate_code(entity_data["Body"], session=self.session, base_url=self.config['base_url'], describe_fn=self.describe, bpm_id=bpm_data["DirectiveID"])
                 if validation_results["returnObj"]["diagnostics"]:
                     raise Exception(f"Code validation failed: {validation_results['returnObj']['diagnostics']}")
                 updated_body = True
@@ -115,7 +127,6 @@ class EpiCtlMutators:
 
         # get the manifest file path
         manifest_file_path = os.path.join(HOME_DIR, filename)
-        print(f"manifest_file_path: {manifest_file_path}")
 
         # load the manifest data
         try: 
@@ -124,7 +135,6 @@ class EpiCtlMutators:
         except Exception as e:
             raise Exception(f"Error loading manifest file: {e}")
 
-        #print(f"manifest_data: {json.dumps(manifest_data, indent=2)}")
         parent_id = "bomId" if parent_type == "bom" else "tableId"
         if manifest_data.get(parent_id) is None:
             raise Exception(f"{parent_id} required in manifest file")
@@ -140,10 +150,11 @@ class EpiCtlMutators:
             exists, bpm_to_update = self._bpm_name_exists(directive_name, entity_data[1]["returnObj"]["BpDirective"])
             if exists:
                 is_created = True
+
        
         if not is_created:
             #send api request to create a new bpm
-            if entity_type != "table" or parent_type != "table":
+            if entity_type != "table" and parent_type != "table":
                 payload = {
                     "bpMethodCode": entity_data[0][0]["BpMethodCode"],
                     "directiveType": 1,
@@ -151,103 +162,95 @@ class EpiCtlMutators:
                     "source": entity_data[0][0]["Source"],
                 }
             else: 
+                new_bpm_method = copy.deepcopy(BP_TABLE_METHOD_TEMPLATE)
+                for key in BP_TABLE_METHOD_TEMPLATE_KEYS:
+                    new_bpm_method[key] = entity_data[1]["returnObj"]["BpMethod"][0][key]
+
                 payload = {
                     "bpMethodCode": entity_data[0][0]["BpMethodCode"],
                     "directiveType": 1,
                     "ds": {
-                        "BpArgument": [],
-                    }
+                        "BpArgument": entity_data[1]["returnObj"]["BpArgument"],
+                        "BpDirective": entity_data[1]["returnObj"]["BpDirective"],
+                        "BpMethod": [new_bpm_method],
+                    },
+                    "source": entity_data[0][0]["Source"]
                 }
 
-            print(f"payload: {json.dumps(payload, indent=2)}")
-
-
-            response = self.session.post(
+            
+            initial_bpm_response = self.session.post(
                 f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/GetNewBpDirectiveEx",
                 json=payload,
             )
 
-            if response.status_code != 200:
+            if initial_bpm_response.status_code != 200:
                 raise Exception(f"Failed to create new bpm: {response.status_code} {response.text}")
 
-            print(f"response: {json.dumps(response.json(), indent=2)}")
+            #print(f"response: {json.dumps(response.json(), indent=2)}")
             
             #get the new bpm object from the response
-            for bpm in response.json()["parameters"]["ds"]["BpDirective"]:
+            for bpm in initial_bpm_response.json()["parameters"]["ds"]["BpDirective"]:
                 if bpm["RowMod"] == "A":
                     new_bpm = bpm
                     break
 
             if new_bpm is None:
                 raise Exception("New BPM is None: Failed to create new BPM")
+            print("NEW BPM")
+            print(json.dumps(new_bpm, indent=2))
 
-            #update the initial bpm with the data from the initial bpm update config
-            INITIAL_BPM_UPDATE_CONFIG["DirectiveID"] = new_bpm["DirectiveID"]
-            if entity_type != "table" or parent_type != "table":
-                payload = {
-                    "ds": {
-                        "BpDirective": [INITIAL_BPM_UPDATE_CONFIG],
-                        "BpMethod": [],
-                    }
-                }
-            else: 
-                payload = {
-                    "ds": {
-                        "BpArgument": [],
-                        "BpDirective": [INITIAL_BPM_UPDATE_CONFIG],
-                        "BpMethod": [],
-                        "ExtensionTables": [],
-                    }
-                }
+            #if the entity is a bom, handle separate from the table
+            if entity_type != "table" and parent_type != "table":
+                first_update_response = get_initial_bom_bpm(new_bpm, self.session, self.config['base_url'])
 
-
-            response = self.session.post(
-                f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
-                json=payload
-            )
-
-            if response.status_code != 200:
-                raise Exception(f"First BPM Update Failed: {response.status_code} {response.text}")
-
-            
-            # get the bpm after the first update
-            bpm_after_first_update = response.json()["parameters"]["ds"]["BpDirective"][0]
+                # get the bpm after the first update
+                bpm_after_first_update = first_update_response.json()["parameters"]["ds"]["BpDirective"][0]
+                print("BPM AFTER FIRST UPDATE")
+                print(json.dumps(bpm_after_first_update, indent=2))
 
             #update the manifest with the data from the bpm after the first update
-            for key in NOT_IN_MANIFEST:
-                manifest_data["bpmConfig"][key] = bpm_after_first_update[key]
-            manifest_data["bpmConfig"]["RowMod"] = "U"
+
+                for key in NOT_IN_MANIFEST:
+                    manifest_data["bpmConfig"][key] = bpm_after_first_update[key]
+                manifest_data["bpmConfig"]["RowMod"] = "U"
+                print("MANIFEST AFTER FIRST UPDATE")
+                print(json.dumps(manifest_data["bpmConfig"], indent=2))
+
+            
+            print("ENTITY TYPE")
+            print(entity_type)
         
 
             #create in order manifest to send to the second update
-            manifest_in_order = {}
-            validation_results = None
-            for key in BPM_DIRECTIVE_KEYS:
-                if key == "Body":
-                    body_payload = copy.deepcopy(BODY_PAYLOAD)
-                    if body_file: 
-                        with open(body_file, "r") as f:
-                            code = f.read()
-                        validation_results = self.validate_code(body_file, bpm_id=bpm_after_first_update["DirectiveID"])
-                        body_payload["Nodes"][0]["Action"]["Code"] = code
-                        manifest_in_order[key] = json.dumps(body_payload)
-                    else:
-                        manifest_in_order[key] = json.dumps(body_payload)
-                else: 
-                    manifest_in_order[key] = manifest_data["bpmConfig"][key]
-
-            if validation_results and validation_results["returnObj"]["diagnostics"]:
-                typer.echo(tabulate(validation_results["returnObj"]["diagnostics"], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
-                raise Exception("Code validation failed")
-
+            manifest_in_order = create_in_order_manifest(entity_type, body_file, bpm_after_first_update, manifest_data, session=self.session, base_url=self.config['base_url'], describe_fn=self.describe)
 
             #create the payload for the second update
-            payload = {
-                "ds": {
-                    "BpMethod": [],
-                    "BpDirective": [bpm_after_first_update, manifest_in_order],
-                }
-            }
+            print("PARENT TYPE")
+            print(parent_type)
+            match parent_type:
+                case "bom":
+                    payload = {
+                        "ds": {
+                            "BpMethod": [],
+                            "BpDirective": [bpm_after_first_update, manifest_in_order],
+                        }
+                    }
+                case "table":
+                    print("should be here")
+                    print(json.dumps(manifest_in_order, indent=2))
+                    manifest_in_order["BpMethodCode"] = y[1]["returnObj"]["BpMethod"][0]["BpMethodCode"]
+                    new_bpm["Name"] = manifest_data["bpmConfig"]["Name"]
+                    payload = {
+                        "ds": {
+                                "BpDirective": [new_bpm, manifest_in_order],
+                                "BpMethod": [],
+                            }
+                        
+                    }
+                case _:
+                    raise Exception(f"Invalid parent type: {parent_type}")
+            print("SECOND UPDATE PAYLOAD")
+            print(json.dumps(payload, indent=2))
 
             #send the second update 
             response = self.session.post(
@@ -261,6 +264,9 @@ class EpiCtlMutators:
             # get the bpm after the second update
             bpm_after_second_update = response.json()["parameters"]["ds"]["BpDirective"][0]
 
+            print("BPM AFTER SECOND UPDATE")
+            print(json.dumps(bpm_after_second_update, indent=2))
+
             # update manifest with fileds set by api call
             for key in NOT_IN_MANIFEST:
                 manifest_data["bpmConfig"][key] = bpm_after_second_update[key]
@@ -271,7 +277,7 @@ class EpiCtlMutators:
 
             #return the bpm after the second update
             return (bpm_after_second_update, False)
-
+          #--------------------------------------------------------
         #A bpm was alread created, updating the bpm with the manifest data
         manifest_data["bpmConfig"]["RowMod"] = "U"
         new_bpm = copy.deepcopy(bpm_to_update)

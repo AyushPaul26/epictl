@@ -146,22 +146,22 @@ BPM_DIRECTIVE_KEYS = [
     "RowMod",
 ]
 
-INITIAL_BPM_UPDATE_CONFIG = {
+INITIAL_BPM_BOM_UPDATE_CONFIG = {
     "BitFlag": 0,
     "Body": None,
-    "BpMethodCode": "Erp.BO.SalesOrder.MasterUpdate",
+    "BpMethodCode": "", #update
     "CGCCode": None,
     "Company": "165371",
     "CompilerDiagnostics": "",
-    "Description": "PLACEHOLDER",
+    "Description": "",
     "DirectiveGroup": "WBC",
-    "DirectiveID": "2ed382de-4264-40e0-a0fb-9907ba7d31dc",
+    "DirectiveID": "2ed382de-4264-40e0-a0fb-9907ba7d31dc", #update
     "DirectiveType": 1,
     "DisplayOrder": 0,
     "IsEnabled": False,
     "IsProtected": False,
     "IsUpToDate": True,
-    "Name": "PLACEHOLDER", # update with manifest 
+    "Name": "PLACEHOLDER", # update with
     "Order": 70,
     "PreventDeadloops": False,
     "ReenterMax": 1000,
@@ -173,34 +173,12 @@ INITIAL_BPM_UPDATE_CONFIG = {
     "VisibilityScope": 0,
 }
 
+INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS = ["BpMethodCode", "DirectiveID"]
 
-MANIFEST_FILE = {
-    "version": "1.0.0",
-    "bpmConfig": {
-        "Source": "BO",
-        "BpMethodCode": "Erp.BO.SalesOrder.MasterUpdate",
-        "Name": "WBC_CalcTotalCubeAndWeight",
-        "Order": 30,
-        "IsEnabled": False,
-        "ReenterMax": 1000,
-        "PreventDeadloops": False,
-        "VisibilityScope": 0,
-        "Company": "165371",
-        "DirectiveGroup": "WBC",
-        "IsUpToDate": True,
-        "CGCCode": None,
-        "Description": None,
-        "IsProtected": False,
-        "DisplayOrder": 30,
-        "CompilerDiagnostics": "",
-        "BitFlag": 0, 
-    }
-}
 
 NOT_IN_MANIFEST = ["DirectiveID", "DirectiveType", "Body", "Thumbnail", "SysRevID", "SysRowID"]
 
 METHOD_KEYS_TO_REMOVE = ["Source", "Body", "Thumbnail", "SystemCode", "ObjectNS", "Description", "BusinessObject", "HasRootTransaction", "SysRevID", "RowMod", "Version"]
-TABLE_KEYS_TO_REMOVE = ["Source", "Body", "Thumbnail", "SystemCode", "ObjectNS", "Description", "BusinessObject", "HasRootTransaction", "SysRevID", "RowMod", "Version", "Name"]
 
 BODY_NODE_ID = "bfbc84b6-14df-4950-9c41-e3a39c680268" # used below
 
@@ -556,62 +534,50 @@ TABLE_CONTEXT_HEADER = {
   }
 }
 
+TABLE_KEYS_TO_REMOVE = ["Source", "Body", "Thumbnail", "SystemCode", "ObjectNS", "Description", "BusinessObject", "HasRootTransaction", "SysRevID", "RowMod", "Version", "Name"]
 
-TABLE_CREATION_ARGUMENT = {
+
+INITIAL_BPM_TABLE_UPDATE_CONFIG = {
+    "DirectiveID": "",
     "Source": "DB",
-    "BpMethodCode": "Erp.BOLHead.Update",
-    "Order": 0,
-    "BpArgumentName": "ttBOLHead",
-    "Direction": "INPUT-OUTPUT",
-    "RowMod": "",
+    "BpMethodCode": "",
+    "DirectiveType": 1,
+    "Name": "PLACEHOLDER",
+    "Order": 10,
+    "IsEnabled": False,
+    "ReenterMax": 1000,
+    "PreventDeadloops": False,
+    "VisibilityScope": 0,
+    "Company": "165371",
+    "DirectiveGroup": "",
+    "IsUpToDate": True,
+    "CGCCode": None,
+    "Body": None,
+    "Thumbnail": None,
+    "SysRevID": 0,
+    "SysRowID": "00000000-0000-0000-0000-000000000000",
+    "Description": None,
+    "IsProtected": False,
+    "DisplayOrder": 0,
+    "CompilerDiagnostics": "",
     "BitFlag": 0,
-    "SysRevID": 834837612,
-    "SysRowID": "702a62b9-5716-4d40-b568-cb0b2985d7c9",
-    "SystemFlag": False,
-    "Type": "@EFTABLE@",
-    "TypeInfo": """
-{
-    "name": "BOLHead",
-    "extension": false,
-    "typeName": "System.Collections.Generic.List<Erp.Bpm.TempTables.BOLHeadTempRow>",
-    "rowTypeName": "Erp.Bpm.TempTables.BOLHeadTempRow",
-    "linqRowTypeName": "Erp.Tables.BOLHead",
-    "columns": [
-        {"name": "Company", "typeName": "System.String", "kind": 0},
-        {"name": "BOLNum", "typeName": "System.Int32", "kind": 0},
-        {"name": "BOLType", "typeName": "System.String", "kind": 0},
-        {"name": "ShipDate", "typeName": "System.DateTime?", "kind": 0},
-        {"name": "CustNum", "typeName": "System.Int32", "kind": 0},
-        {"name": "ShipToNum", "typeName": "System.String", "kind": 0},
-        {"name": "Carrier", "typeName": "System.String", "kind": 0},
-        {"name": "ShipperNum", "typeName": "System.String", "kind": 0},
-        {"name": "ProNumber", "typeName": "System.String", "kind": 0},
-        {"name": "FreightCharges", "typeName": "System.String", "kind": 0},
-
-        # ... many columns omitted for brevity ...
-
-        {"name": "SealNum_c", "typeName": "System.String", "kind": 0},
-        {"name": "TrailerNum_c", "typeName": "System.String", "kind": 0},
-        {"name": "Warehouse_c", "typeName": "System.String", "kind": 0},
-        {"name": "RowMod", "typeName": "System.String", "kind": 0}
-    ],
-    "keyColumns": [39]
-}
-"""
+    "RowMod": "A",
 }
 
-TABLE_CREATION_METHOD = {
-     "AdvTracing": False,
+INITIAL_BPM_TABLE_UPDATE_CONFIG_KEYS = ["BpMethodCode", "DirectiveID"]
+
+BP_TABLE_METHOD_TEMPLATE = {
+    "AdvTracing": False,
     "BitFlag": 0,
-    "BpMethodCode": "Erp.BOLHead.Update",
-    "BusinessObject": "BOLHead",
+    "BpMethodCode": "", #update
+    "BusinessObject": "", #update
     "DebugMode": False,
     "Description": None,
     "Disabled": False,
     "DumpSources": False,
     "HasBaseProcessing": False,
     "HasOutdatedDirectives": False,
-    "HasPostProcessing": False,
+    "HasPostProcessing": True,
     "HasPreProcessing": True,
     "HasRootTransaction": False,
     "IsMDRSEnabled": True,
@@ -620,9 +586,37 @@ TABLE_CREATION_METHOD = {
     "RowMod": "",
     "SignatureStatus": 1,
     "Source": "DB",
-    "SysRevID": 834837613,
-    "SysRowID": "160cf819-24c5-44ad-9c82-82641269e184",
-    "SystemCode": "ERP",
+    "SysRevID": -1, #update
+    "SysRowID": "", #update
+    "SystemCode": "", #update
     "SystemFlag": False,
     "Version": None,
+}
+
+BP_TABLE_METHOD_TEMPLATE_KEYS = ["BpMethodCode", "BusinessObject", "SysRevID", "SysRowID", "SystemCode"]
+BPM_TABLE_UPDATE_DIR_TEMPLATE = {
+    "BitFlag": 0,
+    "Body": None,
+    "BpMethodCode": "", #update
+    "CGCCode": None,
+    "Company": "165371",
+    "CompilerDiagnostics": "",
+    "Description": "", #update
+    "DirectiveGroup": "",
+    "DirectiveID": "", #update
+    "DirectiveType": 1,
+    "DisplayOrder": 0,
+    "IsEnabled": False,
+    "IsProtected": False,
+    "IsUpToDate": True,
+    "Name": "", #update
+    "Order": 10,
+    "PreventDeadloops": False,
+    "ReenterMax": 1000,
+    "RowMod": "A",
+    "Source": "DB",
+    "SysRevID": 0,
+    "SysRowID": "00000000-0000-0000-0000-000000000000",
+    "Thumbnail": None,
+    "VisibilityScope": 0,
 }

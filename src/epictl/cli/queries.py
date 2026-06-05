@@ -109,6 +109,12 @@ def describe(
     #output the entity
     if output == "json":
         #try to echo it as json
+        print("BP ARGUMENT")
+        print(json.dumps(entity[1]["returnObj"]["BpArgument"], indent=2))
+        print("BP Method")
+        print(json.dumps(entity[1]["returnObj"]["BpMethod"], indent=2))
+        print("BPM DIRECTIVE")
+        print(json.dumps(entity[1]["returnObj"]["BpDirective"], indent=2))
         try:
             if entity_type == "bpm":
                 syntax = Syntax(json.dumps(entity[1][0], indent=2), "json", theme="github-dark", line_numbers=False)

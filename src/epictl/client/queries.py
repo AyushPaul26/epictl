@@ -81,7 +81,8 @@ class EpiCtlQueries:
             entity_to_get = "table"
         else:
             entity_to_get = parent_type
-        
+
+        print(f"entity_to_get: {entity_to_get}")
         #getting the parent entity, either BOM or Table
         match entity_to_get:
             case "bom":
@@ -119,76 +120,3 @@ class EpiCtlQueries:
         return [[entity], entity_data]
 
 
-    def validate_code(self, bodyFile: str, bpm_id: str | None = None, output: str = "table") -> dict: 
-        """Validate the code.
-
-        Args:
-            code: The code to validate.
-
-        Returns:
-            A json object containing the validation results.
-        """
-
-        with open(bodyFile, "r") as f:
-            code = f.read()
-
-        #get bpm id using manifest file if bpm_id is not provided
-        if bpm_id is None:
-            with open(os.path.join(HOME_DIR, "manifest.json"), "r") as f:
-                manifest_data = json.load(f)
-            bpm_id = manifest_data["bpmConfig"]["DirectiveID"]
-
-        #get bpm data
-        bpm_data = self.describe("bpm", bpm_id)[1][0]
-        if bpm_data is None:
-            raise Exception(f"BPM {bpm_id} not found")
-
-        #update the code validation function defintion with specific values
-        CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data["BpMethodCode"]
-        CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["alias"] = bpm_data["BpMethodCode"]
-        CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] = bpm_data["BpMethodCode"].split(".")[-2]
-        CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["method"] = bpm_data["BpMethodCode"].split(".")[-1]
-        CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["name"] = CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] + "Tableset"
-        CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["assembly"] = "Erp.Contracts.BO." + CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
-        CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["TypeName"] = "Erp.Tablesets." + CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["name"]
-        CODE_VALIDATION_FUNCTION_DEFINITION["EfxCurrentFunctionId"] = bpm_data["DirectiveID"]
-
-        #write and read the code validation function definition to and from the file. Gets it in the correct format for api call
-        with open(os.path.join(CWD, "code_validation.json"), "w") as f:
-            json.dump(CODE_VALIDATION_FUNCTION_DEFINITION, f, indent=2)
-        
-        with open(os.path.join(CWD, "code_validation.json"), "r") as f:
-            cv = json.load(f)
-
-        # Find the ds argument and serialize ONLY its Type field
-        for arg in cv["Arguments"]:
-            if arg.get("Name") == "ds":
-                arg["Type"] = json.dumps(
-                    arg["Type"]
-                )
-
-        # Final serialization of the whole payload
-        final_json = json.dumps(cv)
-
-        code = code.replace("\n", "\r\n")
-        code = {
-            "Code": code,
-            "IsCondition": False,
-        }
-
-        payload = {
-            "codeSnippetWithScope": json.dumps(code),
-            "functionDefinition": final_json,
-            "isAsync": False,
-        }
-
-        response = self.session.post(
-            f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/ValidateCustomCode",
-            json=payload
-        )
-        
-        if response.status_code != 200:
-            raise Exception(f"Failed to validate code: {response.status_code} {response.text}")
-
-        
-        return response.json()
