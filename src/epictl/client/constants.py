@@ -18,6 +18,8 @@ VALID_ENTITY_TYPES = {
 HOME_DIR = os.path.expanduser("~")
 CWD = os.path.join("..", os.getcwd())
 
+MANIFEST_DIRECTORY = os.path.join(HOME_DIR, "projects", "epictl", "manifests")
+
 BODY_CODE_FILE_PATH = os.path.join(HOME_DIR, "projects", "epictl", "bodyCode.cs")
 BODY_TEMPLATE_FILE_PATH = os.path.join(HOME_DIR, "projects", "epictl", "bodyTemplate.xml")
 
@@ -175,7 +177,7 @@ INITIAL_BPM_BOM_UPDATE_CONFIG = {
 INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS = ["BpMethodCode", "DirectiveID"]
 
 
-NOT_IN_MANIFEST = ["DirectiveID", "DirectiveType", "Body", "Thumbnail", "SysRevID", "SysRowID"]
+NOT_IN_MANIFEST = ["DirectiveID", "DirectiveType", "BpMethodCode", "Body", "Thumbnail", "SysRevID", "SysRowID"]
 
 METHOD_KEYS_TO_KEEP = ["BpMethodCode", "SysRowID"]
 

@@ -7,17 +7,23 @@ import xml.etree.ElementTree as ET
 from rich.console import Console
 from rich.table import Table
 from rich.syntax import Syntax
-from .constants import BOM_CONTEXT_HEADER, TABLE_CONTEXT_HEADER, CODE_VALIDATION_FUNCTION_DEFINITION, CWD, HOME_DIR
+from .constants import (
+    BOM_CONTEXT_HEADER,
+    TABLE_CONTEXT_HEADER,
+    CODE_VALIDATION_FUNCTION_DEFINITION,
+    CWD,
+    HOME_DIR,
+    MANIFEST_DIRECTORY
+)
 from .utils.queries import get_bom_id, get_table_id, find_entity
 console = Console()
 
 class EpiCtlQueries:
-    def get(self, entity_type: str, aux_id: str | None = None) -> list[dict]:
+    def get(self, entity_type: str,) -> list[dict]:
         """Get all entities of the given type.
 
         Args:
             entity_type: The type of entity to get.
-            aux_id: The ID of the auxiliary entity to get.
         Examples:
             epictl get boms
             epictl get bpms <bpm_id> --bom-id <bom_id>
@@ -61,7 +67,14 @@ class EpiCtlQueries:
         # return the response json
         return response.json()
 
-    def describe(self, entity_type: str, entity_id: str, code: int = 10, parent_type: str = "bom", parent_id: str | None = None, output: str = "table") -> dict:
+    def describe(
+        self, 
+        entity_type: str, 
+        entity_id: str, 
+        parent_type: str | None = None, 
+        parent_id: str | None = None, 
+        output: str = "table"
+    ) -> dict:
         """Get a full readout of a single entity of the given type.
 
         Args:
@@ -73,8 +86,9 @@ class EpiCtlQueries:
             code: The number of lines of code to display.
         Examples:
             epictl describe boms <bom_id>
-            epictl describe bpms <bpm_id> --parent-type bom --bom-id <bom_id>
-            epictl describe bpms <bpm_id> --aux-id <bom_id> --code <number of lines of code to display>
+            epictl describe tables <table_id>
+            epictl describe bpm <bpm_id> --parent-type <parent_type>
+            
         """
         #get the entities based on the entity type and parent type
         if parent_type == "table" or entity_type == "table":
@@ -82,16 +96,15 @@ class EpiCtlQueries:
         else:
             entity_to_get = parent_type
 
-        # print(f"entity_to_get: {entity_to_get}")
         #getting the parent entity, either BOM or Table
         match entity_to_get:
             case "bom":
-                bom_id = get_bom_id(entity_type, entity_id, parent_id)
-                entities = self.get("bom", parent_id)["returnObj"]["BpMethodList"]
+                bom_id = get_bom_id(entity_to_get, entity_id, parent_id) # changed from entity_type to entity_to_get
+                entities = self.get("bom")["returnObj"]["BpMethodList"]
                 entity = find_entity(entities, bom_id)
             case "table":
-                table_id = get_table_id(entity_type, entity_id, parent_id)
-                entities = self.get("table", parent_id)["returnObj"]["BpMethodList"]
+                table_id = get_table_id(entity_to_get, parent_id)
+                entities = self.get("table")["returnObj"]["BpMethodList"]
                 entity = find_entity(entities, table_id)
             case _:
                 raise Exception(f"Invalid parent type: {parent_type}")
@@ -119,4 +132,10 @@ class EpiCtlQueries:
         # return a list of lists for the table output, [BO, bpms] or [table, bpm]
         return [[entity], entity_data]
 
+    def set_manifest_directory(self, directory_path: str) -> None:
+        """Set the directory to the manifest files.
 
+        Args:
+            directory_path: The directory to the manifest files.
+        """
+        MANIFEST_DIRECTORY = directory_path

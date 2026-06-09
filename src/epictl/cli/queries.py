@@ -15,7 +15,7 @@ from .utils.queries import (
     sort_bpm_data,
     format_data_for_display,
 )
-
+from ..client.utils.queries import validate_code
 
 console = Console()
 
@@ -101,7 +101,7 @@ def describe(
         raise Exception(f"Invalid entity type: {entity_type}")
 
     try:
-        entity = e.describe(entity_type, entity_id, code, parent_type, parent_id, output)
+        entity = e.describe(entity_type, entity_id, parent_type, parent_id, output)
     except Exception as e:
         typer.echo(f"Error getting entity: {e}")
         raise typer.Exit(1)
@@ -150,7 +150,7 @@ def validate_code(
         raise Exception("Body file is required")
 
     try: 
-        validation_results = e.validate_code(body_file, output=output)
+        validation_results = validate_code(session=e.session, base_url=e.config['base_url'], body_file=body_file, output=output)
     except Exception as e:
         typer.echo(f"Error validating code: {e}")
         raise typer.Exit(1)

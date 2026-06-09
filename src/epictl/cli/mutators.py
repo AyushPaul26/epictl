@@ -100,7 +100,6 @@ def update(
 def apply(
     entity_type: str,
     file: Annotated[str, typer.Option(help="The file to apply the entity from.")],
-    parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = "bom",
     body_file: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
 ) -> None:
     """Apply an entity to the Epicor system.
@@ -108,7 +107,6 @@ def apply(
     Args:
         entity_type: The type of entity to apply.
         file: The file to apply the entity from.
-        parent_type: The type of the parent entity.
         body_file: The file path to the body code file.
     Examples:
         epictl apply bpm --file manifest.json --body_file <body_code_file_path>
@@ -117,7 +115,7 @@ def apply(
 
     #apply the entity
     try:
-        response, updated = e.apply(entity_type, parent_type, file, body_file)
+        response, updated = e.apply(entity_type, file, body_file)
     except Exception as e:
         typer.echo(f"Error applying entity: {e}")
         raise typer.Exit(1)
@@ -136,23 +134,33 @@ def apply(
 @app.command()
 def delete(
     entity_type: str,
-    entity_id: str,
-    aux_id: Annotated[str | None, typer.Option(help="The parent ID of the entity to delete.")] = None
+    file: Annotated[str, typer.Option(help="The manifest file to delete the entity from.")] = None
 ) -> None:
     """Delete an entity from the Epicor system.
 
     Args:
         entity_type: The type of entity to delete.
-        entity_id: The UUID of the entity to delete.
-        aux_id: The auxiliary ID of the entity to delete.
+        file: The manifest file to delete the entity from.
     """
 
     e = EpiCtlClient()
     try: 
-        e.delete(entity_type, entity_id, aux_id)
+        e.delete(entity_type, file)
     except Exception as e:
         typer.echo(f"Error deleting entity: {e}")
         raise typer.Exit(1)
 
     #notify the user that the entity has been deleted
-    typer.echo(f"Entity {entity_id} of type {entity_type} has been deleted.")
+    typer.echo(f"Entity from {manifest_file} of type {entity_type} has been deleted.")
+
+
+@app.command()
+def set_manifest_directory(
+    filepath: Annotated[str, typer.Option(help="The filepath to the manifest file.")]
+) -> None:
+    """Set the directory to the manifest files.
+
+    Args:
+        directory: The directory to the manifest file.
+    """
+    return

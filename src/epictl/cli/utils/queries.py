@@ -11,6 +11,8 @@ def format_data_for_display(entity_type: str, entity: list[dict], code: int | No
 
     Args:
         entity: The entity to format for display.
+        code: The number of lines of code to display.
+        parent_type: The type of the parent entity.
     Returns:
         The formatted entity.
     """
@@ -114,7 +116,7 @@ def clean_code_line(code_line: str) -> str:
     """
     #create a lookup table of keys and values
     lookup_table = {
-        "&#xA;": "\n",
+        "&#xA;": "\\n",
         "&quot;": "\"",
         "&lt;": "<",
         "&gt;": ">",
@@ -134,7 +136,7 @@ def clean_code_line(code_line: str) -> str:
     #return the cleaned code line
     return code_line
 
-def display_code(code_line: list[str], code_lines: int | None = None, total_lines: int = 0) -> None:
+def display_code(code_line: list[str], num_lines: int | None = None, total_lines: int = 0) -> None:
     """Display the code.
 
     Args:
@@ -152,9 +154,9 @@ def display_code(code_line: list[str], code_lines: int | None = None, total_line
         console.print(syntax)
         count += 1
         #break if the number of lines of code to display is reached
-        if count >= code_lines:
+        if count >= num_lines:
             break
-    if code_lines != total_lines:
+    if num_lines != total_lines:
         typer.echo("\n")
         typer.echo(f"More lines of code: {total_lines - count}")
     typer.echo("\n")
@@ -294,21 +296,3 @@ def format_bpm_data(entity: list[dict]) -> list[dict]:
     #format the bpm data
     return entity
 
-
-def update_code_validation_function_definition(entity_type: str, bpm_data: dict) -> None:
-    """Update the code validation function definition.
-
-    Args:
-        entity_type: The type of entity to update the code validation function definition for.
-        bpm_data: The bpm data to update the code validation function definition for.
-    """
-    if entity_type == "bom":
-        with open(os.path.join(CWD, "code_validation.json"), "w") as f:
-            json.dump(CODE_VALIDATION_FUNCTION_DEFINITION, f, indent=2)
-        with open(os.path.join(CWD, "code_validation.json"), "r") as f:
-            return json.load(f)
-    else:
-        with open(os.path.join(CWD, "table_code_validation.json"), "w") as f:
-            json.dump(TABLE_CODE_VALIDATION_FUNCTION_DEFINITION, f, indent=2)
-        with open(os.path.join(CWD, "table_code_validation.json"), "r") as f:
-            return json.load(f)

@@ -3,7 +3,7 @@ for (int i = 0; i < 5; i++) {
     a = a + i;
 }
 
-// int b = 0;
-// for (int j = 0; j < 5; j++) {
-//     b = b + j;
-// }
+int b = 0;
+for (int j = 0; j < 5; j++) {
+    b = b + j;
+}

@@ -10,7 +10,7 @@ from ..constants import (
     BP_TABLE_METHOD_TEMPLATE,
     BP_TABLE_METHOD_TEMPLATE_KEYS,
 )
-from .queries import validate_code
+from ..utils.queries import validate_code
 
 #-------------------------------
 #Update Utils                   |
@@ -98,14 +98,17 @@ def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
 
     return response
 
-def create_in_order_manifest(entity_type, body_file, bpm_after_first_update, manifest_data, session, base_url) -> dict:
+def create_in_order_manifest(parent_type, body_file, bpm_after_first_update, manifest_data, session, base_url) -> dict:
     """Create an in order manifest.
 
     Args:
         body_file: The file path to the body code file.
         bpm_after_first_update: The bpm after the first update.
         manifest_data: The manifest data.
-
+        session: The session.
+        base_url: The base URL.
+        parent_type: The type of the parent entity.
+        parent_id: The ID of the parent entity.
     Returns:
         The in order manifest.
     """
@@ -118,7 +121,14 @@ def create_in_order_manifest(entity_type, body_file, bpm_after_first_update, man
             if body_file: 
                 with open(body_file, "r") as f:
                     code = f.read()
-                validation_results = validate_code(bpm_data=bpm_after_first_update, session=session, base_url=base_url, code=code)
+                validation_results = validate_code(
+                    bpm_data=bpm_after_first_update, 
+                    session=session, 
+                    base_url=base_url, 
+                    code=code, 
+                    parent_type=parent_type, 
+                    manifest_data=manifest_data,
+                )
                 body_payload["Nodes"][0]["Action"]["Code"] = code
                 manifest_in_order[key] = json.dumps(body_payload)
             else:
@@ -130,8 +140,7 @@ def create_in_order_manifest(entity_type, body_file, bpm_after_first_update, man
         typer.echo(tabulate(validation_results["returnObj"]["diagnostics"], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
         raise Exception("Code validation failed")
 
-    if entity_type == "table":
-        manifest_in_order["BpMethodCode"] = bpm_after_first_update["BpMethodCode"]
+    if parent_type == "table":
         manifest_in_order["RowMod"] = "A"
     return manifest_in_order
 
