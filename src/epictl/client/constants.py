@@ -118,7 +118,6 @@ BOM_CONTEXT_HEADER = {"Context":{
    }
 }
 
-
 BPM_DIRECTIVE_KEYS = [
     "DirectiveID",
     "Source",
@@ -178,7 +177,9 @@ INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS = ["BpMethodCode", "DirectiveID"]
 
 NOT_IN_MANIFEST = ["DirectiveID", "DirectiveType", "Body", "Thumbnail", "SysRevID", "SysRowID"]
 
-METHOD_KEYS_TO_REMOVE = ["Source", "Body", "Thumbnail", "SystemCode", "ObjectNS", "Description", "BusinessObject", "HasRootTransaction", "SysRevID", "RowMod", "Version"]
+METHOD_KEYS_TO_KEEP = ["BpMethodCode", "SysRowID"]
+
+BPM_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "Name", "IsEnabled"]
 
 BODY_NODE_ID = "bfbc84b6-14df-4950-9c41-e3a39c680268" # used below
 
@@ -534,7 +535,7 @@ TABLE_CONTEXT_HEADER = {
   }
 }
 
-TABLE_KEYS_TO_REMOVE = ["Source", "Body", "Thumbnail", "SystemCode", "ObjectNS", "Description", "BusinessObject", "HasRootTransaction", "SysRevID", "RowMod", "Version", "Name"]
+TABLE_KEYS_TO_KEEP = ["BpMethodCode", "SysRowID"]
 
 
 INITIAL_BPM_TABLE_UPDATE_CONFIG = {
@@ -619,4 +620,58 @@ BPM_TABLE_UPDATE_DIR_TEMPLATE = {
     "SysRowID": "00000000-0000-0000-0000-000000000000",
     "Thumbnail": None,
     "VisibilityScope": 0,
+}
+
+
+TABLE_CODE_VALIDATION_FUNCTION_DEFINITION = {
+     "FunctionKind": 2,
+
+    "Target": {
+        "kind": 1,
+        "id": "Erp.BOLHead.Update",  # update
+        "alias": "ERP.BOLHead",      # update
+        "productCode": {
+            "value": "Erp"
+        },
+        "name": "BOLHead",           # update
+        "method": "",                # update
+        "hasRootTransaction": False
+    },
+
+    "SupportsAdvancedFeatures": True,
+    "SupportsDbAccessInCode": 0,
+    "DebugMode": False,
+
+    "Arguments": [
+        {
+            "Name": "ttBOLHead", #update
+            "Type": {
+                "name": "BOLHead", #update
+                "extension": False,
+                "typeName": (
+                    "System.Collections.Generic.List"
+                    "<Erp.Bpm.TempTables.BOLHeadTempRow>" #update
+                ),
+                "rowTypeName": "Erp.Bpm.TempTables.BOLHeadTempRow", #update
+                "linqRowTypeName": "Erp.Tables.BOLHead", #update
+
+                "columns": [], #update
+
+                "keyColumns": [39] #update
+            },
+
+            "TypeName": "@EFTABLE@",
+            "Direction": 2,
+            "Kind": 3
+        }
+    ],
+
+    "LocalVariables": [],
+    "CustomReferences": [],
+    "CustomUsings": "",
+    "EfxLibrary": None,
+
+    "EfxCurrentFunctionId": (
+        "dbb25eea-54d0-4cf3-88d1-1f61f04ef657"  # update (try without first)
+    )
 }

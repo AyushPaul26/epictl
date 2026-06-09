@@ -1,0 +1,135 @@
+{
+  "FunctionKind": 0,
+  "Target": {
+    "kind": 0,
+    "id": "Erp.BOLHead.Update",
+    "alias": "Erp.BOLHead.Update",
+    "productCode": {
+      "value": "Erp"
+    },
+    "name": "BOLHead",
+    "method": "Update",
+    "hasRootTransaction": false
+  },
+  "SupportsAdvancedFeatures": true,
+  "SupportsDbAccessInCode": 0,
+  "DebugMode": false,
+  "Arguments": [
+    {
+      "Name": "lCheckForOrderChangedMsg",
+      "TypeName": "System.Boolean",
+      "Direction": 0,
+      "Kind": 1
+    },
+    {
+      "Name": "lcheckForResponse",
+      "TypeName": "System.Boolean",
+      "Direction": 0,
+      "Kind": 1
+    },
+    {
+      "Name": "cTableName",
+      "TypeName": "System.String",
+      "Direction": 0,
+      "Kind": 1
+    },
+    {
+      "Name": "iCustNum",
+      "TypeName": "System.Int32",
+      "Direction": 0,
+      "Kind": 1
+    },
+    {
+      "Name": "iOrderNum",
+      "TypeName": "System.Int32",
+      "Direction": 0,
+      "Kind": 1
+    },
+    {
+      "Name": "lweLicensed",
+      "TypeName": "System.Boolean",
+      "Direction": 0,
+      "Kind": 1
+    },
+    {
+      "Name": "lContinue",
+      "TypeName": "System.Boolean",
+      "Direction": 1,
+      "Kind": 1
+    },
+    {
+      "Name": "cResponseMsg",
+      "TypeName": "System.String",
+      "Direction": 1,
+      "Kind": 1
+    },
+    {
+      "Name": "cCreditShipAction",
+      "TypeName": "System.String",
+      "Direction": 1,
+      "Kind": 1
+    },
+    {
+      "Name": "cDisplayMsg",
+      "TypeName": "System.String",
+      "Direction": 1,
+      "Kind": 1
+    },
+    {
+      "Name": "cCompliantMsg",
+      "TypeName": "System.String",
+      "Direction": 1,
+      "Kind": 1
+    },
+    {
+      "Name": "cResponseMsgOrdRel",
+      "TypeName": "System.String",
+      "Direction": 1,
+      "Kind": 1
+    },
+    {
+      "Name": "cAgingMessage",
+      "TypeName": "System.String",
+      "Direction": 1,
+      "Kind": 1
+    },
+    {
+      "Name": "cShipByDateMessage",
+      "TypeName": "System.String",
+      "Direction": 1,
+      "Kind": 1
+    },
+    {
+      "Name": "cNeedByDateMessage",
+      "TypeName": "System.String",
+      "Direction": 1,
+      "Kind": 1
+    },
+    {
+      "Name": "cMsgTypeSaleable",
+      "TypeName": "System.String",
+      "Direction": 1,
+      "Kind": 1
+    },
+    {
+      "Name": "ds",
+      "Type": {
+        "wellknownType": 2,
+        "namespace": "Erp.Tablesets",
+        "name": "BOLHeadTableset",
+        "assembly": "Erp.Contracts.BO.BOLHead",
+        "options": 2,
+        "elementType": null,
+        "genericArguments": null
+      },
+      "TypeName": "Erp.Tablesets.BOLHeadTableset",
+      "Direction": 2,
+      "Kind": 2
+    }
+  ],
+  "LocalVariables": [],
+  "CustomReferences": [],
+  "CustomUsings": "",
+  "EfxLibrary": null,
+  "EfxCurrentFunctionId": "e5dc2cd1-d1f1-4937-ad3f-9e531fb9e0b7"
+}

@@ -10,8 +10,8 @@ from typing import Annotated
 def update(
     entity_type: str,
     entity_id: str,
-    paren_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None,
-    paren_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
+    parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None,
+    parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
     name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
     description: Annotated[str | None, typer.Option(help="The description of the entity.")] = None,
     bodyFile: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
@@ -48,6 +48,8 @@ def update(
     """
     e = EpiCtlClient()
 
+    #print("isEnabled: ", isEnabled)
+
     #consolidate the entity data
     entity_data = {
         "Name": name if name else None,
@@ -75,9 +77,17 @@ def update(
         typer.echo("No entity data provided, no updates will be made.")
         raise typer.Exit(0)
 
+    # print("PARAMETERS PASSED")
+    # print(f"entity_type: {entity_type}")
+    # print(f"entity_id: {entity_id}")
+    # print(f"parent_type: {parent_type}")
+    # print(f"parent_id: {parent_id}")
+    print("BODY FILE")
+    print(bodyFile)
+
     #update the entity
     try:
-        e.update(entity_type, entity_id, entity_data, paren_type, paren_id)
+        e.update(entity_type, entity_id, entity_data, parent_type, parent_id)
     except Exception as e:
         typer.echo(f"Error updating entity: {e}")
         raise typer.Exit(1)

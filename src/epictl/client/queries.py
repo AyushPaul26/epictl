@@ -82,7 +82,7 @@ class EpiCtlQueries:
         else:
             entity_to_get = parent_type
 
-        print(f"entity_to_get: {entity_to_get}")
+        # print(f"entity_to_get: {entity_to_get}")
         #getting the parent entity, either BOM or Table
         match entity_to_get:
             case "bom":

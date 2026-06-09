@@ -2,11 +2,11 @@ import typer
 import json
 from rich.syntax import Syntax
 from rich.console import Console
-from ...client.constants import METHOD_KEYS_TO_REMOVE, TABLE_KEYS_TO_REMOVE
+from ...client.constants import METHOD_KEYS_TO_KEEP, TABLE_KEYS_TO_KEEP, BPM_KEYS_TO_KEEP
 
 console = Console()
 
-def format_data_for_display(entity_type: str, entity: list[dict], code: int | None = None) -> list[dict]:
+def format_data_for_display(entity_type: str, entity: list[dict], code: int | None = None, parent_type: str | None = None) -> list[dict]:
     """Format the data for display.
 
     Args:
@@ -19,15 +19,15 @@ def format_data_for_display(entity_type: str, entity: list[dict], code: int | No
             print_bpm_code_to_terminal(entity[1][0], code)
         except Exception as e:
             typer.echo(f"Error printing BPM code to terminal: {e}")
-        entity[1] = remove_BPM_keys(entity[1])
+        entity[1] = remove_BPM_keys(entity[1], parent_type)
         entity[1] = convert_table_format(entity[1])
         return entity
     else:
         del entity[0][0]["RowMod"]
         entity[0] = convert_table_format(entity[0])
         entity[1] = entity[1]["returnObj"]["BpDirective"]
-        entity[1] = remove_BPM_keys(entity[1])
         entity[1] = sort_bpm_data(entity[1], entity_type)
+        entity[1] = remove_BPM_keys(entity[1], entity_type)
     return [[entity[0]], entity[1]]
    
 
@@ -173,31 +173,19 @@ def remove_entity_keys_and_move_sysrowid(entity: str, entity_data: list[dict]) -
         The entity with the keys removed.
     """
     if entity == "table":
-        keys_to_remove = TABLE_KEYS_TO_REMOVE
+        keys_to_keep = TABLE_KEYS_TO_KEEP
     else:
-        keys_to_remove = METHOD_KEYS_TO_REMOVE
-    #remove the keys from the entity
+        keys_to_keep = METHOD_KEYS_TO_KEEP
+
+    #only keep the specified keys
     result = []
     count = 0
     for entry in entity_data:
         new_entry = {}
         #skip the keys that are not needed
         for key in entry:
-            if key in keys_to_remove:
-                if entity == "table" and key == "Name":
-                    new_entry["Name"] = entry["BusinessObject"]
-                    continue
-                continue
-            if count == 2:
-            #try to move the sysrowid
-                try:
-                    new_entry["SysRowID"] = entry[key]
-                except Exception as e:
-                   #processing bpm, no sysrowid, skip
-                    continue
-            else:
+            if key in keys_to_keep:
                 new_entry[key] = entry[key]
-            count += 1
         result.append(new_entry)
     return result
 
@@ -234,7 +222,7 @@ def format_describe_BPM_data(entity: list[dict]) -> list[list]:
         entry["DirectiveType"] = map_directive_type[entry["DirectiveType"]]
     return entity
 
-def remove_BPM_keys(entity: list[dict]) -> list[dict]:
+def remove_BPM_keys(entity: list[dict], entity_type: str) -> list[dict]:
     """Remove the keys from the entity.
 
     Args:
@@ -242,17 +230,27 @@ def remove_BPM_keys(entity: list[dict]) -> list[dict]:
     Returns:
         The entity with the keys removed.
     """
+    map_directive_type = {
+        "bom": {
+            1: "Pre",
+            2: "Base",
+            3: "Post",
+        },
+        "table": {
+            0: "Standard",
+            1: "In-Transaction",
+        },
+    }
     #remove the keys from the entity
     result = []
     for entry in entity:
         new_entry = {}
         for key in entry:
-            if key in ["Body", "Thumbnail", "SysRevID","CGCCode", "ReenterMax", "PreventDeadloops", "VisibilityScope", "DisplayOrder", "CompilerDiagnostics", "BitFlag", "RowMod"]:
-               continue
-            if key == "Description":
-                new_entry[key] = format_description_data(entry[key])
-                continue
-            new_entry[key] = entry[key]
+            if key in BPM_KEYS_TO_KEEP:
+                if key == "DirectiveType":
+                    new_entry[key] = map_directive_type[entity_type][entry[key]]
+                else:
+                    new_entry[key] = entry[key]
         result.append(new_entry)
     return result
 
@@ -297,6 +295,20 @@ def format_bpm_data(entity: list[dict]) -> list[dict]:
     return entity
 
 
-#--------------------
-#Table Queries Utils |
-#--------------------
+def update_code_validation_function_definition(entity_type: str, bpm_data: dict) -> None:
+    """Update the code validation function definition.
+
+    Args:
+        entity_type: The type of entity to update the code validation function definition for.
+        bpm_data: The bpm data to update the code validation function definition for.
+    """
+    if entity_type == "bom":
+        with open(os.path.join(CWD, "code_validation.json"), "w") as f:
+            json.dump(CODE_VALIDATION_FUNCTION_DEFINITION, f, indent=2)
+        with open(os.path.join(CWD, "code_validation.json"), "r") as f:
+            return json.load(f)
+    else:
+        with open(os.path.join(CWD, "table_code_validation.json"), "w") as f:
+            json.dump(TABLE_CODE_VALIDATION_FUNCTION_DEFINITION, f, indent=2)
+        with open(os.path.join(CWD, "table_code_validation.json"), "r") as f:
+            return json.load(f)

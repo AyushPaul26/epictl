@@ -1,6 +1,6 @@
 import os
 import json
-from ...client.constants import HOME_DIR, CODE_VALIDATION_FUNCTION_DEFINITION, CWD
+from ...client.constants import HOME_DIR, CWD, CODE_VALIDATION_FUNCTION_DEFINITION, TABLE_CODE_VALIDATION_FUNCTION_DEFINITION
 
 
 def get_bom_id(entity_type: str, entity_id: str, bom_id: str | None = None) -> str:
@@ -56,50 +56,48 @@ def find_entity(entities: list[dict], entity_id: str, key: str = "SysRowID") -> 
     return None
 
 
-def validate_code(body_file, session, base_url, describe_fn, bpm_id = None) -> dict: 
+def validate_code(entity_type, bpm_data, session, base_url, code) -> dict: 
     """Validate the code.
 
     Args:
-        body_file: The file path to the body code file.
-        bpm_id: The ID of the BPM to validate the code for.
-        output: The output format to use.
+        bpm_data: The data of the BPM to validate the code for.
+        session: The session to use to validate the code.
+        base_url: The base URL to use to validate the code.
         code: The code to validate.
 
     Returns:
         A json object containing the validation results.
     """
-
-    with open(body_file, "r") as f:
-        code = f.read()
-
-    #get bpm id using manifest file if bpm_id is not provided
-    if bpm_id is None:
-        with open(os.path.join(HOME_DIR, "manifest.json"), "r") as f:
-            manifest_data = json.load(f)
-        bpm_id = manifest_data["bpmConfig"]["DirectiveID"]
-
-    #get bpm data
-    bpm_data = describe_fn("bpm", bpm_id)[1][0]
-    if bpm_data is None:
-        raise Exception(f"BPM {bpm_id} not found")
-
-    #update the code validation function defintion with specific values
-    CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data["BpMethodCode"]
-    CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["alias"] = bpm_data["BpMethodCode"]
-    CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] = bpm_data["BpMethodCode"].split(".")[-2]
-    CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["method"] = bpm_data["BpMethodCode"].split(".")[-1]
-    CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["name"] = CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] + "Tableset"
-    CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["assembly"] = "Erp.Contracts.BO." + CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
-    CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["TypeName"] = "Erp.Tablesets." + CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["name"]
-    CODE_VALIDATION_FUNCTION_DEFINITION["EfxCurrentFunctionId"] = bpm_data["DirectiveID"]
-
-    #write and read the code validation function definition to and from the file. Gets it in the correct format for api call
-    with open(os.path.join(CWD, "code_validation.json"), "w") as f:
-        json.dump(CODE_VALIDATION_FUNCTION_DEFINITION, f, indent=2)
     
-    with open(os.path.join(CWD, "code_validation.json"), "r") as f:
-        cv = json.load(f)
+    print("BPM DATA FROM CODE VALIDATION")
+    print(json.dumps(bpm_data, indent=2))
 
+    #update the code validation function defintion with specific values based on the bpm data
+    if entity_type == "bom":
+        CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data["BpMethodCode"]
+        CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["alias"] = bpm_data["BpMethodCode"]
+        CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] = bpm_data["BpMethodCode"].split(".")[-2]
+        CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["method"] = bpm_data["BpMethodCode"].split(".")[-1]
+        CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["name"] = CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] + "Tableset"
+        CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["assembly"] = "Erp.Contracts.BO." + CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
+        CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["TypeName"] = "Erp.Tablesets." + CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["name"]
+        CODE_VALIDATION_FUNCTION_DEFINITION["EfxCurrentFunctionId"] = bpm_data["DirectiveID"]
+
+    else: 
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Target"]["id"] = bpm_data["BpMethodCode"]
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Target"]["alias"] = bpm_data["BpMethodCode"].replace(".Update", "") 
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Target"]["name"] = bpm_data["BpMethodCode"].split(".")[-2]
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Target"]["method"] = ""
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Arguments"][0]["Name"] = "tt" + TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Target"]["name"]
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Arguments"][0]["Type"]["name"] =  TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Target"]["name"]
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Arguments"][0]["Type"]["typeName"] = "System.Collections.Generic.List" + "<Erp.Bpm.TempTables." + TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Target"]["name"] + "TempRow>"
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Arguments"][0]["Type"]["rowTypeName"] = "Erp.Bpm.TempTables." + TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Target"]["name"] + "TempRow"
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Arguments"][0]["Type"]["linqRowTypeName"] = "Erp.Tables." + TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Target"]["name"]
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Arguments"][0]["Type"]["columns"] = bpm_data["epictl"]["columns"]
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITIONS["Arguments"][0]["Type"]["keyColumns"] = bpm_data["epictl"]["keyColumns"]
+
+
+    cv = update_code_validation_function_definition(entity_type, bpm_data)
     # Find the ds argument and serialize ONLY its Type field
     for arg in cv["Arguments"]:
         if arg.get("Name") == "ds":

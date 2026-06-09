@@ -108,13 +108,6 @@ def describe(
     
     #output the entity
     if output == "json":
-        #try to echo it as json
-        print("BP ARGUMENT")
-        print(json.dumps(entity[1]["returnObj"]["BpArgument"], indent=2))
-        print("BP Method")
-        print(json.dumps(entity[1]["returnObj"]["BpMethod"], indent=2))
-        print("BPM DIRECTIVE")
-        print(json.dumps(entity[1]["returnObj"]["BpDirective"], indent=2))
         try:
             if entity_type == "bpm":
                 syntax = Syntax(json.dumps(entity[1][0], indent=2), "json", theme="github-dark", line_numbers=False)
@@ -127,32 +120,18 @@ def describe(
             raise typer.Exit(1)
     #output not json
     else:
-        if entity_type != "table":
-            try:    
-                formatted_entity = format_data_for_display(entity_type, entity, code)
-                if formatted_entity[0]:
-                    typer.echo("Business Object")
-                    typer.echo(tabulate(formatted_entity[0][0], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
-                    typer.echo("\n")
-                if formatted_entity[1]:
-                    typer.echo("Business Process Management (BPM)")
-                    typer.echo(tabulate(formatted_entity[1], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
-            except Exception as e:
-                typer.echo(f"Error outputting entity as table: {e}")
-                raise typer.Exit(1)
-        else:
-            try:
-                formatted_entity = format_data_for_display(entity_type, entity, code)
-                if formatted_entity[0]:
-                    typer.echo(f"Table")
-                    typer.echo(tabulate(formatted_entity[0][0], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
-                    typer.echo("\n")
-                if formatted_entity[1]:
-                    typer.echo(f"Business Process Management (BPM)")
-                    typer.echo(tabulate(formatted_entity[1], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
-            except Exception as e:
-                typer.echo(f"Error outputting entity as table: {e}")
-                raise typer.Exit(1)
+        try:    
+            formatted_entity = format_data_for_display(entity_type, entity, code, parent_type)
+            if formatted_entity[0]:
+                typer.echo("Business Object") if entity_type == "bom" else typer.echo("Table")
+                typer.echo(tabulate(formatted_entity[0][0], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+                typer.echo("\n")
+            if formatted_entity[1]:
+                typer.echo("Business Process Management (BPM)")
+                typer.echo(tabulate(formatted_entity[1], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+        except Exception as e:
+            typer.echo(f"Error outputting entity as table: {e}")
+            raise typer.Exit(1)
 
 
 @app.command()
