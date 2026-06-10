@@ -77,6 +77,7 @@ def get(
 def describe(
     entity_type: str , 
     entity_id: str, 
+    file: Annotated[str | None, typer.Option(help="The manifest file to use.")] = None,
     code: Annotated[int | None, typer.Option(help="How much code to display. -1 for all. (used for BPMs)")]=None,
     parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity to get the child entities from.")] = "bom",
     parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity to get the child entities from.")] = None,
@@ -87,6 +88,7 @@ def describe(
     Args:
         entity_type: The type of entity to get.
         entity_id: The ID of the entity to get.
+        file: The manifest file to use.
         code: The number of lines of code to display. (-1 for all)
         parent_type: The type of the parent entity to get the child entities from.
         parent_id: The ID of the parent entity to get the child entities from.
@@ -101,7 +103,7 @@ def describe(
         raise Exception(f"Invalid entity type: {entity_type}")
 
     try:
-        entity = e.describe(entity_type, entity_id, parent_type, parent_id, output)
+        entity = e.describe(entity_type, entity_id, file, parent_type, parent_id, output)
     except Exception as e:
         typer.echo(f"Error getting entity: {e}")
         raise typer.Exit(1)

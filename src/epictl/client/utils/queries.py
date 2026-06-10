@@ -3,45 +3,65 @@ import json
 import requests
 from ...client.constants import HOME_DIR, CWD, CODE_VALIDATION_FUNCTION_DEFINITION, TABLE_CODE_VALIDATION_FUNCTION_DEFINITION
 
-def get_bom_id(entity_type: str, entity_id: str, bom_id: str | None = None) -> str:
+
+def get_directives(entity_type, entity_id, get_fn) -> list[dict]:
+    """Get the directives for the given entity.
+
+    Args:
+        entity_type: The type of entity to get.
+        entity_id: The ID of the entity to get.
+    Returns:
+        The directives for the given entity.
+    """
+    match entity_type:
+        case "bom":
+            boms = get_fn("bom")["returnObj"]["BpMethodList"]
+            return find_entity(boms, entity_id)
+        case "table":
+            tables = get_fn("table")["returnObj"]["BpMethodList"]
+            return find_entity(tables, entity_id)
+        case _:
+            return None # no directives for this entity type
+
+
+def get_bom_id(entity_type: str, parent_id: str) -> str:
     """Get the BOM ID for the given entity.
 
     Args:
         entity_type: The type of entity to get.
-        entity_id: The ID of the entity to get.
-        bom_id: The BOM ID to use.
+        parent_id: The ID of the parent entity to get.
     Returns:
         The BOM ID for the given entity.
     """
     # might not need this is getting the bom id from the manifest file only
-    if bom_id:
-        return bom_id
-    elif entity_type == "bpm":
+    if parent_id:
+        return parent_id
+    elif entity_type == "bom":
         with open(os.path.join(HOME_DIR, "manifest.json"), "r") as f:
             manifest_data = json.load(f)
         return manifest_data["epictl"]["bomId"]
     else:
-        return entity_id
+       raise Exception("No parent ID provided, or entity type is not BOM")
 
-def get_table_id(entity_type: str, parent_id: str | None = None) -> str:
+
+def get_table_id(entity_type: str, parent_id: str) -> str:
     """Get the table ID for the given entity.
 
     Args:
         entity_type: The type of entity to get.
-        entity_id: The ID of the entity to get.
-        parent_id: The ID of the parent entity to get the child entities from.
+        parent_id: The ID of the parent entity to get.
     Returns:
         The table ID for the given entity.
     """
     # might not need this is getting the table id from the manifest file only
-    if parent_id is not None:
+    if parent_id:
         return parent_id
     elif entity_type == "table":
         with open(os.path.join(HOME_DIR, "manifest2.json"), "r") as f:
             manifest_data = json.load(f)
         return manifest_data["epictl"]["tableId"]
     else:
-        raise Exception("No entity ID or parent ID provided, or entity type is not table")
+        raise Exception("No parent ID provided, or entity type is not TABLE")
 
     
 def find_entity(entities: list[dict], entity_id: str, key: str = "SysRowID") -> dict | None:
