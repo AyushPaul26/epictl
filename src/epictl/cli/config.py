@@ -1,5 +1,5 @@
 from . import app
-from ..client import EpiCtlClient
+from ..client import EpiCtlClientInterface
 
 import typer
 import json
@@ -16,7 +16,7 @@ def config_set(
     """
 
     #set the active config
-    e = EpiCtlClient()
+    e = EpiCtlClientInterface()
     e.set_active_config(config_id)
 
     #notify the user that the active config has been set
@@ -30,7 +30,7 @@ def config_get(output: str = typer.Option("table", help="Output the configs in J
     Get the active config.
     """
     #get the configuration file contents
-    e = EpiCtlClient()
+    e = EpiCtlClientInterface()
     configs = e.get_all_configs()
 
     #output the configs as raw json for machine consumption
@@ -47,7 +47,7 @@ def config_delete(config_id: str = typer.Argument(..., help="The ID of the confi
     Delete a config.
     """
     #delete the config
-    e = EpiCtlClient()
+    e = EpiCtlClientInterface()
     success = e.delete_config(config_id)
     if success:
         typer.echo(f"Config {config_id} deleted.")
@@ -65,7 +65,7 @@ def config_create(
     Create a new config.
     """
     #create the config
-    e = EpiCtlClient()
+    e = EpiCtlClientInterface()
     success = e.upsert_config({
         "base_url": base_url,
         "username": username,

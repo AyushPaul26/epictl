@@ -1,6 +1,7 @@
 from . import app
-from ..client import EpiCtlClient
-from ..client.constants import VALID_ENTITY_TYPES
+from ..client import EpiCtlClientInterface
+from ..cli import get_epictl_client
+from .constants import VALID_ENTITY_TYPES
 import typer
 import json
 from typing import Annotated
@@ -33,50 +34,44 @@ def get(
         epictl get boms
         epictl get bpms <bpm_id> --bom-id <bom_id> (get bpm data for a specific BOM)
     """
-    e = EpiCtlClient()
 
     if entity_type not in VALID_ENTITY_TYPES.keys():
         raise Exception(f"Invalid entity type: {entity_type}")
     
-    if entity_type in VALID_ENTITY_TYPES.keys():
-        entity_type = VALID_ENTITY_TYPES[entity_type]
+    entity_type = VALID_ENTITY_TYPES[entity_type].lower()
 
+    directives = {
+        "bom": "method",
+        "table": "data",
+    }
 
-    #get the entities
-    try:
+    e = get_epictl_client(directives[entity_type])
+
+    try: 
         entities = e.get(entity_type)
     except Exception as e:
         typer.echo(f"Error getting entities: {e}")
         raise typer.Exit(1)
-
-    #output the entities
+    
     if output == "json":
-        #try to echo it as json, format using rich.syntax
-        try:
-            typer.echo(json.dumps(entities["returnObj"]["BpMethodList"], indent=2))
-        except Exception as e:
-            typer.echo(f"Error outputting entities as JSON: {e}")
-            raise typer.Exit(1)
+            try:
+                typer.echo(json.dumps(entities["returnObj"]["BpMethodList"], indent=2))
+            except Exception as e:
+                typer.echo(f"Error outputting entities as JSON: {e}")
+                raise typer.Exit(1)
     else:
-        if entity_type != "table":
-            entities = remove_entity_keys_and_move_sysrowid(entity_type, entities["returnObj"]["BpMethodList"])
-            try:
-                typer.echo(tabulate(entities, headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
-            except Exception as e:
-                typer.echo(f"Error outputting entities as table: {e}")
-                raise typer.Exit(1)
-        else:
-            entities = remove_entity_keys_and_move_sysrowid(entity_type, entities["returnObj"]["BpMethodList"])
-            try:
-                typer.echo(tabulate(entities, headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
-            except Exception as e:
-                typer.echo(f"Error outputting entities as table: {e}")
-                raise typer.Exit(1)
+        entities = remove_entity_keys_and_move_sysrowid(entity_type, entities["returnObj"]["BpMethodList"])
+        try:
+            typer.echo(tabulate(entities, headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+        except Exception as e:
+            typer.echo(f"Error outputting entities as table: {e}")
+            raise typer.Exit(1)
+
 
 @app.command()
 def describe(
     entity_type: str , 
-    entity_id: str, 
+    entity_id: Annotated[str | None, typer.Argument(help="The ID of the entity to get.")] = "", 
     file: Annotated[str | None, typer.Option(help="The manifest file to use.")] = None,
     code: Annotated[int | None, typer.Option(help="How much code to display. -1 for all. (used for BPMs)")]=None,
     parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity to get the child entities from.")] = "bom",
@@ -95,12 +90,17 @@ def describe(
         output: The output format to use.
     """
 
-    e = EpiCtlClient()
-
     if entity_type in VALID_ENTITY_TYPES.keys():
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
+
+    directives = {
+        "bom": "method",
+        "table": "data",
+    }
+
+    e = get_epictl_client(directives[entity_type]) if parent_id is None else get_epictl_client(directives[parent_type])
 
     try:
         entity = e.describe(entity_type, entity_id, file, parent_type, parent_id, output)

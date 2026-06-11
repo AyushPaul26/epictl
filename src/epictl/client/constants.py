@@ -1,27 +1,18 @@
 import os
-
+import pathlib
 CONFIG_FILE_PATH = os.path.expanduser("~/.epictl.json")
 CONFIG_FILE_DEFAULT = {
     "active_config": None,
     "configs": []
 }
 
-VALID_ENTITY_TYPES = {
-    "boms": "bom",
-    "bom": "bom",
-    "bpms": "bpm",
-    "bpm": "bpm",
-    "table": "table",
-    "tables": "table",
-}
-
 HOME_DIR = os.path.expanduser("~")
-CWD = os.path.join("..", os.getcwd())
+CWD = pathlib.Path("..") / pathlib.Path(os.getcwd())
 
-MANIFEST_DIRECTORY = os.path.join(HOME_DIR, "projects", "epictl", "manifests")
+MANIFEST_DIRECTORY = pathlib.Path(HOME_DIR) / "projects" / "epictl" / "manifests"
 
-BODY_CODE_FILE_PATH = os.path.join(HOME_DIR, "projects", "epictl", "bodyCode.cs")
-BODY_TEMPLATE_FILE_PATH = os.path.join(HOME_DIR, "projects", "epictl", "bodyTemplate.xml")
+BODY_CODE_FILE_PATH = pathlib.Path(HOME_DIR) / "projects" / "epictl" / "bodyCode.cs"
+BODY_TEMPLATE_FILE_PATH = pathlib.Path(HOME_DIR) / "projects" / "epictl" / "bodyTemplate.xml"
 
 BOM_CONTEXT_HEADER = {"Context":{
       "BpmData":[
@@ -181,7 +172,7 @@ NOT_IN_MANIFEST = ["DirectiveID", "DirectiveType", "BpMethodCode", "Body", "Thum
 
 METHOD_KEYS_TO_KEEP = ["BpMethodCode", "SysRowID"]
 
-BPM_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "Name", "IsEnabled"]
+BPM_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "SysRevID", "SysRowID", "Name"]
 
 BODY_NODE_ID = "bfbc84b6-14df-4950-9c41-e3a39c680268" # used below
 
@@ -376,50 +367,6 @@ CODE_VALIDATION_FUNCTION_DEFINITION = {
 }
 
 
-# NOT SURE IF USING THIS 
-# BODY_TEMPLATE = """<?xml version=\"1.0\" encoding=\"utf-8\"?>
-# <DirectiveDefinition2 AdditionalUsings=\"\" Version=\"3\" xmlns=\"clr-namespace:Ice.Lib.Bpm.Model;assembly=Ice.Lib.Bpm.Shared\" xmlns:icbb=\"clr-namespace:Ice.Contracts.BO.BpMethod;assembly=Ice.Contracts.BO.BpMethod\" xmlns:ilbma=\"clr-namespace:Ice.Lib.Bpm.Model.Actions;assembly=Ice.Lib.Bpm.Shared\" xmlns:scg=\"clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">
-# <DirectiveDefinition2.AdditionalReferences>
-# <scg:List x:TypeArguments=\"icbb:ReferencesGroup\" Capacity=\"0\" />
-# </DirectiveDefinition2.AdditionalReferences>
-# <DirectiveDefinition2.Nodes>
-# <x:Reference>__ReferenceID0</x:Reference>
-# </DirectiveDefinition2.Nodes>
-# <DirectiveDefinition2.StartNode>
-# <DirectiveStep Next=\"{x:Null}\" x:Name=\"__ReferenceID0\" DisplayName=\"Execute Custom Code 1\" Id=\"54d05ba1-4937-4ac0-a4db-2a5ca20b903b\">
-# <DirectiveStep.Action>
-# <ilbma:CustomCodeAction Code=\"//example&#xD;&#xA;int val = 1;&#xD;&#xA;int val2 = 2;\" ExecutionRule=\"OnceForAllMatching\" Id=\"0\" IsAsync=\"False\" PrimaryTable=\"ds.OrderHed\" RecordMode=\"Nothing\" TerminateOnError=\"False\" ValidationState=\"Valid\" />
-# </DirectiveStep.Action>
-# <DirectiveStep.VisualProperties>
-# <VisualPropertiesStorage>
-# <x:Int64 x:Key=\"ElementX\">240</x:Int64>
-# <x:Int64 x:Key=\"ElementY\">120</x:Int64>
-# <LinkProperties x:Key=\"ExitLink\" DestinationConnectorId=\"-1\" SourceConnectorId=\"-1\" />
-# </VisualPropertiesStorage>
-# </DirectiveStep.VisualProperties>
-# </DirectiveStep>
-# </DirectiveDefinition2.StartNode>
-# <DirectiveDefinition2.Variables>
-# <scg:List x:TypeArguments=\"DirectiveVariable2\" Capacity=\"0\" />
-# </DirectiveDefinition2.Variables>
-# <DirectiveDefinition2.VisualProperties>
-# <VisualPropertiesStorage>
-# <x:Int64 x:Key=\"ElementX\">10</x:Int64>
-# <x:Int64 x:Key=\"ElementY\">10</x:Int64>
-# <x:Int64 x:Key=\"Ice.UI.Bpm.Widgets.CallBpmDataFormActionPluginInstanceCounter\">1</x:Int64>
-# <x:Int64 x:Key=\"Ice.UI.Bpm.Widgets.CustomCodeActionPluginInstanceCounter\">2</x:Int64>
-# <LinkProperties x:Key=\"ExitLink\" DestinationConnectorId=\"7\" SourceConnectorId=\"10\">
-# <LinkProperties.Points>
-# <Point>125,55</Point>
-# <Point>145,55</Point>
-# <Point>225,55</Point>
-# <Point>225,165</Point>
-# <Point>245,165</Point>
-# </LinkProperties.Points>
-# </LinkProperties>
-# </VisualPropertiesStorage>
-# </DirectiveDefinition2.VisualProperties>
-# </DirectiveDefinition2>"""
 
 
 # TABLE CONSTANTS ----------------------------------------------------------------------------------------

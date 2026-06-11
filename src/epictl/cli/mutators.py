@@ -1,7 +1,10 @@
 from . import app
-from ..client import EpiCtlClient
+from ..client import EpiCtlClientInterface
+from ..cli import get_epictl_client
 import typer
 import json
+import pathlib
+from pathlib import Path
 from tabulate import tabulate
 from typing import Annotated
 
@@ -46,9 +49,13 @@ def update(
         Examples:
             epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled T
     """
-    e = EpiCtlClient()
+    
+    directives = {
+        "bom": "method",
+        "table": "data",
+    }
+    e = get_epictl_client(directives[entity_type])
 
-    #print("isEnabled: ", isEnabled)
 
     #consolidate the entity data
     entity_data = {
@@ -99,23 +106,48 @@ def update(
 @app.command()
 def apply(
     entity_type: str,
-    file: Annotated[str, typer.Option(help="The file to apply the entity from.")],
-    body_file: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
+    filename: Annotated[str, typer.Option(help="The file to apply the entity from.")],
+    bodyfile: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
 ) -> None:
     """Apply an entity to the Epicor system.
 
     Args:
         entity_type: The type of entity to apply.
         file: The file to apply the entity from.
-        body_file: The file path to the body code file.
+        bodyfile: The file path to the body code file.
     Examples:
-        epictl apply bpm --file manifest.json --body_file <body_code_file_path>
+        epictl apply bpm --file manifest.json --bodyfile <body_code_file_path>
     """
-    e = EpiCtlClient()
+    # get the manifest file path and read it
+    if filename.split(".")[-1] != "json":
+        filename = filename + ".json"
+
+    home = Path.home()
+    manifest_file_path = home / filename
+
+    try: 
+        manifest_data = json.loads(manifest_file_path.read_text())
+    except Exception as e:
+        typer.echo(f"Error reading manifest file: {e}")
+        raise typer.Exit(1)
+    
+
+    print("MANIFEST DATA: ")
+    print(json.dumps(manifest_data, indent=2))
+    parent_type = manifest_data["epictl"]["parent_type"]
+    print("PARENT TYPE: ", parent_type)
+    print("ENTITY TYPE: ", entity_type)
+
+
+    directives = {
+        "bom": "method",
+        "table": "data",
+    }
+    e = get_epictl_client(directives[parent_type])
 
     #apply the entity
     try:
-        response, updated = e.apply(entity_type, file, body_file)
+        response, updated = e.apply(entity_type, manifest_data, manifest_file_path, bodyfile)
     except Exception as e:
         typer.echo(f"Error applying entity: {e}")
         raise typer.Exit(1)
@@ -123,9 +155,9 @@ def apply(
 
     #notify the user that the entity has been applied
     if updated: 
-        typer.echo(f"Entity has been updated from {file}.")
+        typer.echo(f"Entity has been updated from {filename}.")
     else: 
-        typer.echo(f"Entity has been applied from {file}.")
+        typer.echo(f"Entity has been applied from {filename}.")
 
     typer.echo(f"Directive ID: {response['DirectiveID']}")
 
@@ -142,8 +174,12 @@ def delete(
         entity_type: The type of entity to delete.
         file: The manifest file to delete the entity from.
     """
+    directives = {
+        "bom": "method",
+        "table": "data",
+    }
+    e = get_epictl_client(directives[entity_type])
 
-    e = EpiCtlClient()
     try: 
         e.delete(entity_type, file)
     except Exception as e:
@@ -151,7 +187,7 @@ def delete(
         raise typer.Exit(1)
 
     #notify the user that the entity has been deleted
-    typer.echo(f"Entity from {manifest_file} of type {entity_type} has been deleted.")
+    typer.echo(f"Entity from {file} of type {entity_type} has been deleted.")
 
 
 @app.command()

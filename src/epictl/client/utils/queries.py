@@ -89,7 +89,7 @@ def validate_code(
     body_file: str | None = None,
     manifest_data: dict | None = None,
     parent_type: str | None = None,
-    output: str = "table",
+    output: str = "json",
 ) -> dict:
     """Validate the code.
 

@@ -87,7 +87,8 @@ def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
             "BpMethod": [],
         }
     }
-
+    print("INITIAL BPM BOM PAYLOAD")
+    print(json.dumps(payload, indent=2))
     response = session.post(
         f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
         json=payload
@@ -98,11 +99,11 @@ def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
 
     return response
 
-def create_in_order_manifest(parent_type, body_file, bpm_after_first_update, manifest_data, session, base_url) -> dict:
+def create_in_order_manifest(parent_type, bodyfile, bpm_after_first_update, manifest_data, session, base_url) -> dict:
     """Create an in order manifest.
 
     Args:
-        body_file: The file path to the body code file.
+        bodyfile: The file path to the body code file.
         bpm_after_first_update: The bpm after the first update.
         manifest_data: The manifest data.
         session: The session.
@@ -118,8 +119,8 @@ def create_in_order_manifest(parent_type, body_file, bpm_after_first_update, man
     for key in BPM_DIRECTIVE_KEYS:
         if key == "Body":
             body_payload = copy.deepcopy(BODY_PAYLOAD)
-            if body_file: 
-                with open(body_file, "r") as f:
+            if bodyfile: 
+                with open(bodyfile, "r") as f:
                     code = f.read()
                 validation_results = validate_code(
                     bpm_data=bpm_after_first_update, 
@@ -157,3 +158,19 @@ def get_table_columns(parent_id, describe_fn) -> list:
     """
     type_info = json.loads(describe_fn("table", parent_id)[1]["returnObj"]["BpArgument"][0]["TypeInfo"])
     return type_info["columns"], type_info["keyColumns"] 
+
+
+def bpm_name_exists(directive_name: str, bpm_data: list[dict]) -> tuple[bool, dict | None]:
+    """Check if the bpm name exists in the system.
+
+    Args:
+        directive_name: The name of the directive to check.
+        bpm_data: The data for the bpm to check.
+
+    Returns:
+        True if the bpm name exists, False otherwise.
+    """
+    for bpm in bpm_data:
+        if bpm["Name"] == directive_name:
+            return True, bpm
+    return False, None
