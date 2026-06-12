@@ -1,5 +1,6 @@
 import typer
 from abc import ABC, abstractmethod
+from typing import Annotated
 
 from ..client import EpiCtlClientInterface
 from ..client.method_directives import EpiCtlClientMethodDirectives
@@ -75,7 +76,7 @@ class EpiCtlClientCliMutatorsInterface(ABC):
     @abstractmethod
     def delete(
         entity_type: str,
-        file: Annotated[str, typer.Option(help="The manifest file to delete the entity from.")] = None
+        filename: Annotated[str, typer.Option(help="The manifest file to delete the entity from.")] = None
     ) -> None:
         pass
 

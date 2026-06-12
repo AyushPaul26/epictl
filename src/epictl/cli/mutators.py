@@ -179,7 +179,7 @@ def apply(
 @app.command()
 def delete(
     entity_type: str,
-    file: Annotated[str, typer.Option(help="The manifest file to delete the entity from.")] = None
+    filename: Annotated[str, typer.Option(help="The manifest file to delete the entity from.")] = None
 ) -> None:
     """Delete an entity from the Epicor system.
 
@@ -187,20 +187,33 @@ def delete(
         entity_type: The type of entity to delete.
         file: The manifest file to delete the entity from.
     """
+
+    if filename.split(".")[-1] != "json":
+        filename = filename + ".json"
+
+    manifest_file_path = Path.home() / filename
+    try: 
+        manifest_data = json.loads(manifest_file_path.read_text())
+    except Exception as e:
+        typer.echo(f"Error reading manifest file: {e}")
+        raise typer.Exit(1)
+
+
     directives = {
         "bom": "method",
         "table": "data",
     }
-    e = get_epictl_client(directives[entity_type])
+
+    e = get_epictl_client(directives[manifest_data["epictl"]["parent_type"]])
 
     try: 
-        e.delete(entity_type, file)
+        e.delete(entity_type, manifest_data, manifest_file_path)
     except Exception as e:
         typer.echo(f"Error deleting entity: {e}")
         raise typer.Exit(1)
 
     #notify the user that the entity has been deleted
-    typer.echo(f"Entity from {file} of type {entity_type} has been deleted.")
+    typer.echo(f"Entity from {filename} of type {entity_type} has been deleted.")
 
 
 @app.command()

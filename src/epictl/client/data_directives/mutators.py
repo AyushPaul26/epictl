@@ -329,36 +329,16 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         Examples:
             epictl delete bpm --file manifest.json
         """
-        #configure the manifest filename
-        if manifest_file.split(".")[-1] != "json":
-            manifest_file = manifest_file + ".json"
-        #get the manifest file data
-        manifest_file_path = os.path.join(HOME_DIR, manifest_file)
-        with open(manifest_file_path, "r") as f:
-            manifest_data = json.load(f)
-
-        #check if the entity exists in the system
-        parent_type = manifest_data["epictl"]["parent_type"]   
-        id = "bomId" if parent_type == "bom" else "tableId"
-
-     
-        # print("parent_type: ", parent_type)
-        # print("entity_type: ", entity_type)
-        # print("manifest_data['epictl'][id]: ", manifest_data["epictl"][id])
         try: 
-            #print(f"describe call: {entity_type} {manifest_data['bpmConfig']['DirectiveID']} {parent_type} {manifest_data['epictl'][id]}")   
             bpm_data = self.describe(
                 entity_type=entity_type, 
                 entity_id=manifest_data["bpmConfig"]["DirectiveID"], 
-                parent_type=parent_type,
-                parent_id=manifest_data["epictl"][id]
+                parent_type="table",
+                parent_id=manifest_data["epictl"]["tableId"]
             )[1][0]
         except Exception as e:
             raise Exception(f"BPM {manifest_data['bpmConfig']['DirectiveID']} not found in {parent_type} {manifest_data['epictl'][id]}: {e}")
         
-        # print("bpm_data")
-        # print(json.dumps(bpm_data, indent=2))
-
         #delete the bpm from the system
         bpm_to_delete = copy.deepcopy(bpm_data)
         bpm_to_delete["RowMod"] = "D"
