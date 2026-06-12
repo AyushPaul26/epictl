@@ -1,0 +1,6 @@
+from ..cli import EpiCtlClientCliInterface
+from .queries import EpiCtlClientCliMethodDirectivesQueries
+from .mutators import EpiCtlClientCliMethodDirectivesMutators
+
+class EpiCtlClientCliMethodDirectives(EpiCtlClientCliInterface, EpiCtlClientCliMethodDirectivesQueries, EpiCtlClientCliMethodDirectivesMutators):
+    pass

@@ -1,14 +1,15 @@
 import json
 import copy
 from tabulate import tabulate
+from pathlib import Path
 import typer
 from ..constants import (
     BPM_DIRECTIVE_KEYS,
     BODY_PAYLOAD,
-    INITIAL_BPM_BOM_UPDATE_CONFIG,
-    INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS,
-    BP_TABLE_METHOD_TEMPLATE,
-    BP_TABLE_METHOD_TEMPLATE_KEYS,
+    INITIAL_BPM_TABLE_UPDATE_CONFIG,
+    INITIAL_BPM_TABLE_UPDATE_CONFIG_KEYS,
+    # BP_TABLE_METHOD_TEMPLATE,
+    # BP_TABLE_METHOD_TEMPLATE_KEYS,
 )
 from ..utils.queries import validate_code
 
@@ -36,38 +37,6 @@ def get_parent_data(parent_type, parent_id, describe_fn) -> dict:
 #-------------------------------
 #Apply Utils                    |
 #-------------------------------
-# both BOM and TABLE
-def create_new_bpm_payload(entity_type, parent_type, entity_data) -> dict:
-    """Create a new BPM payload.
-
-    Args:
-        entity_type: The type of entity to create a new BPM for.
-        parent_type: The type of the parent entity.
-        entity_data: The data for the entity to create a new BPM for.
-    """
-    if entity_type != "table" and parent_type != "table":
-        payload = {
-            "bpMethodCode": entity_data[0][0]["BpMethodCode"],
-            "directiveType": 1,
-            "ds": entity_data[1],
-            "source": entity_data[0][0]["Source"],
-        }
-    else: 
-        new_bpm_method = copy.deepcopy(BP_TABLE_METHOD_TEMPLATE)
-        for key in BP_TABLE_METHOD_TEMPLATE_KEYS:
-            new_bpm_method[key] = entity_data[1]["returnObj"]["BpMethod"][0][key]
-
-        payload = {
-            "bpMethodCode": entity_data[0][0]["BpMethodCode"],
-            "directiveType": 1,
-            "ds": {
-                "BpArgument": entity_data[1]["returnObj"]["BpArgument"],
-                "BpDirective": entity_data[1]["returnObj"]["BpDirective"],
-                "BpMethod": [new_bpm_method],
-            },
-            "source": entity_data[0][0]["Source"]
-        }
-    return payload
 
 
 def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
@@ -99,7 +68,7 @@ def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
 
     return response
 
-def create_in_order_manifest(parent_type, bodyfile, bpm_after_first_update, manifest_data, session, base_url) -> dict:
+def create_in_order_manifest(bodyfile, bpm_after_first_update, manifest_data, session, base_url) -> dict:
     """Create an in order manifest.
 
     Args:
@@ -108,26 +77,32 @@ def create_in_order_manifest(parent_type, bodyfile, bpm_after_first_update, mani
         manifest_data: The manifest data.
         session: The session.
         base_url: The base URL.
-        parent_type: The type of the parent entity.
-        parent_id: The ID of the parent entity.
     Returns:
         The in order manifest.
     """
+
+    print("INSIDE CREATE IN ORDER MANIFEST FOR DATA DIRECTIVES")
 
     manifest_in_order = {}
     validation_results = None
     for key in BPM_DIRECTIVE_KEYS:
         if key == "Body":
             body_payload = copy.deepcopy(BODY_PAYLOAD)
-            if bodyfile: 
-                with open(bodyfile, "r") as f:
-                    code = f.read()
+            if bodyfile:
+                print("BODYFILE")
+                print(bodyfile)
+                try:
+                    code = Path(bodyfile).read_text()
+                    print("CODE")
+                    print(code)
+                except Exception as e:
+                    raise Exception(f"Could not read body file: {bodyfile}. Error: {e}")
                 validation_results = validate_code(
                     bpm_data=bpm_after_first_update, 
                     session=session, 
                     base_url=base_url, 
                     code=code, 
-                    parent_type=parent_type, 
+                    parent_type="table", 
                     manifest_data=manifest_data,
                 )
                 body_payload["Nodes"][0]["Action"]["Code"] = code
@@ -141,8 +116,8 @@ def create_in_order_manifest(parent_type, bodyfile, bpm_after_first_update, mani
         typer.echo(tabulate(validation_results["returnObj"]["diagnostics"], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
         raise Exception("Code validation failed")
 
-    if parent_type == "table":
-        manifest_in_order["RowMod"] = "A"
+    manifest_in_order["RowMod"] = "A"
+
     return manifest_in_order
 
 

@@ -2,7 +2,7 @@ import typer
 import json
 from rich.syntax import Syntax
 from rich.console import Console
-from ...client.constants import METHOD_KEYS_TO_KEEP, TABLE_KEYS_TO_KEEP, BPM_KEYS_TO_KEEP
+from ..constants import METHOD_KEYS_TO_KEEP, TABLE_KEYS_TO_KEEP, BPM_KEYS_TO_KEEP
 
 console = Console()
 

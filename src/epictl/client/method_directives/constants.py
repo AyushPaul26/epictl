@@ -183,7 +183,7 @@ NOT_IN_MANIFEST = ["DirectiveID", "DirectiveType", "BpMethodCode", "Body", "Thum
 
 METHOD_KEYS_TO_KEEP = ["BpMethodCode", "SysRowID"]
 
-BPM_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "SysRevID", "SysRowID", "Name"]
+BPM_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "SysRevID", "SysRowID"]
 
 BODY_NODE_ID = "bfbc84b6-14df-4950-9c41-e3a39c680268" # used below
 

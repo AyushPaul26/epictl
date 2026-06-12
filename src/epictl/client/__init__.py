@@ -1,8 +1,8 @@
 import requests
 
 from .config import EpiCtlConfig
-from .queries import EpiCtlQueries
-from .mutators import EpiCtlMutators
+# from .queries import EpiCtlQueries
+# from .mutators import EpiCtlMutators
 from .auth import EpiCtlAuth
 
 from abc import ABC, abstractmethod

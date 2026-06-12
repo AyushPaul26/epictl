@@ -1,12 +1,14 @@
 from ...client import EpiCtlClientMutatorsInterface
 import pathlib
+from pathlib import Path
 import json
 import copy
 import typer
 from tabulate import tabulate
 from .constants import HOME_DIR, BPM_KEYS_TO_KEEP, BODY_PAYLOAD, NOT_IN_MANIFEST
-from ..utils.mutators import create_new_bpm_payload, get_initial_bom_bpm, create_in_order_manifest, get_table_columns
-from ..utils.queries import validate_code
+from .utils.mutators import get_initial_bom_bpm, create_in_order_manifest
+#TODO: move validate code to method utils
+from .utils.queries import validate_code
 
 class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
     #TODO: Make the manifest file the single source of truth
@@ -16,59 +18,54 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
     #TODO: update does not work yet, need total rework
     def update(self, 
         entity_type: str, 
-        filename: str,
-        # entity_id: str, 
-        # entity_data: dict,
-        # parent_type: str | None,
-        # parent_id: str | None,
+        manifest_file_path: pathlib.Path,
+        manifest_data: dict,
+        entity_data: list[dict],
         #todo: add other options here, such as --name, --group, etc.
     ) -> None:
         """Update an existing entity of the given type.
 
         Args:
             entity_type: The type of entity to update.
-            filename: The name of the manifest file to update.
+            manifest_file_path: The path to the manifest file to update.
+            manifest_data: The manifest data.
+            entity_data: The entity data to update.
         Examples:
             epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled F --order 30
         """
-
-        #if parent type is not provided, check the manifest file for the data
-
-        #get the manifest data to check if bpm exists in the system
-        manifest_file_path = pathlib.Path(HOME_DIR) / filename
-        if manifest_file_path.exists():
-            with manifest_file_path.open("r") as f:
-                manifest_data = json.load(f)
-        else:
-            raise Exception("No manifest file found, run 'epictl apply' to create one")
 
         #ensure bpm exists in the system and get parent id
         if manifest_data["bpmConfig"]["DirectiveID"] is None:
             raise Exception("No directive ID found in the manifest file, run 'epictl apply' to create one")
         
-        #get the bpm to update from the system
-        bpm_old_state = manifest_data["bpmConfig"]
         
         # the bpm is not in a manifest file, get it from the system
         try: 
-            bpm_old_state = self.describe(entity_type, entity_id, parent_type=parent_type, parent_id=parent_id)[1][0]
+            old_bpm = self.describe(entity_type, manifest_data["bpmConfig"]["DirectiveID"], parent_type=manifest_data["epictl"]["parent_type"], parent_id=manifest_data["epictl"]["bomId"])[1][0]
         except Exception as e:
-            raise Exception(f"Could not get bpm to update from system: {e}")
-    
+            raise Exception(f"Could not find bpm: {manifest_data['bpmConfig']['DirectiveID']} for bom {manifest_data['epictl']['parent_type']} {manifest_data['epictl']['bomId']} in epicor. Error: {e}")
+
         #check if we are updating the body, if yes get the body from the xml file or use the manifest body
         #assuming already have the bpm data we want to update and validate the code
         updated_body = False
         if entity_data.get("Body"):
-            print("UPDATING BODY")
-            with open(entity_data["Body"], "r") as f:
-                code = f.read() 
-                validation_results = validate_code(bpm_data=bpm_old_state, session=self.session, base_url=self.config['base_url'], code=code, entity_type=entity_type)
-                if validation_results["returnObj"]["diagnostics"]:
-                    raise Exception(f"Code validation failed: {validation_results['returnObj']['diagnostics']}")
-                updated_body = True
+            try:
+                code = (Path.home() / entity_data["Body"]).read_text()
+            except Exception as e:
+                raise Exception(f"Could not read body file: {entity_data['Body']}. Error: {e}")
+            validation_results = validate_code(
+                bpm_data=old_bpm, 
+                session=self.session, 
+                base_url=self.config['base_url'], 
+                code=code, 
+                parent_type=manifest_data["epictl"]["parent_type"]
+            )
+            if validation_results["returnObj"]["diagnostics"]:
+                raise Exception(f"Code validation failed: {validation_results['returnObj']['diagnostics']}")
+            updated_body = True
 
         #update the bpm data with the entity data
-        new_bpm_data = copy.deepcopy(bpm_old_state)
+        new_bpm_data = copy.deepcopy(old_bpm)
         for key in entity_data:
             if entity_data[key] is not None:
                 if key == "Body" and updated_body:
@@ -76,27 +73,17 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                     new_bpm_data[key] = json.dumps(BODY_PAYLOAD)  
                 else:
                     new_bpm_data[key] = entity_data[key]
-        bpm_old_state["RowMod"] = ""
-        new_bpm_data["RowMod"] = "U"
 
+        #copy new data into manifest file and write to file
+        for key in new_bpm_data:
+            manifest_data["bpmConfig"][key] = new_bpm_data[key]
+        manifest_data["bpmConfig"]["RowMod"] = ""
+        try:
+            manifest_file_path.write_text(json.dumps(manifest_data, indent=2))
+        except Exception as e:
+            raise Exception(f"Error writing manifest file for updating {entity_type}: {e}")
 
-        #update the bpm data with the entity data
-        payload = {
-                "ds": {
-                    "BpMethod": [],
-                    "BpDirective": [bpm_old_state, new_bpm_data],
-                }
-            }
-
-        # print("PAYLOAD")
-        # print(json.dumps(payload, indent=2))
-
-        response = self.session.post(
-            f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
-            json=payload
-        )
-        if response.status_code != 200:
-            raise Exception(f"Failed to update bpm: {response.status_code} {response.text}")
+        return (manifest_data["bpmConfig"], True)
 
     def apply(
         self, 
@@ -120,7 +107,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
 
         # print(f"{parent_id}: {manifest_data[parent_id]}")
         #get both the bom and bpm data
-        entity_data = self.describe(parent_type, manifest_data["epictl"]["bomId"])  # returns a list of lists, [0] is the bom data, [1] is the list of bpm dataS
+        bom_data = self.describe("bom", manifest_data["epictl"]["bomId"])  # returns a list of lists, [0] is the bom data, [1] is the list of bpm dataS
 
         #determine if manifest already has a corresponding bpm in the system
         is_created = True
@@ -128,14 +115,14 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         print("bpm_id: ", bpm_id)
         if bpm_id: #if the bpm id is not empty
             try:
-                bom_data = self.describe(
+                bpm_data = self.describe(
                     entity_type=entity_type, 
                     entity_id=bpm_id, 
                     parent_type=parent_type, 
                     parent_id=manifest_data["epictl"]["bomId"]
                 )[1][0]
-                print("BOM DATA")
-                print(json.dumps(bom_data, indent=2))
+                print("BPM DATA")
+                print(json.dumps(bpm_data, indent=2))
             except Exception as e:
                 print("ERROR: ", e)
                 if "not found" in str(e):
@@ -143,10 +130,18 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 else:
                     raise Exception(f"Error getting bpm to update: {e}")
 
+        print("BOM DATA")
+        print(json.dumps(bom_data, indent=2))
         print("is_created: ", is_created)
         if not is_created:
             #send api request to create a new bpm
-            payload = create_new_bpm_payload(entity_type, parent_type, entity_data)
+            payload = {
+                "bpMethodCode": bom_data[0][0]["BpMethodCode"],
+                "directiveType": 1,
+                "ds": bom_data[1],
+                "source": bom_data[0][0]["Source"],
+            }
+
             print("PAYLOAD")
             print(json.dumps(payload, indent=2))
 
@@ -243,9 +238,14 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             if key in BPM_KEYS_TO_KEEP:
                 continue
             if key == "Body":
+                print("UPDATING BODY")
                 body_payload = copy.deepcopy(BODY_PAYLOAD)
-                with open(bodyfile, "r") as f:
-                    code = f.read()
+                try:
+                    code = Path(bodyfile).read_text()
+                except Exception as e:
+                    raise Exception(f"Could not read body file: {bodyfile}. Error: {e}")
+                print("CODE")
+                print(code)
                 validation_results = validate_code(
                     bpm_data=bpm_to_update, 
                     session=self.session, 
@@ -286,13 +286,15 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             raise Exception(f"Failed to update bpm: {response.status_code} {response.text}")
 
 
-        #update the manifest file with the new bpm
-          #update the manifest file with the new bpm data
+        #update the manifest file with the new bpm data
         for key in new_bpm:
-            manifest_data["bpmConfig"][key] = new_bpm[key]
+            manifest_data["bpmConfig"][key] = response.json()["parameters"]["ds"]["BpDirective"][0][key]
         manifest_data["bpmConfig"]["RowMod"] = ""
-
-        manifest_file_path.write_text(json.dumps(manifest_data, indent=2))
+        
+        try:
+            manifest_file_path.write_text(json.dumps(manifest_data, indent=2))
+        except Exception as e:
+            raise Exception(f"Error writing manifest file for updating {entity_type}: {e}")
         # with open(manifest_file_path, "w") as f:
         #     json.dump(manifest_data, f, indent=2)
 

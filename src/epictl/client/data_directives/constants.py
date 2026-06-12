@@ -1,6 +1,33 @@
-BPM_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "SysRevID", "SysRowID", "Name"]
+BPM_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "SysRevID", "SysRowID"]
 
 NOT_IN_MANIFEST = ["DirectiveID", "DirectiveType", "BpMethodCode", "Body", "Thumbnail", "SysRevID", "SysRowID"]
+
+BPM_DIRECTIVE_KEYS = [
+    "DirectiveID",
+    "Source",
+    "BpMethodCode",
+    "DirectiveType",
+    "Name",
+    "Order",
+    "IsEnabled",
+    "ReenterMax",
+    "PreventDeadloops",
+    "VisibilityScope",
+    "Company",
+    "DirectiveGroup",
+    "IsUpToDate",
+    "CGCCode",
+    "Body",
+    "Thumbnail",
+    "SysRevID",
+    "SysRowID",
+    "Description",
+    "IsProtected",
+    "DisplayOrder",
+    "CompilerDiagnostics",
+    "BitFlag",
+    "RowMod",
+]
 
 BODY_PAYLOAD = {
     "Version": 3,

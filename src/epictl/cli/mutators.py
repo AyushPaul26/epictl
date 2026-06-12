@@ -12,7 +12,8 @@ from typing import Annotated
 @app.command()
 def update(
     entity_type: str,
-    entity_id: str,
+   # entity_id: str,
+    filename: Annotated[str, typer.Option(help="The manifest file to update the entity from.")],
     parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None,
     parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
     name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
@@ -49,13 +50,25 @@ def update(
         Examples:
             epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled T
     """
+
+    #open manifest file
+    if filename.split(".")[-1] != "json":
+        filename = filename + ".json"
+
+    manifest_file_path = Path.home() / filename
+    try: 
+        manifest_data = json.loads(manifest_file_path.read_text())
+    except Exception as e:
+        typer.echo(f"{filename} not found: {e}")
+        raise typer.Exit(1)
     
     directives = {
         "bom": "method",
         "table": "data",
     }
-    e = get_epictl_client(directives[entity_type])
-
+    print("parent type: ", manifest_data["epictl"]["parent_type"])
+    print("parent type: ", parent_type)
+    e = get_epictl_client(directives[manifest_data["epictl"]["parent_type"]]) if parent_type is None else get_epictl_client(directives[parent_type])
 
     #consolidate the entity data
     entity_data = {
@@ -63,7 +76,7 @@ def update(
         "Group": group if group else None,
         "Description": description if description else None,
         "Body": bodyFile if bodyFile else None,
-        "IsEnabled": isEnabled,
+        "IsEnabled": True if isEnabled else False,
         "Order": order if order and order > 0 else None,
         "Source": source if source else None,
         "ReenterMax": reenter_max if reenter_max and reenter_max > 0 else None,
@@ -92,15 +105,16 @@ def update(
     print("BODY FILE")
     print(bodyFile)
 
+
     #update the entity
     try:
-        e.update(entity_type, entity_id, entity_data, parent_type, parent_id)
+        e.update(entity_type, manifest_file_path, manifest_data, entity_data) #not sure if only updating manifest bpms or other bpms from epicor too
     except Exception as e:
         typer.echo(f"Error updating entity: {e}")
         raise typer.Exit(1)
 
     #notify the user that the entity has been updated
-    typer.echo(f"Entity {entity_id} of type {entity_type} has been updated.")
+    typer.echo(f"Entity {manifest_data['bpmConfig']['DirectiveID']} of type {entity_type} has been updated.")
 
 # epictl apply BPM -f manifest.json. parent_id from manifest.json
 @app.command()
@@ -122,8 +136,7 @@ def apply(
     if filename.split(".")[-1] != "json":
         filename = filename + ".json"
 
-    home = Path.home()
-    manifest_file_path = home / filename
+    manifest_file_path = Path.home() / filename
 
     try: 
         manifest_data = json.loads(manifest_file_path.read_text())

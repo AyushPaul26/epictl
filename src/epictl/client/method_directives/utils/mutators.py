@@ -1,0 +1,85 @@
+from ..constants import(
+    INITIAL_BPM_BOM_UPDATE_CONFIG, 
+    INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS, 
+    BODY_PAYLOAD, 
+    BPM_DIRECTIVE_KEYS
+)
+import copy
+import json
+import typer
+from tabulate import tabulate
+from .queries import validate_code
+
+
+def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
+    """Get the initial BOM BPM.
+
+    Args:
+        new_bpm: The new BPM.
+        session: The session.
+        base_url: The base URL.
+    """
+    for key in INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS:
+        INITIAL_BPM_BOM_UPDATE_CONFIG[key] = new_bpm[key]
+
+    payload = {
+        "ds": {
+            "BpDirective": [INITIAL_BPM_BOM_UPDATE_CONFIG],
+            "BpMethod": [],
+        }
+    }
+    print("INITIAL BPM BOM PAYLOAD")
+    print(json.dumps(payload, indent=2))
+    response = session.post(
+        f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
+        json=payload
+    )
+
+    if response.status_code != 200:
+        raise Exception(f"First BPM Update Failed: {response.status_code} {response.text}")
+
+    return response
+
+def create_in_order_manifest(parent_type, bodyfile, bpm_after_first_update, manifest_data, session, base_url) -> dict:
+    """Create an in order manifest.
+
+    Args:
+        bodyfile: The file path to the body code file.
+        bpm_after_first_update: The bpm after the first update.
+        manifest_data: The manifest data.
+        session: The session.
+        base_url: The base URL.
+        parent_type: The type of the parent entity.
+        parent_id: The ID of the parent entity.
+    Returns:
+        The in order manifest.
+    """
+
+    manifest_in_order = {}
+    validation_results = None
+    for key in BPM_DIRECTIVE_KEYS:
+        if key == "Body":
+            body_payload = copy.deepcopy(BODY_PAYLOAD)
+            if bodyfile: 
+                with open(bodyfile, "r") as f:
+                    code = f.read()
+                validation_results = validate_code(
+                    bpm_data=bpm_after_first_update, 
+                    session=session, 
+                    base_url=base_url, 
+                    code=code, 
+                    parent_type="bom", 
+                    manifest_data=manifest_data,
+                )
+                body_payload["Nodes"][0]["Action"]["Code"] = code
+                manifest_in_order[key] = json.dumps(body_payload)
+            else:
+                manifest_in_order[key] = json.dumps(body_payload)
+        else: 
+            manifest_in_order[key] = manifest_data["bpmConfig"][key]
+
+    if validation_results and validation_results["returnObj"]["diagnostics"]:
+        typer.echo(tabulate(validation_results["returnObj"]["diagnostics"], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+        raise Exception("Code validation failed")
+
+    return manifest_in_order

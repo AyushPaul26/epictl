@@ -16,7 +16,7 @@ from .utils.queries import (
     sort_bpm_data,
     format_data_for_display,
 )
-from ..client.utils.queries import validate_code
+#from .utils.queries import validate_code
 
 console = Console()
 
@@ -35,10 +35,11 @@ def get(
         epictl get bpms <bpm_id> --bom-id <bom_id> (get bpm data for a specific BOM)
     """
 
-    if entity_type not in VALID_ENTITY_TYPES.keys():
+    if entity_type.lower() in VALID_ENTITY_TYPES.keys():
+        entity_type = VALID_ENTITY_TYPES[entity_type]
+    else:
         raise Exception(f"Invalid entity type: {entity_type}")
-    
-    entity_type = VALID_ENTITY_TYPES[entity_type].lower()
+
 
     directives = {
         "bom": "method",
@@ -54,11 +55,11 @@ def get(
         raise typer.Exit(1)
     
     if output == "json":
-            try:
-                typer.echo(json.dumps(entities["returnObj"]["BpMethodList"], indent=2))
-            except Exception as e:
-                typer.echo(f"Error outputting entities as JSON: {e}")
-                raise typer.Exit(1)
+        try:
+            typer.echo(json.dumps(entities["returnObj"]["BpMethodList"], indent=2))
+        except Exception as e:
+            typer.echo(f"Error outputting entities as JSON: {e}")
+            raise typer.Exit(1)
     else:
         entities = remove_entity_keys_and_move_sysrowid(entity_type, entities["returnObj"]["BpMethodList"])
         try:
@@ -89,8 +90,7 @@ def describe(
         parent_id: The ID of the parent entity to get the child entities from.
         output: The output format to use.
     """
-
-    if entity_type in VALID_ENTITY_TYPES.keys():
+    if entity_type.lower() in VALID_ENTITY_TYPES.keys():
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
@@ -130,46 +130,46 @@ def describe(
                 typer.echo("\n")
             if formatted_entity[1]:
                 typer.echo("Business Process Management (BPM)")
-                typer.echo(tabulate(formatted_entity[1], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+                typer.echo(tabulate(formatted_entity[1], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
         except Exception as e:
             typer.echo(f"Error outputting entity as table: {e}")
             raise typer.Exit(1)
 
 
-@app.command()
-def validate_code(
-    body_file: Annotated[str | None, typer.Argument(help="The file path to the body code file.")],
-    output: Annotated[str | None, typer.Option(help="Output the validation results in JSON format.")] = "table",
-) -> None:
-    """Validate the body code.
+# @app.command()
+# def validate_code(
+#     body_file: Annotated[str | None, typer.Argument(help="The file path to the body code file.")],
+#     output: Annotated[str | None, typer.Option(help="Output the validation results in JSON format.")] = "table",
+# ) -> None:
+#     """Validate the body code.
 
-    Args:
-        bodyFile: The file path to the body code file.
-        output: The output format to use.
-    """
-    e = EpiCtlClient()
-    if body_file is None:
-        raise Exception("Body file is required")
+#     Args:
+#         bodyFile: The file path to the body code file.
+#         output: The output format to use.
+#     """
+#     e = EpiCtlClient()
+#     if body_file is None:
+#         raise Exception("Body file is required")
 
-    try: 
-        validation_results = validate_code(session=e.session, base_url=e.config['base_url'], body_file=body_file, output=output)
-    except Exception as e:
-        typer.echo(f"Error validating code: {e}")
-        raise typer.Exit(1)
+#     try: 
+#         validation_results = validate_code(session=e.session, base_url=e.config['base_url'], body_file=body_file, output=output)
+#     except Exception as e:
+#         typer.echo(f"Error validating code: {e}")
+#         raise typer.Exit(1)
 
-    if output == "json":
-        try: 
-            typer.echo(json.dumps(validation_results, indent=2))
-        except Exception as e:
-            typer.echo(f"Error outputting validation results as JSON: {e}")
-            raise typer.Exit(1)
-    else:    
-        try: 
-            if not validation_results["returnObj"]["diagnostics"]:
-                typer.echo("No errors found")
-            else: 
-                typer.echo(tabulate(validation_results["returnObj"]["diagnostics"], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
-        except Exception as e:
-            typer.echo(f"Error outputting validation results as table: {e}")
-            raise typer.Exit(1)
+#     if output == "json":
+#         try: 
+#             typer.echo(json.dumps(validation_results, indent=2))
+#         except Exception as e:
+#             typer.echo(f"Error outputting validation results as JSON: {e}")
+#             raise typer.Exit(1)
+#     else:    
+#         try: 
+#             if not validation_results["returnObj"]["diagnostics"]:
+#                 typer.echo("No errors found")
+#             else: 
+#                 typer.echo(tabulate(validation_results["returnObj"]["diagnostics"], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+#         except Exception as e:
+#             typer.echo(f"Error outputting validation results as table: {e}")
+#             raise typer.Exit(1)
 
