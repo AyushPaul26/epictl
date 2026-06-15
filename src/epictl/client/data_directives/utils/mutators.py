@@ -56,8 +56,7 @@ def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
             "BpMethod": [],
         }
     }
-    print("INITIAL BPM BOM PAYLOAD")
-    print(json.dumps(payload, indent=2))
+
     response = session.post(
         f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
         json=payload
@@ -81,20 +80,14 @@ def create_in_order_manifest(bodyfile, bpm_after_first_update, manifest_data, se
         The in order manifest.
     """
 
-    print("INSIDE CREATE IN ORDER MANIFEST FOR DATA DIRECTIVES")
-
     manifest_in_order = {}
     validation_results = None
     for key in BPM_DIRECTIVE_KEYS:
         if key == "Body":
             body_payload = copy.deepcopy(BODY_PAYLOAD)
             if bodyfile:
-                print("BODYFILE")
-                print(bodyfile)
                 try:
                     code = Path(bodyfile).read_text()
-                    print("CODE")
-                    print(code)
                 except Exception as e:
                     raise Exception(f"Could not read body file: {bodyfile}. Error: {e}")
                 validation_results = validate_code(

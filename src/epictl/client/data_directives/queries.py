@@ -73,8 +73,6 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
         #entity to get is a table, not a bpm
         if entity_type != "bpm":
             tables = self.get("table")["returnObj"]["BpMethodList"]
-            print("TABLES")
-            print(json.dumps(tables, indent=2))
             parent_entity = find_entity(tables, entity_id)
             if not parent_entity:
                 raise Exception(f"Parent Entity {entity_id} not found")

@@ -25,19 +25,7 @@ def validate_code(
     Returns:
         A json object containing the validation results.
     """
-
-    print("VALIDATING CODE PARAMS")
-    print("BPM DATA: ", bpm_data)
-    print("SESSION: ", session)
-    print("BASE URL: ", base_url)
-    print("CODE: ", code)
-    print("BODY FILE: ", body_file)
-    print("MANIFEST DATA: ", manifest_data)
-    print("PARENT TYPE: ", parent_type)
-    print("OUTPUT: ", output)
-
     #update the code validation function defintion with specific values based on the bpm data
-
     CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data["BpMethodCode"]
     CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["alias"] = bpm_data["BpMethodCode"]
     CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] = bpm_data["BpMethodCode"].split(".")[-2]

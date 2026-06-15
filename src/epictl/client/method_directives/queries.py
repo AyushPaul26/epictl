@@ -109,18 +109,6 @@ class EpiCtlClientMethodDirectivesQueries(EpiCtlClientQueriesInterface):
             raise Exception(f"BPM {entity_id} not found")
         return [[], [bpm]]
 
-# def get_directives(entity_type, entity_id, get_fn) -> list[dict]:
-#     """Get the directives for the given entity.
-
-#     Args:
-#         entity_type: The type of entity to get.
-#         entity_id: The ID of the entity to get.
-#     Returns:
-#         The directives for the given entity.
-#     """
-#         boms = get_fn("bom")["returnObj"]["BpMethodList"]
-#         return find_entity(boms, entity_id)
-
 
 def find_entity(entities: list[dict], entity_id: str, key: str = "SysRowID") -> dict | None:
     """Find the entity in the list of entities.

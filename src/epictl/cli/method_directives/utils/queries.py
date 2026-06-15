@@ -1,5 +1,4 @@
 import typer
-import json
 from rich.syntax import Syntax
 from rich.console import Console
 from ..constants import METHOD_KEYS_TO_KEEP, BPM_KEYS_TO_KEEP
@@ -30,12 +29,10 @@ def format_data_for_display(entity_type: str, entity: list[dict], code: int | No
         entity[1] = entity[1]["returnObj"]["BpDirective"]
         entity[1] = sort_bpm_data(entity[1], entity_type)
         entity[1] = remove_BPM_keys(entity[1], entity_type)
-    return [[entity[0]], entity[1]]
+    return [[entity[0]], entity[1]] #tabulate expects a list of lists
    
 
-#--------------------------
-#Method Queries Utils     |
-#--------------------------
+
 def print_bpm_code_to_terminal(bpm: dict, code: int | None = None) -> None:
     """Print the BPM code to the terminal.
 

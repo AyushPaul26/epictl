@@ -25,22 +25,7 @@ def validate_code(
         A json object containing the validation results.
     """
 
-    print("VALIDATING CODE PARAMS")
-    print("BPM DATA: ", bpm_data)
-    print("SESSION: ", session)
-    print("BASE URL: ", base_url)
-    print("CODE: ", code)
-    print("BODY FILE: ", body_file)
-    print("MANIFEST DATA: ", manifest_data)
-    print("PARENT TYPE: ", parent_type)
-    print("OUTPUT: ", output)
-
     #update the code validation function defintion with specific values based on the bpm data
-
-    print("BPM DATA FOR TABLE CODE VALIDATION FUNCTION DEFINITION")
-    print(json.dumps(bpm_data, indent=2))
-    print("BPM DATA FOR TABLE CODE VALIDATION FUNCTION DEFINITION")
-    print(json.dumps(TABLE_CODE_VALIDATION_FUNCTION_DEFINITION, indent=2))
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data["BpMethodCode"]
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["alias"] = bpm_data["BpMethodCode"].replace(".Update", "") 
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] = bpm_data["BpMethodCode"].split(".")[-2]
@@ -54,15 +39,10 @@ def validate_code(
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]["keyColumns"] = manifest_data["epictl"]["keyColumns"]
 
     #serialize the Type field value
-    print("TABLE CODE VALIDATION FUNCTION DEFINITION ARGUMENTS")
-    print(json.dumps(TABLE_CODE_VALIDATION_FUNCTION_DEFINITION, indent=2))
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"] = json.dumps(
         TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]
     )
     final_json = json.dumps(TABLE_CODE_VALIDATION_FUNCTION_DEFINITION)
-
-    print("FINAL JSON")
-    print(final_json)
 
     if not final_json:
         raise Exception("Failed to serialize the code validation function definition")
@@ -82,9 +62,6 @@ def validate_code(
         "functionDefinition": final_json,
         "isAsync": False,
     }
-
-    print("VALIDATE CODE PAYLOAD")
-    print(json.dumps(payload, indent=2))
 
     response = session.post(
         f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/ValidateCustomCode",

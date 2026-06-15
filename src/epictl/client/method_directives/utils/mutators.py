@@ -28,8 +28,7 @@ def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
             "BpMethod": [],
         }
     }
-    print("INITIAL BPM BOM PAYLOAD")
-    print(json.dumps(payload, indent=2))
+
     response = session.post(
         f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
         json=payload

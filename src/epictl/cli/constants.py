@@ -9,4 +9,4 @@ VALID_ENTITY_TYPES = {
 
 METHOD_KEYS_TO_KEEP = ["BpMethodCode", "SysRowID"]
 TABLE_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "SysRowID"]
-BPM_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "SysRevID", "SysRowID", "Name"]
+BPM_KEYS_TO_KEEP = ["DirectiveID", "DirectiveType", "Name", "IsEnabled"]

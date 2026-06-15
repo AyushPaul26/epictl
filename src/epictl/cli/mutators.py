@@ -1,21 +1,19 @@
 from . import app
-from ..client import EpiCtlClientInterface
-from ..cli import get_epictl_client
 import typer
 import json
-import pathlib
 from pathlib import Path
-from tabulate import tabulate
 from typing import Annotated
+
+from .factory import get_epictl_cli
 
 # epictl update BPM 123e4567-e89b-12d3-a456-426614174000 --name "New BPM" --group "WBC"
 @app.command()
 def update(
     entity_type: str,
    # entity_id: str,
-    filename: Annotated[str, typer.Option(help="The manifest file to update the entity from.")],
+    file: Annotated[str, typer.Option(help="The manifest file to update the entity from.")],
     parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None,
-    parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
+    #parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
     name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
     description: Annotated[str | None, typer.Option(help="The description of the entity.")] = None,
     bodyFile: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
@@ -52,23 +50,23 @@ def update(
     """
 
     #open manifest file
-    if filename.split(".")[-1] != "json":
-        filename = filename + ".json"
+    if file.split(".")[-1] != "json":
+        file = file + ".json"
 
-    manifest_file_path = Path.home() / filename
+    manifest_file_path = Path.home() / file
+
     try: 
         manifest_data = json.loads(manifest_file_path.read_text())
     except Exception as e:
-        typer.echo(f"{filename} not found: {e}")
+        typer.echo(f"{file} not found: {e}")
         raise typer.Exit(1)
     
     directives = {
         "bom": "method",
         "table": "data",
     }
-    print("parent type: ", manifest_data["epictl"]["parent_type"])
-    print("parent type: ", parent_type)
-    e = get_epictl_client(directives[manifest_data["epictl"]["parent_type"]]) if parent_type is None else get_epictl_client(directives[parent_type])
+    
+    cli = get_epictl_cli(directives[manifest_data["epictl"]["parent_type"]]) if parent_type is None else get_epictl_cli(directives[parent_type])
 
     #consolidate the entity data
     entity_data = {
@@ -97,18 +95,16 @@ def update(
         typer.echo("No entity data provided, no updates will be made.")
         raise typer.Exit(0)
 
-    # print("PARAMETERS PASSED")
-    # print(f"entity_type: {entity_type}")
-    # print(f"entity_id: {entity_id}")
-    # print(f"parent_type: {parent_type}")
-    # print(f"parent_id: {parent_id}")
-    print("BODY FILE")
-    print(bodyFile)
-
-
     #update the entity
     try:
-        e.update(entity_type, manifest_file_path, manifest_data, entity_data) #not sure if only updating manifest bpms or other bpms from epicor too
+        cli.update(
+            entity_type=entity_type, 
+            manifest_file_path=manifest_file_path, 
+            manifest_data=manifest_data,
+            #parent_type=parent_type, 
+            #parent_id=parent_id, 
+            entity_data=entity_data
+        )
     except Exception as e:
         typer.echo(f"Error updating entity: {e}")
         raise typer.Exit(1)
@@ -120,7 +116,7 @@ def update(
 @app.command()
 def apply(
     entity_type: str,
-    filename: Annotated[str, typer.Option(help="The file to apply the entity from.")],
+    file: Annotated[str, typer.Option(help="The file to apply the entity from.")],
     bodyfile: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
 ) -> None:
     """Apply an entity to the Epicor system.
@@ -133,10 +129,10 @@ def apply(
         epictl apply bpm --file manifest.json --bodyfile <body_code_file_path>
     """
     # get the manifest file path and read it
-    if filename.split(".")[-1] != "json":
-        filename = filename + ".json"
+    if file.split(".")[-1] != "json":
+        file = file + ".json"
 
-    manifest_file_path = Path.home() / filename
+    manifest_file_path = Path.home() / file
 
     try: 
         manifest_data = json.loads(manifest_file_path.read_text())
@@ -144,23 +140,23 @@ def apply(
         typer.echo(f"Error reading manifest file: {e}")
         raise typer.Exit(1)
     
-
-    print("MANIFEST DATA: ")
-    print(json.dumps(manifest_data, indent=2))
     parent_type = manifest_data["epictl"]["parent_type"]
-    print("PARENT TYPE: ", parent_type)
-    print("ENTITY TYPE: ", entity_type)
-
 
     directives = {
         "bom": "method",
         "table": "data",
     }
-    e = get_epictl_client(directives[parent_type])
+
+    cli = get_epictl_cli(directives[parent_type])
 
     #apply the entity
     try:
-        response, updated = e.apply(entity_type, manifest_data, manifest_file_path, bodyfile)
+        response, updated = cli.apply(
+            entity_type=entity_type, 
+            manifest_file_path=manifest_file_path, 
+            manifest_data=manifest_data, 
+            bodyfile=(Path.home() / bodyfile) if bodyfile else None
+        )
     except Exception as e:
         typer.echo(f"Error applying entity: {e}")
         raise typer.Exit(1)
@@ -168,9 +164,9 @@ def apply(
 
     #notify the user that the entity has been applied
     if updated: 
-        typer.echo(f"Entity has been updated from {filename}.")
+        typer.echo(f"Entity has been updated from {file}.")
     else: 
-        typer.echo(f"Entity has been applied from {filename}.")
+        typer.echo(f"Entity has been applied from {file}.")
 
     typer.echo(f"Directive ID: {response['DirectiveID']}")
 
@@ -179,7 +175,7 @@ def apply(
 @app.command()
 def delete(
     entity_type: str,
-    filename: Annotated[str, typer.Option(help="The manifest file to delete the entity from.")] = None
+    file: Annotated[str, typer.Option(help="The manifest file to delete the entity from.")] = None
 ) -> None:
     """Delete an entity from the Epicor system.
 
@@ -188,10 +184,10 @@ def delete(
         file: The manifest file to delete the entity from.
     """
 
-    if filename.split(".")[-1] != "json":
-        filename = filename + ".json"
+    if file.split(".")[-1] != "json":
+        file = file + ".json"
 
-    manifest_file_path = Path.home() / filename
+    manifest_file_path = Path.home() / file
     try: 
         manifest_data = json.loads(manifest_file_path.read_text())
     except Exception as e:
@@ -204,16 +200,16 @@ def delete(
         "table": "data",
     }
 
-    e = get_epictl_client(directives[manifest_data["epictl"]["parent_type"]])
+    cli = get_epictl_cli(directives[manifest_data["epictl"]["parent_type"]])
 
     try: 
-        e.delete(entity_type, manifest_data, manifest_file_path)
+        cli.delete(entity_type=entity_type, manifest_data=manifest_data, manifest_file_path=manifest_file_path)
     except Exception as e:
         typer.echo(f"Error deleting entity: {e}")
         raise typer.Exit(1)
 
     #notify the user that the entity has been deleted
-    typer.echo(f"Entity from {filename} of type {entity_type} has been deleted.")
+    typer.echo(f"Entity from {file} of type {entity_type} has been deleted.")
 
 
 @app.command()
