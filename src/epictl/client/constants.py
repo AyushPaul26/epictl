@@ -6,5 +6,3 @@ CONFIG_FILE_DEFAULT = {
     "configs": []
 }
 
-HOME_DIR = os.path.expanduser("~")
-CWD = pathlib.Path("..") / pathlib.Path(os.getcwd())

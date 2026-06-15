@@ -134,7 +134,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 json=payload,
             )
             if initial_bpm_response.status_code != 200:
-                raise Exception(f"Failed to create new bpm: {response.status_code} {response.text}")
+                raise Exception(f"Failed to create new bpm: {initial_bpm_response.status_code} {initial_bpm_response.text}")
 
             #get the new bpm object from the response
             for bpm in initial_bpm_response.json()["parameters"]["ds"]["BpDirective"]:

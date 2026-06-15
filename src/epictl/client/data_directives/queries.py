@@ -65,7 +65,7 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
         if file:
             if file.split(".")[-1] != "json":
                 file = file + ".json"  #add .json to the filename if it's not there
-            manifest_file_path = pathlib.Path(HOME_DIR) / file
+            manifest_file_path = pathlib.Path.home() / file
             with open(manifest_file_path, "r") as f:
                 manifest_data = json.load(f)
             return [[], [manifest_data["bpmConfig"]]]

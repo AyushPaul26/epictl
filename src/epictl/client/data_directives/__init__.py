@@ -1,5 +1,4 @@
 from ...client import EpiCtlClientInterface
-
 from .mutators import EpiCtlClientDataDirectivesMutators
 from .queries import EpiCtlClientDataDirectivesQueries
 

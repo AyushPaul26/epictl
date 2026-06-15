@@ -15,8 +15,6 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
         entity_type: str,
         manifest_file_path: Annotated[pathlib.Path, typer.Option(help="The manifest file to update the entity from.")],
         manifest_data: Annotated[dict, typer.Option(help="The data of the entity.")] = None,
-       # parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None,
-       # parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
         entity_data: Annotated[dict, typer.Option(help="The data of the entity.")] = None,
     ) -> None:
         """Update an existing entity of the given type.
@@ -33,7 +31,6 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             Examples:
                 epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled T
         """
-
         try:
             self.client.update(entity_type=entity_type, manifest_file_path=manifest_file_path, manifest_data=manifest_data, entity_data=entity_data) #not sure if only updating manifest bpms or other bpms from epicor too
         except Exception as e:

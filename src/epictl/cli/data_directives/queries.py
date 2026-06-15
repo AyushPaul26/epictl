@@ -1,16 +1,20 @@
-from .constants import VALID_ENTITY_TYPES
+
 import typer
 import json
 from pathlib import Path
 from typing import Annotated
 from tabulate import tabulate
 from rich.syntax import Syntax
-from ..utils.queries import format_data_for_display
-from ..utils.queries import remove_entity_keys_and_move_sysrowid
+from rich.console import Console
+from .utils.queries import format_data_for_display
+from .utils.queries import remove_entity_keys_and_move_sysrowid
+
 
 from ..interfaces import EpiCtlCliQueriesInterface
 from ...client.data_directives.utils.queries import validate_code as validate_data_code
 from ..interfaces import EpiCtlCliQueriesInterface
+
+console = Console()
 
 class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
     def __init__(self) -> None:
@@ -30,11 +34,6 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
             epictl get bpms <bpm_id> --bom-id <bom_id> (get bpm data for a specific BOM)
         """
 
-        if entity_type.lower() in VALID_ENTITY_TYPES.keys():
-            entity_type = VALID_ENTITY_TYPES[entity_type]
-        else:
-            raise Exception(f"Invalid entity type: {entity_type}")
-
         try: 
             entities = self.client.get(entity_type)
         except Exception as e:
@@ -48,7 +47,7 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
                 typer.echo(f"Error outputting entities as JSON: {e}")
                 raise typer.Exit(1)
         else:
-            entities = remove_entity_keys_and_move_sysrowid(entities["returnObj"]["BpMethodList"])
+            entities = remove_entity_keys_and_move_sysrowid(entity_data=entities["returnObj"]["BpMethodList"])
             try:
                 typer.echo(tabulate(entities, headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
             except Exception as e:
@@ -76,11 +75,6 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
             parent_id: The ID of the parent entity to get the child entities from.
             output: The output format to use.
         """
-        if entity_type.lower() in VALID_ENTITY_TYPES.keys():
-            entity_type = VALID_ENTITY_TYPES[entity_type]
-        else:
-            raise Exception(f"Invalid entity type: {entity_type}")
-
         try:
             entity = self.client.describe(entity_type, entity_id, file, parent_type, parent_id, output)
         except Exception as e:
@@ -102,7 +96,7 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
         #output not json
         else:
             try:    
-                formatted_entity = format_data_for_display(entity_type="table", entity=entity, code=code, parent_type=parent_type)
+                formatted_entity = format_data_for_display(entity_type=entity_type, entity=entity, code=code)
                 if formatted_entity[0]:
                     typer.echo("Data Directive (Table)")
                     typer.echo(tabulate(formatted_entity[0][0], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
@@ -137,13 +131,12 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
             raise typer.Exit(1)
 
         try: 
-            validation_results = validate_method_code(
+            validation_results = validate_data_code(
                 bpm_data=manifest_data["bpmConfig"], 
                 session=self.client.session, 
                 base_url=self.client.config['base_url'], 
                 body_file=body_file, 
                 manifest_data=manifest_data, 
-                output=output
             )
         except Exception as e:
             typer.echo(f"Error validating code: {e}")

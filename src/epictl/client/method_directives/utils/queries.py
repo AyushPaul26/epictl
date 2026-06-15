@@ -9,9 +9,6 @@ def validate_code(
     base_url: str,
     code: str | None = None,
     body_file: str | None = None,
-    manifest_data: dict | None = None,
-    parent_type: str | None = None,
-    output: str = "json",
 ) -> dict:
     """Validate the code.
 

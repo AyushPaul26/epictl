@@ -8,14 +8,10 @@ from ..constants import (
     BODY_PAYLOAD,
     INITIAL_BPM_TABLE_UPDATE_CONFIG,
     INITIAL_BPM_TABLE_UPDATE_CONFIG_KEYS,
-    # BP_TABLE_METHOD_TEMPLATE,
-    # BP_TABLE_METHOD_TEMPLATE_KEYS,
 )
 from ..utils.queries import validate_code
 
-#-------------------------------
-#Update Utils                   |
-#-------------------------------
+
 def get_parent_data(parent_type, parent_id, describe_fn) -> dict:
     """Get the parent data.
 
@@ -34,25 +30,21 @@ def get_parent_data(parent_type, parent_id, describe_fn) -> dict:
         case _:
             raise Exception(f"Invalid parent type: {parent_type}")
 
-#-------------------------------
-#Apply Utils                    |
-#-------------------------------
 
-
-def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
-    """Get the initial BOM BPM.
+def get_initial_table_bpm(new_bpm,session, base_url) -> dict:
+    """Get the initial Table BPM.
 
     Args:
         new_bpm: The new BPM.
         session: The session.
         base_url: The base URL.
     """
-    for key in INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS:
-        INITIAL_BPM_BOM_UPDATE_CONFIG[key] = new_bpm[key]
+    for key in INITIAL_BPM_TABLE_UPDATE_CONFIG_KEYS:
+        INITIAL_BPM_TABLE_UPDATE_CONFIG[key] = new_bpm[key]
 
     payload = {
         "ds": {
-            "BpDirective": [INITIAL_BPM_BOM_UPDATE_CONFIG],
+            "BpDirective": [INITIAL_BPM_TABLE_UPDATE_CONFIG],
             "BpMethod": [],
         }
     }

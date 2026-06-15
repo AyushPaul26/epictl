@@ -304,7 +304,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 parent_id=manifest_data["epictl"]["tableId"]
             )[1][0]
         except Exception as e:
-            raise Exception(f"BPM {manifest_data['bpmConfig']['DirectiveID']} not found in {parent_type} {manifest_data['epictl'][id]}: {e}")
+            raise Exception(f"BPM {manifest_data['bpmConfig']['DirectiveID']} not found in table {manifest_data['epictl'][id]}: {e}")
         
         #delete the bpm from the system
         bpm_to_delete = copy.deepcopy(bpm_data)

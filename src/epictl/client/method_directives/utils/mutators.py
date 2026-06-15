@@ -39,7 +39,7 @@ def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
 
     return response
 
-def create_in_order_manifest(parent_type, bodyfile, bpm_after_first_update, manifest_data, session, base_url) -> dict:
+def create_in_order_manifest(bodyfile, bpm_after_first_update, manifest_data, session, base_url) -> dict:
     """Create an in order manifest.
 
     Args:

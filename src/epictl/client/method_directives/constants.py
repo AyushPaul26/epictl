@@ -1,6 +1,5 @@
 import pathlib
 import os
-#TODO: clean up file paths, they need to be configurable
 
 CONFIG_FILE_PATH = pathlib.Path("~/.epictl.json").expanduser()
 CONFIG_FILE_DEFAULT = {

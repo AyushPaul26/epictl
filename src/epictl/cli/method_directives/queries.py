@@ -6,9 +6,8 @@ from typing import Annotated
 from tabulate import tabulate
 from rich.syntax import Syntax
 from rich.console import Console
-from ..utils.queries import format_data_for_display
-from ..utils.queries import remove_entity_keys_and_move_sysrowid
-from .constants import VALID_ENTITY_TYPES
+from .utils.queries import format_data_for_display
+from .utils.queries import remove_entity_keys_and_move_sysrowid
 
 from ..interfaces import EpiCtlCliQueriesInterface
 from ...client.method_directives.utils.queries import validate_code as validate_method_code
@@ -19,7 +18,8 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
     def __init__(self) -> None:
         super().__init__()
 
-    def get(self,
+    def get(
+        self,
         entity_type: str, 
         output: str = typer.Option("table", help="Output the entities in JSON format.")
     ) -> None:
@@ -32,11 +32,6 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
             epictl get boms
             epictl get bpms <bpm_id> --bom-id <bom_id> (get bpm data for a specific BOM)
         """
-
-        if entity_type.lower() in VALID_ENTITY_TYPES.keys():
-            entity_type = VALID_ENTITY_TYPES[entity_type]
-        else:
-            raise Exception(f"Invalid entity type: {entity_type}")
 
         try: 
             entities = self.client.get(entity_type)
@@ -51,7 +46,7 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                 typer.echo(f"Error outputting entities as JSON: {e}")
                 raise typer.Exit(1)
         else:
-            entities = remove_entity_keys_and_move_sysrowid(entity_type, entities["returnObj"]["BpMethodList"])
+            entities = remove_entity_keys_and_move_sysrowid(entity_data=entities["returnObj"]["BpMethodList"])
             try:
                 typer.echo(tabulate(entities, headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
             except Exception as e:
@@ -80,11 +75,6 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
             output: The output format to use.
         """
 
-        if entity_type.lower() in VALID_ENTITY_TYPES.keys():
-            entity_type = VALID_ENTITY_TYPES[entity_type]
-        else:
-            raise Exception(f"Invalid entity type: {entity_type}")
-
         try:
             entity = self.client.describe(entity_type, entity_id, file, parent_type, parent_id, output)
         except Exception as e:
@@ -106,7 +96,7 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
         #output not json
         else:
             try:    
-                formatted_entity = format_data_for_display(entity_type="bom", entity=entity, code=code, parent_type=parent_type)
+                formatted_entity = format_data_for_display(entity_type=entity_type, entity=entity, code=code)
                 if formatted_entity[0]:
                     typer.echo("Method Directive (BOM)")
                     typer.echo(tabulate(formatted_entity[0][0], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
