@@ -7,6 +7,9 @@ CONFIG_FILE_DEFAULT = {
     "configs": []
 }
 
+METHOD_MANIFEST_FILE_NAME = "methodManifest.json"
+
+
 VALID_ENTITY_TYPES = {
     "boms": "bom",
     "bom": "bom",

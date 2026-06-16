@@ -1,3 +1,5 @@
+DATA_MANIFEST_FILE_NAME = "dataManifest.json"
+
 BPM_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "SysRevID", "SysRowID"]
 
 NOT_IN_MANIFEST = ["DirectiveID", "DirectiveType", "BpMethodCode", "Body", "Thumbnail", "SysRevID", "SysRowID"]

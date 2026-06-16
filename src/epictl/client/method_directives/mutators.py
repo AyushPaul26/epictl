@@ -6,7 +6,7 @@ import typer
 from tabulate import tabulate
 
 from ...client import EpiCtlClientMutatorsInterface
-from .constants import BPM_KEYS_TO_KEEP, BODY_PAYLOAD, NOT_IN_MANIFEST
+from .constants import BPM_KEYS_TO_KEEP, BODY_PAYLOAD, NOT_IN_MANIFEST, METHOD_MANIFEST_FILE_NAME
 from .utils.mutators import get_initial_bom_bpm, create_in_order_manifest
 from .utils.queries import validate_code
 
@@ -312,3 +312,17 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             raise Exception(f"Failed to delete bpm: {response.status_code} {response.text}")
 
         return (response.json(), True)
+
+
+    def init_manifest(self) -> dict:
+        """Initialize a manifest for the given entity type.
+
+        Args:
+            entity_type: The type of entity to initialize a manifest for.
+        Returns:
+            The initialized manifest.
+        """ 
+        try:
+            return json.loads((Path.cwd() / METHOD_MANIFEST_FILE_NAME).read_text())
+        except Exception as e:
+            raise Exception(f"Error initializing manifest file: {e}")

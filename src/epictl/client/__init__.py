@@ -33,6 +33,10 @@ class EpiCtlClientMutatorsInterface(ABC):
     def validate_code(self, entity_type: str, manifest_file: str, body_file: str) -> None:
         pass
 
+    @abstractmethod 
+    def init_manifest(self, entity_type: str) -> dict:
+        pass
+
 class EpiCtlClientInterface(EpiCtlConfig, EpiCtlAuth, EpiCtlClientQueriesInterface, EpiCtlClientMutatorsInterface): 
     
     def __init__(self) -> None:

@@ -11,6 +11,7 @@ from .constants import(
     NOT_IN_MANIFEST, 
     BP_TABLE_METHOD_TEMPLATE, 
     BP_TABLE_METHOD_TEMPLATE_KEYS,
+    DATA_MANIFEST_FILE_NAME,
 )
 from .utils.mutators import( 
     create_in_order_manifest, 
@@ -329,3 +330,16 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
             raise Exception(f"Failed to delete bpm: {response.status_code} {response.text}")
 
         return (response.json(), True)
+
+    def init_manifest(self) -> dict:
+        """Initialize a manifest for the given entity type.
+
+        Args:
+            entity_type: The type of entity to initialize a manifest for.
+        Returns:
+            The initialized manifest.
+        """ 
+        try:
+            return json.loads((Path.cwd() / DATA_MANIFEST_FILE_NAME).read_text())
+        except Exception as e:
+            raise Exception(f"Error initializing manifest file: {e}")
