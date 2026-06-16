@@ -1,7 +1,8 @@
 from ...client import EpiCtlClientQueriesInterface
-import pathlib
+from pathlib import Path
 import json
 from .constants import BOM_CONTEXT_HEADER
+from .utils.queries import validate_code as validate_method_code
 
 class EpiCtlClientMethodDirectivesQueries(EpiCtlClientQueriesInterface):
     def __init__(self) -> None:
@@ -68,9 +69,8 @@ class EpiCtlClientMethodDirectivesQueries(EpiCtlClientQueriesInterface):
         if file:
             if file.split(".")[-1] != "json":
                 file = file + ".json"  #add .json to the filename if it's not there
-            manifest_file_path = pathlib.Path(HOME_DIR) / file
-            with open(manifest_file_path, "r") as f:
-                manifest_data = json.load(f)
+            manifest_file_path = Path.home() / file
+            manifest_data = json.loads(manifest_file_path.read_text())
             return [[], [manifest_data["bpmConfig"]]]
 
         #entity to get is either a bom, not a bpm
@@ -108,6 +108,35 @@ class EpiCtlClientMethodDirectivesQueries(EpiCtlClientQueriesInterface):
         if not bpm:
             raise Exception(f"BPM {entity_id} not found")
         return [[], [bpm]]
+
+
+    def validate_code(
+        self, 
+        manifest_file: str,
+        body_file: str,
+        code: str | None = None,
+    ) -> dict:
+        """Validate the code.
+
+        Args:
+            manifest_file: The manifest file to use.
+            body_file: The body file to use.
+            code: The code to validate.
+            output: The output format to use.
+        Returns:
+            The validation results.
+        """
+        bpm_data = json.loads((Path.home() / manifest_file).read_text())
+        validation_results = validate_method_code(
+            bpm_data=bpm_data["bpmConfig"], 
+            session=self.session, 
+            base_url=self.config['base_url'], 
+            body_file=body_file, 
+            code=code,
+        )
+
+        return validation_results
+
 
 
 def find_entity(entities: list[dict], entity_id: str, key: str = "SysRowID") -> dict | None:

@@ -1,5 +1,7 @@
 import requests
 import json
+import pathlib
+from pathlib import Path
 from ..constants import TABLE_CODE_VALIDATION_FUNCTION_DEFINITION
 
 def validate_code(
@@ -22,7 +24,6 @@ def validate_code(
     Returns:
         A json object containing the validation results.
     """
-
     #update the code validation function defintion with specific values based on the bpm data
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data["BpMethodCode"]
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["alias"] = bpm_data["BpMethodCode"].replace(".Update", "") 
@@ -35,7 +36,6 @@ def validate_code(
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]["linqRowTypeName"] = "Erp.Tables." + TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]["columns"] = manifest_data["epictl"]["columns"]
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]["keyColumns"] = manifest_data["epictl"]["keyColumns"]
-
     #serialize the Type field value
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"] = json.dumps(
         TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]
@@ -46,8 +46,7 @@ def validate_code(
         raise Exception("Failed to serialize the code validation function definition")
 
     if body_file:
-        with open(body_file, "r") as f:
-            code = f.read()
+        code = Path(body_file).read_text()
 
     code = code.replace("\n", "\r\n")
     code = {

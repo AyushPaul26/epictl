@@ -1,0 +1,29 @@
+{
+    "version": "1.0.0",
+    "bpmConfig": {
+      "DirectiveID": "", 
+      "Source": "DB",
+      "BpMethodCode": "",
+      "DirectiveType": 1,
+      "Name": "",
+      "Order": 30,
+      "IsEnabled": false,
+      "ReenterMax": 1000,
+      "PreventDeadloops": false,
+      "VisibilityScope": 0,
+      "Company": "165371",
+      "DirectiveGroup": "WBC",
+      "IsUpToDate": true,
+      "CGCCode": null,                                                                                                                                                                                                                                                                                                                    "Body": "<DirectiveDefinition2 xmlns=\"clr-namespace:Ice.Lib.Bpm.Model;assembly=Ice.Lib.Bpm.Shared\" xmlns:icbb=\"clr-namespace:Ice.Contracts.BO.BpMethod;assembly=Ice.Contracts.BO.BpMethod\" xmlns:ilbma=\"clr-namespace:Ice.Lib.Bpm.Model.Actions;assembly=Ice.Lib.Bpm.Shared\" xmlns:scg=\"clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" AdditionalUsings=\"\" Version=\"3\"><DirectiveDefinition2.AdditionalReferences><scg:List x:TypeArguments=\"icbb:ReferencesGroup\" Capacity=\"0\" /></DirectiveDefinition2.AdditionalReferences><DirectiveDefinition2.Nodes><x:Reference>__ReferenceID0</x:Reference></DirectiveDefinition2.Nodes><DirectiveDefinition2.StartNode><DirectiveStep Next=\"{x:Null}\" x:Name=\"__ReferenceID0\" DisplayName=\"Execute Custom Code 0\" Id=\"bfbc84b6-14df-4950-9c41-e3a39c680268\"><DirectiveStep.Action><ilbma:CustomCodeAction Code=\"//example&#xA;int a = 0;for (int i = 0; i &lt; 5; i++) {&#xA;    a = a + i;&#xA;}&#xA;&#xA;// int b = 0;&#xA;// for (int j = 0; j &lt; 5; j++) {&#xA;//     b = b + j;&#xA;// }&#xA;\" ExecutionRule=\"OnceForAllMatching\" Id=\"0\" IsAsync=\"False\" PrimaryTable=\"ds.OrderHed\" RecordMode=\"Nothing\" TerminateOnError=\"False\" ValidationState=\"Valid\" /></DirectiveStep.Action><DirectiveStep.VisualProperties><VisualPropertiesStorage><x:Int64 x:Key=\"ElementX\">275</x:Int64><x:Int64 x:Key=\"ElementY\">120</x:Int64><LinkProperties x:Key=\"ExitLink\" DestinationConnectorId=\"-1\" SourceConnectorId=\"-1\" /></VisualPropertiesStorage></DirectiveStep.VisualProperties></DirectiveStep></DirectiveDefinition2.StartNode><DirectiveDefinition2.Variables><scg:List x:TypeArguments=\"DirectiveVariable2\" Capacity=\"0\" /></DirectiveDefinition2.Variables><DirectiveDefinition2.VisualProperties><VisualPropertiesStorage><x:Int64 x:Key=\"ElementX\">10</x:Int64><x:Int64 x:Key=\"ElementY\">10</x:Int64><x:Int64 x:Key=\"Ice.UI.Bpm.Widgets.CustomCodeActionPluginInstanceCounter\">1</x:Int64><LinkProperties x:Key=\"ExitLink\" DestinationConnectorId=\"7\" SourceConnectorId=\"10\"><LinkProperties.Points><Point>125,55</Point><Point>145,55</Point><Point>260,55</Point><Point>260,165</Point><Point>280,165</Point></LinkProperties.Points></LinkProperties></VisualPropertiesStorage></DirectiveDefinition2.VisualProperties></DirectiveDefinition2>",
+      "Thumbnail": null,
+      "SysRevID": -1,
+      "SysRowID": "",
+      "Description": "",
+      "IsProtected": false,
+      "DisplayOrder": 30,
+      "CompilerDiagnostics": "",
+      "BitFlag": 0,
+      "RowMod": ""
+    },
+    "epictl": {}
+  }

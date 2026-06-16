@@ -36,7 +36,12 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         
         # the bpm is not in a manifest file, get it from the system
         try: 
-            old_bpm = self.describe(entity_type, manifest_data["bpmConfig"]["DirectiveID"], parent_type=manifest_data["epictl"]["parent_type"], parent_id=manifest_data["epictl"]["bomId"])[1][0]
+            old_bpm = self.describe(
+                entity_type,
+                manifest_data["bpmConfig"]["DirectiveID"], 
+                parent_type=manifest_data["epictl"]["parent_type"], 
+                parent_id=manifest_data["epictl"]["bomId"]
+            )[1][0]
         except Exception as e:
             raise Exception(f"Could not find bpm: {manifest_data['bpmConfig']['DirectiveID']} for bom {manifest_data['epictl']['parent_type']} {manifest_data['epictl']['bomId']} in epicor. Error: {e}")
 
@@ -193,7 +198,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             except Exception as e:
                 raise Exception(f"Error writing manifest file for applying {entity_type}: {e}")
 
-            return (bpm_after_second_update, False)
+            return (bpm_after_second_update, True)
 
         #-----------------------------
         #Updating an existing bpm    |
@@ -261,7 +266,12 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         #return the bpm after the update
         return (response.json()["parameters"]["ds"]["BpDirective"][0], True)
 
-    def delete(self, entity_type: str, manifest_data: dict, manifest_file_path: pathlib.Path) -> None: 
+    def delete(
+        self, 
+        entity_type: str, 
+        manifest_data: dict, 
+        manifest_file_path: pathlib.Path,
+    ) -> tuple[dict | None, bool]: 
         """Delete an entity from the Epicor system.
 
         Args:
@@ -301,4 +311,4 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         if response.status_code != 200:
             raise Exception(f"Failed to delete bpm: {response.status_code} {response.text}")
 
-        return response.json()
+        return (response.json(), True)

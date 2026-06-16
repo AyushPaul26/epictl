@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Annotated
 
 from .factory import get_epictl_cli
+from ..client.factory import get_epictl_client
 
 # epictl update BPM 123e4567-e89b-12d3-a456-426614174000 --name "New BPM" --group "WBC"
 @app.command()
@@ -12,7 +13,7 @@ def update(
     entity_type: str,
    # entity_id: str,
     file: Annotated[str, typer.Option(help="The manifest file to update the entity from.")],
-    parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None,
+    #parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None, -> would be used if we want to update bpms not tied to a manifest file
     #parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
     name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
     description: Annotated[str | None, typer.Option(help="The description of the entity.")] = None,
@@ -66,7 +67,6 @@ def update(
         "table": "data",
     }
     
-    cli = get_epictl_cli(directives[manifest_data["epictl"]["parent_type"]]) if parent_type is None else get_epictl_cli(directives[parent_type])
 
     #consolidate the entity data
     entity_data = {
@@ -95,22 +95,21 @@ def update(
         typer.echo("No entity data provided, no updates will be made.")
         raise typer.Exit(0)
 
-    #update the entity
-    try:
-        cli.update(
-            entity_type=entity_type, 
-            manifest_file_path=manifest_file_path, 
-            manifest_data=manifest_data,
-            #parent_type=parent_type, 
-            #parent_id=parent_id, 
-            entity_data=entity_data
-        )
+
+    try: 
+        client = get_epictl_client(directives[manifest_data["epictl"]["parent_type"]])
+        response, updated = client.update(entity_type=entity_type, manifest_file_path=manifest_file_path, manifest_data=manifest_data, entity_data=entity_data)
     except Exception as e:
-        typer.echo(f"Error updating entity: {e}")
+        typer.echo(f"Error updating entity with client: {e}")
         raise typer.Exit(1)
 
-    #notify the user that the entity has been updated
-    typer.echo(f"Entity {manifest_data['bpmConfig']['DirectiveID']} of type {entity_type} has been updated.")
+    try: 
+        cli = get_epictl_cli(directives[manifest_data["epictl"]["parent_type"]])
+        cli.update(response=response, updated=updated, entity_type=entity_type)
+    except Exception as e:
+        typer.echo(f"Error formatting response for update: {e}")
+        raise typer.Exit(1)
+
 
 # epictl apply BPM -f manifest.json. parent_id from manifest.json
 @app.command()
@@ -147,29 +146,19 @@ def apply(
         "table": "data",
     }
 
-    cli = get_epictl_cli(directives[parent_type])
-
-    #apply the entity
     try:
-        response, updated = cli.apply(
-            entity_type=entity_type, 
-            manifest_file_path=manifest_file_path, 
-            manifest_data=manifest_data, 
-            bodyfile=(Path.home() / bodyfile) if bodyfile else None
-        )
+        client = get_epictl_client(directives[parent_type])
+        response, updated = client.apply(entity_type=entity_type, manifest_file_path=manifest_file_path, manifest_data=manifest_data, bodyfile=(Path.home() / bodyfile) if bodyfile else None)
     except Exception as e:
-        typer.echo(f"Error applying entity: {e}")
+        typer.echo(f"Error applying entity with client: {e}")
         raise typer.Exit(1)
 
-
-    #notify the user that the entity has been applied
-    if updated: 
-        typer.echo(f"Entity has been updated from {file}.")
-    else: 
-        typer.echo(f"Entity has been applied from {file}.")
-
-    typer.echo(f"Directive ID: {response['DirectiveID']}")
-
+    try: 
+        cli = get_epictl_cli(directives[parent_type])
+        cli.apply(response=response, updated=updated, entity_type=entity_type)
+    except Exception as e:
+        typer.echo(f"Error formatting response for application: {e}")
+        raise typer.Exit(1)
 
 
 @app.command()
@@ -200,16 +189,19 @@ def delete(
         "table": "data",
     }
 
-    cli = get_epictl_cli(directives[manifest_data["epictl"]["parent_type"]])
-
     try: 
-        cli.delete(entity_type=entity_type, manifest_data=manifest_data, manifest_file_path=manifest_file_path)
+        client = get_epictl_client(directives[manifest_data["epictl"]["parent_type"]])
+        response, deleted = client.delete(entity_type=entity_type, manifest_data=manifest_data, manifest_file_path=manifest_file_path)
     except Exception as e:
-        typer.echo(f"Error deleting entity: {e}")
+        typer.echo(f"Error deleting entity with client: {e}")
         raise typer.Exit(1)
 
-    #notify the user that the entity has been deleted
-    typer.echo(f"Entity from {file} of type {entity_type} has been deleted.")
+    try: 
+        cli = get_epictl_cli(directives[manifest_data["epictl"]["parent_type"]])
+        cli.delete(response=response, deleted=deleted, entity_type=entity_type)
+    except Exception as e:
+        typer.echo(f"Error formatting response for deletion: {e}")
+        raise typer.Exit(1)
 
 
 @app.command()

@@ -211,20 +211,19 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
             columns, key_columns= get_table_columns(manifest_data["epictl"]["tableId"], self.describe)
             manifest_data["epictl"]["columns"] = columns
             manifest_data["epictl"]["keyColumns"] = key_columns
-            manifest_data["epictl"]["parent_type"] = parent_type                
+            manifest_data["epictl"]["parent_type"] = parent_type     
+          
         # save the manifest to the file
             try: 
                 manifest_file_path.write_text(json.dumps(manifest_data, indent=2))
             except Exception as e:
                 raise Exception(f"Error writing manifest file for applying {entity_type}: {e}")
 
-            return (bpm_after_second_update, False)
+            return (bpm_after_second_update, True)
 
         #-----------------------------
         #Updating an existing bpm    |
         #----------------------------
-
-
         bpm_to_update = self.describe(
             entity_type, 
             manifest_data["bpmConfig"]["DirectiveID"], 
@@ -286,7 +285,12 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         #return the bpm after the update
         return (response.json()["parameters"]["ds"]["BpDirective"][0], True)
 
-    def delete(self, entity_type: str, manifest_data: dict, manifest_file_path: pathlib.Path) -> None: 
+    def delete(
+        self, 
+        entity_type: str, 
+        manifest_data: dict, 
+        manifest_file_path: pathlib.Path,
+    ) -> tuple[dict | None, bool]: 
         """Delete an entity from the Epicor system.
 
         Args:
@@ -304,7 +308,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 parent_id=manifest_data["epictl"]["tableId"]
             )[1][0]
         except Exception as e:
-            raise Exception(f"BPM {manifest_data['bpmConfig']['DirectiveID']} not found in table {manifest_data['epictl'][id]}: {e}")
+            raise Exception(f"BPM {manifest_data['bpmConfig']['DirectiveID']} not found in table {manifest_data['epictl']['tableId']}: {e}")
         
         #delete the bpm from the system
         bpm_to_delete = copy.deepcopy(bpm_data)
@@ -324,4 +328,4 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         if response.status_code != 200:
             raise Exception(f"Failed to delete bpm: {response.status_code} {response.text}")
 
-        return response.json()
+        return (response.json(), True)

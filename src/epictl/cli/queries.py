@@ -1,8 +1,12 @@
+from click import echo
 from .import app
 from .constants import VALID_ENTITY_TYPES
 import typer
 from typing import Annotated
 from .factory import get_epictl_cli
+from ..client.factory import get_epictl_client
+from ..client.method_directives.utils.queries import validate_code as validate_method_code
+from ..client.data_directives.utils.queries import validate_code as validate_data_code
 
 @app.command()
 def get(
@@ -19,7 +23,7 @@ def get(
         epictl get bpms <bpm_id> --bom-id <bom_id> (get bpm data for a specific BOM)
     """
 
-    if entity_type.lower() in VALID_ENTITY_TYPES.keys():
+    if entity_type.lower() in VALID_ENTITY_TYPES:
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
@@ -29,12 +33,18 @@ def get(
         "table": "data",
     }
 
-    cli = get_epictl_cli(directives[entity_type])
-
-    try: 
-        cli.get(entity_type, output)
+    try:
+        client = get_epictl_client(directives[entity_type])
+        entities = client.get(entity_type)
     except Exception as e:
-        typer.echo(f"Error getting entities: {e}")
+        typer.echo(f"Error retrieving {entity_type} data: {e}")
+        raise typer.Exit(1)
+
+    try:
+        cli = get_epictl_cli(directives[entity_type])
+        cli.get(entities, output)
+    except Exception as e:
+        typer.echo(f"Error displaying {entity_type} data: {e}")
         raise typer.Exit(1)
 
 
@@ -59,7 +69,7 @@ def describe(
         parent_id: The ID of the parent entity to get the child entities from.
         output: The output format to use.
     """
-    if entity_type.lower() in VALID_ENTITY_TYPES.keys():
+    if entity_type.lower() in VALID_ENTITY_TYPES:
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
@@ -69,12 +79,30 @@ def describe(
         "table": "data",
     }
 
-    cli = get_epictl_cli(directives[entity_type]) if parent_id is None else get_epictl_cli(directives[parent_type])
+    try:
+        client = get_epictl_client(directives[entity_type]) if parent_id is None else get_epictl_client(directives[parent_type])
+        entity = client.describe(
+            entity_type=entity_type, 
+            entity_id=entity_id, 
+            file=file, 
+            parent_type=parent_type, 
+            parent_id=parent_id, 
+            output=output
+        )
+    except Exception as e:
+        typer.echo(f"Error getting {entity_type} data from client: {e}")
+        raise typer.Exit(1)
 
     try:
-        cli.describe(entity_type, entity_id, file, code=code, parent_type=parent_type, parent_id=parent_id, output=output)
+        cli = get_epictl_cli(directives[entity_type]) if parent_id is None else get_epictl_cli(directives[parent_type])
+        cli.describe(
+            entity_type=entity_type, 
+            entity=entity, 
+            code=code, 
+            output=output
+        )
     except Exception as e:
-        typer.echo(f"Error getting entity: {e}")
+        typer.echo(f"Error formatting {entity_type} data in cli: {e}")
         raise typer.Exit(1)
 
 @app.command()
@@ -82,6 +110,7 @@ def validate_code(
     entity_type: Annotated[str, typer.Argument(help="The type of directive to validate the code for.")],
     manifest_file: Annotated[str | None, typer.Argument(help="The file path to the manifest file.")],
     body_file: Annotated[str | None, typer.Argument(help="The file path to the body code file.")],
+    code: Annotated[str | None, typer.Option(help="The code to validate.")] = None,
     output: Annotated[str | None, typer.Option(help="Output the validation results in JSON format.")] = "table",
 ) -> None:
     """Validate the body code.
@@ -96,7 +125,7 @@ def validate_code(
     if manifest_file.split(".")[-1] != "json":
         manifest_file = manifest_file + ".json"
 
-    if entity_type.lower() in VALID_ENTITY_TYPES.keys():
+    if entity_type.lower() in VALID_ENTITY_TYPES:
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
@@ -104,14 +133,22 @@ def validate_code(
     directives = {
         "bom": "method",
         "table": "data",
-    }
+    }   
 
-    cli = get_epictl_cli(directives[entity_type])
-
-    try: 
-        cli.validate_code(manifest_file, body_file, output)
+    
+    try:
+        client = get_epictl_client(directives[entity_type])
+        validation_results = client.validate_code(manifest_file, body_file, code)
     except Exception as e:
-        typer.echo(f"Error validating code: {e}")
+        typer.echo(f"Error getting client: {e}")
         raise typer.Exit(1)
+
+    try:
+        cli = get_epictl_cli(directives[entity_type])
+        cli.validate_code(validation_results, output)
+    except Exception as e:
+        typer.echo(f"Error getting cli: {e}")
+        raise typer.Exit(1)
+
 
     

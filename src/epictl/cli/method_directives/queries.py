@@ -20,24 +20,18 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
 
     def get(
         self,
-        entity_type: str, 
+        entities: list[dict],
         output: str = typer.Option("table", help="Output the entities in JSON format.")
     ) -> None:
         """Get all entities of the given type.
 
         Args:
-            entity_type: The type of entity to get.
+            entities: The entities from the client get method.
             output: The output format to use.
         Examples:
             epictl get boms
             epictl get bpms <bpm_id> --bom-id <bom_id> (get bpm data for a specific BOM)
         """
-
-        try: 
-            entities = self.client.get(entity_type)
-        except Exception as e:
-            typer.echo(f"Error getting entities: {e}")
-            raise typer.Exit(1)
         
         if output == "json":
             try:
@@ -55,12 +49,9 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
 
 
     def describe(self,
-        entity_type: str , 
-        entity_id: Annotated[str | None, typer.Argument(help="The ID of the entity to get.")] = "", 
-        file: Annotated[str | None, typer.Option(help="The manifest file to use.")] = None,
+        entity_type: str,
+        entity: dict,
         code: Annotated[int | None, typer.Option(help="How much code to display. -1 for all. (used for BPMs)")]=None,
-        parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity to get the child entities from.")] = "bom",
-        parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity to get the child entities from.")] = None,
         output: Annotated[str | None, typer.Option(help="Output the entity in JSON format.")] = "table",
     ) -> None:
         """Get a full readout of a single entity of the given type.
@@ -74,12 +65,6 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
             parent_id: The ID of the parent entity to get the child entities from.
             output: The output format to use.
         """
-
-        try:
-            entity = self.client.describe(entity_type, entity_id, file, parent_type, parent_id, output)
-        except Exception as e:
-            typer.echo(f"Error getting entity: {e}")
-            raise typer.Exit(1)
         
         #output the entity
         if output == "json":
@@ -103,14 +88,16 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                     typer.echo("\n")
                 if formatted_entity[1]:
                     typer.echo("Business Process Management (BPM)")
-                    typer.echo(tabulate(formatted_entity[1], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+                    if entity_type != "bpm":
+                        typer.echo(tabulate(formatted_entity[1], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+                    else:
+                        typer.echo(tabulate(formatted_entity[1], tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
             except Exception as e:
                 typer.echo(f"Error outputting entity as table: {e}")
                 raise typer.Exit(1)
 
     def validate_code(self,
-        manifest_file: Annotated[str, typer.Argument(help="The file path to the manifest file.")],
-        body_file: Annotated[str, typer.Argument(help="The file path to the body code file.")],
+        validation_results: dict,
         output: Annotated[str | None, typer.Option(help="Output the validation results in JSON format.")] = "table",
     ) -> None:
         """Validate the body code.
@@ -119,30 +106,6 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
             bodyFile: The file path to the body code file.
             output: The output format to use.
         """
-        if manifest_file.split(".")[-1] != "json":
-            manifest_file = manifest_file + ".json"
-
-
-        #get the manifest data
-        try: 
-            manifest_data = json.loads((Path.home() / manifest_file).read_text())
-        except Exception as e:
-            typer.echo(f"Error reading manifest file: {manifest_file}. {e}")
-            raise typer.Exit(1)
-
-        try: 
-            validation_results = validate_method_code(
-                bpm_data=manifest_data["bpmConfig"], 
-                session=self.client.session, 
-                base_url=self.client.config['base_url'], 
-                body_file=body_file, 
-                manifest_data=manifest_data, 
-                output=output
-            )
-        except Exception as e:
-            typer.echo(f"Error validating code: {e}")
-            raise typer.Exit(1)
-
         if output == "json":
             try: 
                 typer.echo(json.dumps(validation_results, indent=2))
