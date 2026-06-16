@@ -172,13 +172,10 @@ def remove_entity_keys_and_move_sysrowid(entity_data: list[dict]) -> list[dict]:
 
     #only keep the specified keys
     result = []
-    count = 0
     for entry in entity_data:
         new_entry = {}
-        #skip the keys that are not needed
-        for key in entry:
-            if key in METHOD_KEYS_TO_KEEP:
-                new_entry[key] = entry[key]
+        for key in METHOD_KEYS_TO_KEEP:
+            new_entry[key] = entry[key]
         result.append(new_entry)
     return result
 
@@ -232,12 +229,11 @@ def remove_BPM_keys(entity: list[dict]) -> list[dict]:
     result = []
     for entry in entity:
         new_entry = {}
-        for key in entry:
-            if key in BPM_KEYS_TO_KEEP:
-                if key == "DirectiveType":
-                    new_entry[key] = map_directive_type[entry[key]]
-                else:
-                    new_entry[key] = entry[key]
+        for key in BPM_KEYS_TO_KEEP:
+            if key == "DirectiveType":
+                new_entry[key] = map_directive_type[entry[key]]
+            else:
+                new_entry[key] = entry[key]
         result.append(new_entry)
     return result
 

@@ -29,6 +29,10 @@ class EpiCtlClientMutatorsInterface(ABC):
     def delete(self, entity_type: str, manifest_file: str) -> None: 
         pass
 
+    @abstractmethod
+    def validate_code(self, entity_type: str, manifest_file: str, body_file: str) -> None:
+        pass
+
 class EpiCtlClientInterface(EpiCtlConfig, EpiCtlAuth, EpiCtlClientQueriesInterface, EpiCtlClientMutatorsInterface): 
     
     def __init__(self) -> None:

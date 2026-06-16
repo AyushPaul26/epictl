@@ -76,6 +76,15 @@ class EpiCtlCliMutatorsInterface(ABC):
     ) -> None:
         pass
 
+    @abstractmethod
+    def validate_code(
+        entity_type: str,
+        manifest_file: Annotated[str, typer.Argument(help="The file path to the manifest file.")],
+        body_file: Annotated[str, typer.Argument(help="The file path to the body code file.")],
+        output: Annotated[str | None, typer.Option(help="Output the validation results in JSON format.")] = "table",
+    ) -> None:
+        pass
+
 class EpiCtlCliInterface(EpiCtlCliQueriesInterface, EpiCtlCliMutatorsInterface):
     def __init__(self) -> None:
         pass
