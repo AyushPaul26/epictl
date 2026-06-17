@@ -28,20 +28,16 @@ def get(
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
 
-    directives = {
-        "bom": "method",
-        "table": "data",
-    }
 
     try:
-        client = get_epictl_client(directives[entity_type])
+        client = get_epictl_client(entity_type)
         entities = client.get(entity_type)
     except Exception as e:
         typer.echo(f"Error retrieving {entity_type} data: {e}")
         raise typer.Exit(1)
 
     try:
-        cli = get_epictl_cli(directives[entity_type])
+        cli = get_epictl_cli(entity_type)
         cli.get(entities, output)
     except Exception as e:
         typer.echo(f"Error displaying {entity_type} data: {e}")
@@ -74,13 +70,8 @@ def describe(
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
 
-    directives = {
-        "bom": "method",
-        "table": "data",
-    }
-
     try:
-        client = get_epictl_client(directives[entity_type]) if parent_id is None else get_epictl_client(directives[parent_type])
+        client = get_epictl_client(entity_type) if parent_id is None else get_epictl_client(parent_type)
         entity = client.describe(
             entity_type=entity_type, 
             entity_id=entity_id, 
@@ -94,7 +85,7 @@ def describe(
         raise typer.Exit(1)
 
     try:
-        cli = get_epictl_cli(directives[entity_type]) if parent_id is None else get_epictl_cli(directives[parent_type])
+        cli = get_epictl_cli(entity_type) if parent_id is None else get_epictl_cli(parent_type)
         cli.describe(
             entity_type=entity_type, 
             entity=entity, 
@@ -130,21 +121,15 @@ def validate_code(
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
 
-    directives = {
-        "bom": "method",
-        "table": "data",
-    }   
-
-    
     try:
-        client = get_epictl_client(directives[entity_type])
+        client = get_epictl_client(entity_type)
         validation_results = client.validate_code(manifest_file, body_file, code)
     except Exception as e:
         typer.echo(f"Error getting client: {e}")
         raise typer.Exit(1)
 
     try:
-        cli = get_epictl_cli(directives[entity_type])
+        cli = get_epictl_cli(entity_type)
         cli.validate_code(validation_results, output)
     except Exception as e:
         typer.echo(f"Error getting cli: {e}")

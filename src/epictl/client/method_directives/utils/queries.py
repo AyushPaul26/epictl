@@ -17,8 +17,7 @@ def validate_code(
         session: The session to use to validate the code.
         base_url: The base URL to use to validate the code.
         code: The code to validate.
-        entity_type: The type of entity to validate the code for.
-        output: The output format to use.
+        body_file: The file path to the body code file.
     Returns:
         A json object containing the validation results.
     """
@@ -69,3 +68,18 @@ def validate_code(
 
     
     return response.json()
+
+def find_entity(entities: list[dict], entity_id: str, key: str = "SysRowID") -> dict | None:
+    """Find the entity in the list of entities.
+
+    Args:
+        entities: The list of entities to search through.
+        entity_id: The ID of the entity to find.
+        key: The key to use to find the entity.
+    Returns:
+        The entity if found, None otherwise.
+    """
+    for entity in entities:
+        if entity[key] == entity_id:
+            return entity
+    return None

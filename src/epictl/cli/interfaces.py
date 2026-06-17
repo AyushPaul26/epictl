@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Annotated
 import typer
+import pathlib
 
 class EpiCtlCliQueriesInterface(ABC):
     @abstractmethod
@@ -74,6 +75,14 @@ class EpiCtlCliMutatorsInterface(ABC):
         entity_type: str,
         filename: Annotated[str, typer.Option(help="The manifest file to delete the entity from.")] = None
     ) -> None:
+        pass
+
+    @abstractmethod
+    def init_manifest(self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str) -> None:
+        pass
+
+    @abstractmethod
+    def clone_manifest(self, bpm_id: str, parent_id: str) -> tuple[pathlib.Path, bool, bool]:
         pass
 
 class EpiCtlCliInterface(EpiCtlCliQueriesInterface, EpiCtlCliMutatorsInterface):

@@ -9,6 +9,39 @@ CONFIG_FILE_DEFAULT = {
 
 METHOD_MANIFEST_FILE_NAME = "methodManifest.json"
 
+METHOD_MANIFEST_FILE_DEFAULT = {
+    "version": "1.0.0",
+    "bpmConfig": {
+      "DirectiveID": "",
+      "Source": "BO",
+      "BpMethodCode": "",
+      "DirectiveType": 1,
+      "Name": "",
+      "Order": 70,
+      "IsEnabled": False,
+      "ReenterMax": 1000,
+      "PreventDeadloops": False,
+      "VisibilityScope": 0,
+      "Company": "165371",
+      "DirectiveGroup": "",
+      "IsUpToDate": True,
+      "CGCCode": None,
+      "Body": None,
+      "Thumbnail": None,
+      "SysRevID": 0,
+      "SysRowID": "00000000-0000-0000-0000-000000000000",
+      "Description": None,
+      "IsProtected": False,
+      "DisplayOrder": 0,
+      "CompilerDiagnostics": "",
+      "BitFlag": 0,
+      "RowMod": ""
+    },
+    "epictl": {
+        "parent_type": "bom",
+    }
+  }
+
 
 VALID_ENTITY_TYPES = {
     "boms": "bom",

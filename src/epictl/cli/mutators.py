@@ -62,12 +62,6 @@ def update(
         typer.echo(f"{file} not found: {e}")
         raise typer.Exit(1)
     
-    directives = {
-        "bom": "method",
-        "table": "data",
-    }
-    
-
     #consolidate the entity data
     entity_data = {
         "Name": name if name else None,
@@ -97,21 +91,20 @@ def update(
 
 
     try: 
-        client = get_epictl_client(directives[manifest_data["epictl"]["parent_type"]])
+        client = get_epictl_client(manifest_data["epictl"]["parent_type"])
         response, updated = client.update(entity_type=entity_type, manifest_file_path=manifest_file_path, manifest_data=manifest_data, entity_data=entity_data)
     except Exception as e:
         typer.echo(f"Error updating entity with client: {e}")
         raise typer.Exit(1)
 
     try: 
-        cli = get_epictl_cli(directives[manifest_data["epictl"]["parent_type"]])
+        cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
         cli.update(response=response, updated=updated, entity_type=entity_type)
     except Exception as e:
         typer.echo(f"Error formatting response for update: {e}")
         raise typer.Exit(1)
 
 
-# epictl apply BPM -f manifest.json. parent_id from manifest.json
 @app.command()
 def apply(
     entity_type: str,
@@ -141,20 +134,15 @@ def apply(
     
     parent_type = manifest_data["epictl"]["parent_type"]
 
-    directives = {
-        "bom": "method",
-        "table": "data",
-    }
-
     try:
-        client = get_epictl_client(directives[parent_type])
+        client = get_epictl_client(parent_type)
         response, updated = client.apply(entity_type=entity_type, manifest_file_path=manifest_file_path, manifest_data=manifest_data, bodyfile=(Path.home() / bodyfile) if bodyfile else None)
     except Exception as e:
         typer.echo(f"Error applying entity with client: {e}")
         raise typer.Exit(1)
 
     try: 
-        cli = get_epictl_cli(directives[parent_type])
+        cli = get_epictl_cli(parent_type)
         cli.apply(response=response, updated=updated, entity_type=entity_type)
     except Exception as e:
         typer.echo(f"Error formatting response for application: {e}")
@@ -190,14 +178,14 @@ def delete(
     }
 
     try: 
-        client = get_epictl_client(directives[manifest_data["epictl"]["parent_type"]])
+        client = get_epictl_client(manifest_data["epictl"]["parent_type"])
         response, deleted = client.delete(entity_type=entity_type, manifest_data=manifest_data, manifest_file_path=manifest_file_path)
     except Exception as e:
         typer.echo(f"Error deleting entity with client: {e}")
         raise typer.Exit(1)
 
     try: 
-        cli = get_epictl_cli(directives[manifest_data["epictl"]["parent_type"]])
+        cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
         cli.delete(response=response, deleted=deleted, entity_type=entity_type)
     except Exception as e:
         typer.echo(f"Error formatting response for deletion: {e}")
@@ -205,12 +193,61 @@ def delete(
 
 
 @app.command()
-def set_manifest_directory(
-    filepath: Annotated[str, typer.Option(help="The filepath to the manifest file.")]
-) -> None:
-    """Set the directory to the manifest files.
+def init_manifest(
+    entity_type: Annotated[str, typer.Argument(help="The type of entity to initialize the manifest for.")],
+    parent_id: Annotated[str, typer.Argument(help="Not necessarily the actual parent id, but the identifier information of the parent entity (name, BpMethodCode, etc.).")],
+    filename: Annotated[str | None, typer.Option(help="The filename of the manifest file.")] = None,
+) -> None: 
+    """Initialize a manifest for the given entity type.
 
     Args:
-        directory: The directory to the manifest file.
+        entity_type: The type of entity to initialize the manifest for.
+        filename: The filename of the manifest file.
+        parent_id: The identifier information of the parent entity (name, BpMethodCode, etc.).
     """
-    return
+    if parent_id is None:
+        raise Exception("Parent identifier information is required")
+    
+
+    try:
+        client = get_epictl_client(entity_type)
+        results, success, duplicate = client.init_manifest(filename=filename, parent_id=parent_id)
+    except Exception as e:
+        typer.echo(f"Error initializing manifest with client: {e}")
+        raise typer.Exit(1)
+
+    try: 
+        cli = get_epictl_cli(entity_type)
+        cli.init_manifest(results=results, success=success, duplicate=duplicate, entity_type=entity_type)
+    except Exception as e:
+        typer.echo(f"Error formatting response for initialization: {e}")
+        raise typer.Exit(1)
+
+@app.command()
+def clone_manifest(entity_type: str, bpm_id: str, parent_id: str, file: str | None = None) -> None:
+    """Clone a manifest for an existing entity.
+
+    Args:
+        entity_type: The type of entity to clone the manifest for (bom or table).
+        bpm_id: The ID of the BPM to clone the manifest for (DirectiveID).
+        parent_id: The identifier information of the parent entity (SysRowID).
+    """
+    if parent_id is None:
+        raise Exception("Parent SysRowID is required")
+    if bpm_id is None:
+        raise Exception("BPM DirectiveID is required")
+    
+
+    try:
+        client = get_epictl_client(entity_type)
+        results, success, duplicate = client.clone_manifest(bpm_id=bpm_id, parent_id=parent_id)
+    except Exception as e:
+        typer.echo(f"Error cloning manifest with client: {e}")
+        raise typer.Exit(1)
+
+    try:
+        cli = get_epictl_cli(entity_type)
+        cli.clone_manifest(results=results, success=success, duplicate=duplicate, entity_type=entity_type)
+    except Exception as e:
+        typer.echo(f"Error formatting response for cloning: {e}")
+        raise typer.Exit(1)

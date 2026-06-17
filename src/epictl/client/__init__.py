@@ -1,5 +1,5 @@
 import requests
-
+import pathlib
 from .config import EpiCtlConfig
 # from .queries import EpiCtlQueries
 # from .mutators import EpiCtlMutators
@@ -34,7 +34,11 @@ class EpiCtlClientMutatorsInterface(ABC):
         pass
 
     @abstractmethod 
-    def init_manifest(self, entity_type: str) -> dict:
+    def init_manifest(self, entity_type: str) -> tuple[pathlib.Path, bool, bool]:
+        pass
+
+    @abstractmethod 
+    def clone_manifest(self, bpm_id: str, parent_id: str) -> tuple[pathlib.Path, bool, bool]:
         pass
 
 class EpiCtlClientInterface(EpiCtlConfig, EpiCtlAuth, EpiCtlClientQueriesInterface, EpiCtlClientMutatorsInterface): 

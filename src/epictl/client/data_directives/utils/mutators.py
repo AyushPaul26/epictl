@@ -87,8 +87,6 @@ def create_in_order_manifest(bodyfile, bpm_after_first_update, manifest_data, se
                     session=session, 
                     base_url=base_url, 
                     code=code, 
-                    parent_type="table", 
-                    manifest_data=manifest_data,
                 )
                 body_payload["Nodes"][0]["Action"]["Code"] = code
                 manifest_in_order[key] = json.dumps(body_payload)
@@ -134,3 +132,17 @@ def bpm_name_exists(directive_name: str, bpm_data: list[dict]) -> tuple[bool, di
         if bpm["Name"] == directive_name:
             return True, bpm
     return False, None
+
+
+def set_init_manifest_data(manifest_bpm_data: dict, table: dict) -> dict:
+    """Set the initial manifest data.
+
+    Args:
+        manifest_bpm_data: The manifest bpm data.
+        table: The table.
+    Returns:
+        The manifest bpm data.
+    """
+    manifest_bpm_data["bpmConfig"]["BpMethodCode"] = table["BpMethodCode"]
+    manifest_bpm_data["epictl"]["tableId"] = table["SysRowID"]
+    return manifest_bpm_data

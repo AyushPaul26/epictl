@@ -70,3 +70,18 @@ def validate_code(
 
     
     return response.json()
+
+def find_entity(entities: list[dict], entity_id: str, key: str = "SysRowID") -> dict | None:
+    """Find the entity in the list of entities.
+
+    Args:
+        entities: The list of entities to search through.
+        entity_id: The ID of the entity to find.
+        key: The key to use to find the entity.
+    Returns:
+        The entity if found, None otherwise.
+    """
+    for entity in entities:
+        if entity[key] == entity_id:
+            return entity
+    return None

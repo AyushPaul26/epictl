@@ -1,8 +1,43 @@
-DATA_MANIFEST_FILE_NAME = "dataManifest.json"
 
 BPM_KEYS_TO_KEEP = ["BpMethodCode", "DirectiveID", "DirectiveType", "SysRevID", "SysRowID"]
 
 NOT_IN_MANIFEST = ["DirectiveID", "DirectiveType", "BpMethodCode", "Body", "Thumbnail", "SysRevID", "SysRowID"]
+
+DATA_MANIFEST_FILE_NAME = "dataManifest.json"
+
+DATA_MANIFEST_FILE_DEFAULT = {
+    "version": "1.0.0",
+    "bpmConfig": {
+      "DirectiveID": "",
+      "Source": "DB",
+      "BpMethodCode": "",
+      "DirectiveType": 1,
+      "Name": "",
+      "Order": 30,
+      "IsEnabled": False,
+      "ReenterMax": 1000,
+      "PreventDeadloops": False,
+      "VisibilityScope": 0,
+      "Company": "165371",
+      "DirectiveGroup": "",
+      "IsUpToDate": True,
+      "CGCCode": None,
+      "Body": None,
+      "Thumbnail": None,
+      "SysRevID": 0,
+      "SysRowID": "00000000-0000-0000-0000-000000000000",
+      "Description": None,
+      "IsProtected": False,
+      "DisplayOrder": 0,
+      "CompilerDiagnostics": "",
+      "BitFlag": 0,
+      "RowMod": ""
+    },
+    "epictl": {
+        "parent_type": "table",
+    }
+  }
+
 
 BPM_DIRECTIVE_KEYS = [
     "DirectiveID",

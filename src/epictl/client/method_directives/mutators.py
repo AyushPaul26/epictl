@@ -6,9 +6,15 @@ import typer
 from tabulate import tabulate
 
 from ...client import EpiCtlClientMutatorsInterface
-from .constants import BPM_KEYS_TO_KEEP, BODY_PAYLOAD, NOT_IN_MANIFEST, METHOD_MANIFEST_FILE_NAME
-from .utils.mutators import get_initial_bom_bpm, create_in_order_manifest
-from .utils.queries import validate_code
+from .constants import(
+    BPM_KEYS_TO_KEEP,
+    BODY_PAYLOAD,
+    NOT_IN_MANIFEST,
+    METHOD_MANIFEST_FILE_NAME,
+    METHOD_MANIFEST_FILE_DEFAULT,
+)
+from .utils.mutators import get_initial_bom_bpm, create_in_order_manifest, set_init_manifest_data
+from .utils.queries import validate_code, find_entity
 
 class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
     def update(self, 
@@ -58,7 +64,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 session=self.session, 
                 base_url=self.config['base_url'], 
                 code=code, 
-                parent_type=manifest_data["epictl"]["parent_type"]
             )
             if validation_results["returnObj"]["diagnostics"]:
                 raise Exception(f"Code validation failed: {validation_results['returnObj']['diagnostics']}")
@@ -168,7 +173,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 manifest_data=manifest_data, 
                 session=self.session, 
                 base_url=self.config['base_url'], 
-                parent_type=parent_type,
             )
             
             second_update_payload = {
@@ -225,7 +229,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                     session=self.session, 
                     base_url=self.config['base_url'], 
                     code=code, 
-                    parent_type=parent_type,
                     manifest_data=manifest_data,
                 )
                 if validation_results["returnObj"]["diagnostics"]:
@@ -314,15 +317,66 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         return (response.json(), True)
 
 
-    def init_manifest(self) -> dict:
+    def init_manifest(self, parent_id: str | None = None, filename: str | None = None) -> tuple[pathlib.Path, bool, bool]:
         """Initialize a manifest for the given entity type.
 
         Args:
-            entity_type: The type of entity to initialize a manifest for.
+            filename: The filename of the manifest file.
         Returns:
-            The initialized manifest.
+            The initialized manifest. (path, success, duplicate)
         """ 
+
+        boms = self.get("bom")["returnObj"]["BpMethodList"]
+        bom = find_entity(boms, parent_id, key="Name")
+
+        if not bom:
+            raise Exception(f"BOM {parent_id} not found")
+
+        if filename:
+            if filename.split(".")[-1] != "json":
+                filename = filename + ".json"
+            manifest_file_path = Path.home() / filename
+        else:
+            manifest_file_path = Path.home() / METHOD_MANIFEST_FILE_NAME
+
+        if not manifest_file_path.exists():
+            try: 
+                manifest_file_path.touch()
+                new_bpm_manifest_data = set_init_manifest_data(manifest_bpm_data=METHOD_MANIFEST_FILE_DEFAULT, bom=bom)
+                manifest_file_path.write_text(json.dumps(new_bpm_manifest_data, indent=2))
+                return (manifest_file_path, True, False)
+            except Exception as e:
+                raise Exception(f"Error creating new method manifest file: {e}")
+       
+        return (manifest_file_path, False, True)
+        
+    # might just become an "edit" command in the
+    def clone_manifest(self, bpm_id: str, parent_id: str) -> tuple[pathlib.Path, bool, bool]:
+        """Clone a manifest for an existing bpm.
+
+        Args:
+            bpm_id: The ID of the BPM to create the manifest for (DirectiveID).
+            parent_id: The identifier information of the parent entity (SysRowID).
+        Returns:
+            The manifest file path, success, duplicate
+        """
+
+        new_bpm = copy.deepcopy(METHOD_MANIFEST_FILE_DEFAULT)
+
         try:
-            return json.loads((Path.cwd() / METHOD_MANIFEST_FILE_NAME).read_text())
+            bpm_data = self.describe(entity_type="bpm", entity_id=bpm_id, parent_type="bom", parent_id=parent_id)[1][0]
+
+            manifest_file_path = Path.home() / f"{bpm_data['Name']}Manifest.json"
+
+            if not manifest_file_path.exists():
+                new_bpm["bpmConfig"] = bpm_data
+                new_bpm["epictl"]["bomId"] = parent_id
+                manifest_file_path.write_text(json.dumps(new_bpm, indent=2))
+                return (manifest_file_path, True, False)
         except Exception as e:
-            raise Exception(f"Error initializing manifest file: {e}")
+            raise Exception(f"Error creating new method manifest file: {e}")
+            
+        return (manifest_file_path, False, True)
+        
+
+

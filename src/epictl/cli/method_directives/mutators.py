@@ -73,3 +73,34 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
             typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has been deleted.")
         else: 
             typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has not been deleted.")
+
+    def init_manifest(self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str) -> dict:
+        """Initialize a manifest for the given entity type.
+
+        Args:
+            entity_type: The type of entity to initialize a manifest for.
+        Returns:
+            The initialized manifest.
+        """ 
+        if success:
+            typer.echo(f"Manifest {results} of type {entity_type} has been initialized.")
+        elif duplicate:
+            typer.echo(f"Manifest {results} of type {entity_type} already exists.")
+        else:
+            typer.echo(f"Manifest {results} of type {entity_type} has not been initialized.")
+
+    def clone_manifest(self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str) -> None:
+        """Clone a manifest for the given entity type.
+
+        Args:
+            results: The results from the client clone_manifest method.
+            success: Whether the manifest was cloned successfully.
+            duplicate: Whether the manifest already exists.
+            entity_type: The type of entity to clone a manifest for.
+        """ 
+        if success:
+            typer.echo(f"Manifest {results} of type {entity_type} has been cloned.")
+        elif duplicate:
+            typer.echo(f"Manifest {results} of type {entity_type} already exists.")
+        else:
+            typer.echo(f"Manifest {results} of type {entity_type} has not been cloned.")

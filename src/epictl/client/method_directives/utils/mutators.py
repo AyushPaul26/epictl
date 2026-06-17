@@ -1,15 +1,15 @@
+import copy
+import json
+import typer
+from pathlib import Path
+from tabulate import tabulate
+from .queries import validate_code
 from ..constants import(
     INITIAL_BPM_BOM_UPDATE_CONFIG, 
     INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS, 
     BODY_PAYLOAD, 
     BPM_DIRECTIVE_KEYS
 )
-import copy
-import json
-import typer
-from tabulate import tabulate
-from .queries import validate_code
-
 
 def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
     """Get the initial BOM BPM.
@@ -60,15 +60,15 @@ def create_in_order_manifest(bodyfile, bpm_after_first_update, manifest_data, se
         if key == "Body":
             body_payload = copy.deepcopy(BODY_PAYLOAD)
             if bodyfile: 
-                with open(bodyfile, "r") as f:
-                    code = f.read()
+                try: 
+                    code = Path(bodyfile).read_text()
+                except Exception as e:
+                    raise Exception(f"Could not read body file: {bodyfile}. Error: {e}. Try using the --bodyfile option.")
                 validation_results = validate_code(
                     bpm_data=bpm_after_first_update, 
                     session=session, 
                     base_url=base_url, 
                     code=code, 
-                    parent_type="bom", 
-                    manifest_data=manifest_data,
                 )
                 body_payload["Nodes"][0]["Action"]["Code"] = code
                 manifest_in_order[key] = json.dumps(body_payload)
@@ -82,3 +82,17 @@ def create_in_order_manifest(bodyfile, bpm_after_first_update, manifest_data, se
         raise Exception("Code validation failed")
 
     return manifest_in_order
+
+
+def set_init_manifest_data(manifest_bpm_data: dict, bom: dict) -> dict:
+    """Set the initial manifest data.
+
+    Args:
+        manifest_bpm_data: The manifest bpm data.
+        bom: The BOM.
+    Returns:
+        The manifest bpm data.
+    """
+    manifest_bpm_data["bpmConfig"]["BpMethodCode"] = bom["BpMethodCode"]
+    manifest_bpm_data["epictl"]["bomId"] = bom["SysRowID"]
+    return manifest_bpm_data

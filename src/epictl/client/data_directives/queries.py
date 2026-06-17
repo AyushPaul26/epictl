@@ -3,7 +3,7 @@ import pathlib
 from pathlib import Path
 import json
 from .constants import TABLE_CONTEXT_HEADER
-from .utils.queries import validate_code as validate_data_code
+from .utils.queries import validate_code as validate_data_code, find_entity
 
 class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
     def __init__(self) -> None:
@@ -137,18 +137,3 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
         )
 
         return validation_results
-
-def find_entity(entities: list[dict], entity_id: str, key: str = "SysRowID") -> dict | None:
-    """Find the entity in the list of entities.
-
-    Args:
-        entities: The list of entities to search through.
-        entity_id: The ID of the entity to find.
-        key: The key to use to find the entity.
-    Returns:
-        The entity if found, None otherwise.
-    """
-    for entity in entities:
-        if entity[key] == entity_id:
-            return entity
-    return None
