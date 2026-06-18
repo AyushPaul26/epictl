@@ -70,12 +70,13 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             updated_body = True
 
         #update the bpm data with the entity data
+        body_payload = copy.deepcopy(BODY_PAYLOAD)
         new_bpm_data = copy.deepcopy(old_bpm)
         for key in entity_data:
             if entity_data[key] is not None:
                 if key == "Body" and updated_body:
-                    BODY_PAYLOAD["Nodes"][0]["Action"]["Code"] = code
-                    new_bpm_data[key] = json.dumps(BODY_PAYLOAD)  
+                    body_payload["Nodes"][0]["Action"]["Code"] = code
+                    new_bpm_data[key] = json.dumps(body_payload)  
                 else:
                     new_bpm_data[key] = entity_data[key]
 
@@ -147,6 +148,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 raise Exception(f"Failed to create new bpm: {initial_bpm_response.status_code} {initial_bpm_response.text}")
 
             #get the new bpm object from the response
+            new_bpm = None
             for bpm in initial_bpm_response.json()["parameters"]["ds"]["BpDirective"]:
                 if bpm["RowMod"] == "A":
                     new_bpm = bpm
@@ -221,7 +223,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             if key == "Body" and bodyfile:
                 body_payload = copy.deepcopy(BODY_PAYLOAD)
                 try:
-                    code = Path(bodyfile).read_text()
+                    code = Path(bodyfile).read_text() # expected that full bodyfile is provided
                 except Exception as e:
                     raise Exception(f"Could not read body file: {bodyfile}. Error: {e}")
                 validation_results = validate_code(
@@ -274,7 +276,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         entity_type: str, 
         manifest_data: dict, 
         manifest_file_path: pathlib.Path,
-    ) -> tuple[dict | None, bool]: 
+    ) -> bool: 
         """Delete an entity from the Epicor system.
 
         Args:
@@ -314,7 +316,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         if response.status_code != 200:
             raise Exception(f"Failed to delete bpm: {response.status_code} {response.text}")
 
-        return (response.json(), True)
+        return True
 
 
     def init_manifest(self, parent_id: str | None = None, filename: str | None = None) -> tuple[pathlib.Path, bool, bool]:
@@ -327,7 +329,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         """ 
 
         boms = self.get("bom")["returnObj"]["BpMethodList"]
-        bom = find_entity(boms, parent_id, key="Name")
+        bom = find_entity(boms, parent_id, key="SysRowID")
 
         if not bom:
             raise Exception(f"BOM {parent_id} not found")

@@ -6,6 +6,7 @@ from typing import Annotated
 
 from .factory import get_epictl_cli
 from ..client.factory import get_epictl_client
+from .constants import VALID_ENTITY_TYPES
 
 # epictl update BPM 123e4567-e89b-12d3-a456-426614174000 --name "New BPM" --group "WBC"
 @app.command()
@@ -68,7 +69,7 @@ def update(
         "Group": group if group else None,
         "Description": description if description else None,
         "Body": bodyFile if bodyFile else None,
-        "IsEnabled": True if isEnabled else False,
+        "IsEnabled": isEnabled if isEnabled is not None else None,
         "Order": order if order and order > 0 else None,
         "Source": source if source else None,
         "ReenterMax": reenter_max if reenter_max and reenter_max > 0 else None,
@@ -136,7 +137,12 @@ def apply(
 
     try:
         client = get_epictl_client(parent_type)
-        response, updated = client.apply(entity_type=entity_type, manifest_file_path=manifest_file_path, manifest_data=manifest_data, bodyfile=(Path.home() / bodyfile) if bodyfile else None)
+        response, updated = client.apply(
+            entity_type=entity_type, 
+            manifest_file_path=manifest_file_path, 
+            manifest_data=manifest_data, 
+            bodyfile=(Path.home() / bodyfile) if bodyfile else None
+        )
     except Exception as e:
         typer.echo(f"Error applying entity with client: {e}")
         raise typer.Exit(1)
@@ -171,22 +177,16 @@ def delete(
         typer.echo(f"Error reading manifest file: {e}")
         raise typer.Exit(1)
 
-
-    directives = {
-        "bom": "method",
-        "table": "data",
-    }
-
     try: 
         client = get_epictl_client(manifest_data["epictl"]["parent_type"])
-        response, deleted = client.delete(entity_type=entity_type, manifest_data=manifest_data, manifest_file_path=manifest_file_path)
+        deleted = client.delete(entity_type=entity_type, manifest_data=manifest_data, manifest_file_path=manifest_file_path)
     except Exception as e:
         typer.echo(f"Error deleting entity with client: {e}")
         raise typer.Exit(1)
 
     try: 
         cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
-        cli.delete(response=response, deleted=deleted, entity_type=entity_type)
+        cli.delete(file=manifest_file_path, deleted=deleted, entity_type=entity_type)
     except Exception as e:
         typer.echo(f"Error formatting response for deletion: {e}")
         raise typer.Exit(1)
@@ -194,7 +194,7 @@ def delete(
 
 @app.command()
 def init_manifest(
-    entity_type: Annotated[str, typer.Argument(help="The type of entity to initialize the manifest for.")],
+    entity_type: Annotated[str, typer.Argument(help="The type of entity to initialize the manifest for. (bom or table)")],
     parent_id: Annotated[str, typer.Argument(help="Not necessarily the actual parent id, but the identifier information of the parent entity (name, BpMethodCode, etc.).")],
     filename: Annotated[str | None, typer.Option(help="The filename of the manifest file.")] = None,
 ) -> None: 
@@ -207,6 +207,11 @@ def init_manifest(
     """
     if parent_id is None:
         raise Exception("Parent identifier information is required")
+
+    if entity_type.lower() in VALID_ENTITY_TYPES:
+        entity_type = VALID_ENTITY_TYPES[entity_type]
+    else:
+        raise Exception(f"Invalid entity type: {entity_type}")
     
 
     try:
@@ -236,8 +241,12 @@ def clone_manifest(entity_type: str, bpm_id: str, parent_id: str, file: str | No
         raise Exception("Parent SysRowID is required")
     if bpm_id is None:
         raise Exception("BPM DirectiveID is required")
-    
 
+    if entity_type.lower() in VALID_ENTITY_TYPES:
+        entity_type = VALID_ENTITY_TYPES[entity_type]
+    else:
+        raise Exception(f"Invalid entity type: {entity_type}")
+    
     try:
         client = get_epictl_client(entity_type)
         results, success, duplicate = client.clone_manifest(bpm_id=bpm_id, parent_id=parent_id)

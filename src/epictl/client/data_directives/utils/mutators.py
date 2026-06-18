@@ -134,15 +134,18 @@ def bpm_name_exists(directive_name: str, bpm_data: list[dict]) -> tuple[bool, di
     return False, None
 
 
-def set_init_manifest_data(manifest_bpm_data: dict, table: dict) -> dict:
+def set_init_manifest_data(manifest_bpm_data: dict, table: dict, type_info: dict) -> dict:
     """Set the initial manifest data.
 
     Args:
         manifest_bpm_data: The manifest bpm data.
         table: The table.
+        type_info: The type information.
     Returns:
         The manifest bpm data.
     """
     manifest_bpm_data["bpmConfig"]["BpMethodCode"] = table["BpMethodCode"]
     manifest_bpm_data["epictl"]["tableId"] = table["SysRowID"]
+    manifest_bpm_data["epictl"]["columns"] = type_info["columns"]
+    manifest_bpm_data["epictl"]["keyColumns"] = type_info["keyColumns"]
     return manifest_bpm_data

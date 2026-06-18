@@ -58,21 +58,21 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
     def delete(
         self,
         entity_type: str,
-        response: dict,
+        file: pathlib.Path,
         deleted: bool,
     ) -> None:
         """Delete an entity from the Epicor system.
 
         Args:
             entity_type: The type of entity to delete.
-            response: The response from the client delete method.
+            file: The file to delete the entity from.
             deleted: Whether the entity was deleted.
         """
-        
+
         if deleted:
-            typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has been deleted.")
+            typer.echo(f"Entity {file.name} of type {entity_type} has been deleted.")
         else: 
-            typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has not been deleted.")
+            typer.echo(f"Entity {file.name} of type {entity_type} has not been deleted.")
 
     def init_manifest(self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str) -> dict:
         """Initialize a manifest for the given entity type.

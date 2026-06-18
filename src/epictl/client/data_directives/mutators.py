@@ -80,12 +80,13 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
             updated_body = True
 
         #update the bpm data with the entity data
+        body_payload = copy.deepcopy(BODY_PAYLOAD)
         new_bpm_data = copy.deepcopy(old_bpm)
         for key in entity_data:
             if entity_data[key] is not None:
                 if key == "Body" and updated_body:
-                    BODY_PAYLOAD["Nodes"][0]["Action"]["Code"] = code
-                    new_bpm_data[key] = json.dumps(BODY_PAYLOAD)  
+                    body_payload["Nodes"][0]["Action"]["Code"] = code
+                    new_bpm_data[key] = json.dumps(body_payload)  
                 else:
                     new_bpm_data[key] = entity_data[key]
 
@@ -169,6 +170,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 raise Exception(f"Failed to create new bpm: {initial_bpm_response.status_code} {initial_bpm_response.text}")
 
             #get the new bpm object from the response
+            new_bpm = None
             for bpm in initial_bpm_response.json()["parameters"]["ds"]["BpDirective"]:
                 if bpm["RowMod"] == "A":
                     new_bpm = bpm
@@ -241,7 +243,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
             if key == "Body" and bodyfile:
                 body_payload = copy.deepcopy(BODY_PAYLOAD)
                 try:
-                    code = (Path.home() / bodyfile).read_text() # not sure if need to dumps or just read
+                    code = (Path.home() / bodyfile).read_text() # expected that full bodyfile is provided
                 except Exception as e:
                     raise Exception(f"Could not read body file: {bodyfile}. Error: {e}")
                 validation_results = validate_code(
@@ -291,7 +293,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         entity_type: str, 
         manifest_data: dict, 
         manifest_file_path: pathlib.Path,
-    ) -> tuple[dict | None, bool]: 
+    ) -> bool: 
         """Delete an entity from the Epicor system.
 
         Args:
@@ -329,7 +331,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         if response.status_code != 200:
             raise Exception(f"Failed to delete bpm: {response.status_code} {response.text}")
 
-        return (response.json(), True)
+        return True
 
     def init_manifest(self, parent_id: str | None = None, filename: str | None = None) -> tuple[pathlib.Path, bool, bool]:
         """Initialize a manifest for the given entity type.
@@ -339,8 +341,10 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         Returns:
             The initialized manifest. (path, success, duplicate)
         """ 
-        tables = self.get("table")["returnObj"]["BpMethodList"]
-        table = find_entity(tables, parent_id, key="BusinessObject")
+
+        table_data = self.describe("table", parent_id)
+        table = table_data[0][0] # table data is a list of lists, [0] is the table data, [1] is the bpm data
+        type_info = json.loads(table_data[1]["returnObj"]["BpArgument"][0]["TypeInfo"])
 
         if not table:
             raise Exception(f"Table {parent_id} not found")
@@ -355,7 +359,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         if not manifest_file_path.exists():
             try: 
                 manifest_file_path.touch()
-                new_bpm_manifest_data = set_init_manifest_data(manifest_bpm_data=DATA_MANIFEST_FILE_DEFAULT, table=table)
+                new_bpm_manifest_data = set_init_manifest_data(manifest_bpm_data=DATA_MANIFEST_FILE_DEFAULT, table=table, type_info=type_info)
                 manifest_file_path.write_text(json.dumps(new_bpm_manifest_data, indent=2))
                 return (manifest_file_path, True, False)
             except Exception as e:
@@ -377,9 +381,9 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
 
         try:
             bpm_data = self.describe(entity_type="bpm", entity_id=bpm_id, parent_type="table", parent_id=parent_id)[1][0]
-            bom_data = self.describe(entity_type="bom", entity_id=parent_id)
+            table_data = self.describe(entity_type="table", entity_id=parent_id)
 
-            type_info = json.loads(bom_data[1]["returnObj"]["BpArgument"][0]["TypeInfo"])
+            type_info = json.loads(table_data[1]["returnObj"]["BpArgument"][0]["TypeInfo"])
 
             manifest_file_path = Path.home() / f"{bpm_data['Name']}Manifest.json"
 
@@ -391,6 +395,6 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 manifest_file_path.write_text(json.dumps(new_bpm, indent=2))
                 return (manifest_file_path, True, False)
         except Exception as e:
-            raise Exception(f"Error creating new method manifest file: {e}")
+            raise Exception(f"Error creating new table  manifest file: {e}")
             
         return (manifest_file_path, False, True)
