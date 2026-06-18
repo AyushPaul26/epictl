@@ -219,6 +219,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             ][0]
 
             # update the manifest with the data from the bpm after the first update
+            # This is where the body file is getting overridden with default body from epicor
             for key in NOT_IN_MANIFEST:
                 manifest_data["bpmConfig"][key] = bpm_after_first_update[key]
             manifest_data["bpmConfig"]["RowMod"] = "U"
