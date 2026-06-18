@@ -4,11 +4,15 @@ import json
 from .constants import BOM_CONTEXT_HEADER
 from .utils.queries import validate_code as validate_method_code, find_entity
 
+
 class EpiCtlClientMethodDirectivesQueries(EpiCtlClientQueriesInterface):
     def __init__(self) -> None:
         super().__init__()
 
-    def get(self, entity_type: str,) -> list[dict]:
+    def get(
+        self,
+        entity_type: str,
+    ) -> list[dict]:
         """Get all entities of the given type.
 
         Args:
@@ -25,9 +29,9 @@ class EpiCtlClientMethodDirectivesQueries(EpiCtlClientQueriesInterface):
                 "group": "",
                 "whereClause": "",
                 "pageSize": 100,
-                "absolutePage": 1
+                "absolutePage": 1,
             }
-       
+
         # get the first page of results
         response = self.session.post(
             f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/GetDirectiveLandingPageList",
@@ -35,20 +39,21 @@ class EpiCtlClientMethodDirectivesQueries(EpiCtlClientQueriesInterface):
         )
 
         if response.status_code != 200:
-            raise Exception(f"Failed to get entities: {response.status_code} {response.text}")
-        
+            raise Exception(
+                f"Failed to get entities: {response.status_code} {response.text}"
+            )
+
         # return the response json
         return response.json()
 
-
     def describe(
-        self, 
-        entity_type: str, 
-        entity_id: str, 
+        self,
+        entity_type: str,
+        entity_id: str,
         file: str | None = None,
-        parent_type: str | None = None, 
-        parent_id: str | None = None, 
-        output: str = "table"
+        parent_type: str | None = None,
+        parent_id: str | None = None,
+        output: str = "table",
     ) -> dict:
         """Get a full readout of a single entity of the given type.
 
@@ -65,53 +70,56 @@ class EpiCtlClientMethodDirectivesQueries(EpiCtlClientQueriesInterface):
             epictl describe bpm <bpm_id> --parent-type <parent_type> --parent-id <parent_id> --code <code:int>
         """
 
-        #check if file is provided, if so load the manifest data (manifest file only for bpms)
+        # check if file is provided, if so load the manifest data (manifest file only for bpms)
         if file:
             if file.split(".")[-1] != "json":
-                file = file + ".json"  #add .json to the filename if it's not there
+                file = file + ".json"  # add .json to the filename if it's not there
             manifest_file_path = Path.home() / file
             manifest_data = json.loads(manifest_file_path.read_text())
             return [[], [manifest_data["bpmConfig"]]]
 
-        #entity to get is either a bom, not a bpm
+        # entity to get is either a bom, not a bpm
         if entity_type != "bpm":
             boms = self.get("bom")["returnObj"]["BpMethodList"]
             parent_entity = find_entity(boms, entity_id)
             if not parent_entity:
                 raise Exception(f"Parent Entity {entity_id} not found")
 
-            # get the entity's bpms 
+            # get the entity's bpms
             response = self.session.get(
                 f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/GetByID?source={parent_entity['Source']}&bpMethodCode={parent_entity['BpMethodCode']}",
             )
             if response.status_code != 200:
-                raise Exception(f"Failed to get entity: {response.status_code} {response.text}")
+                raise Exception(
+                    f"Failed to get entity: {response.status_code} {response.text}"
+                )
             bpm_data = response.json()
-            
+
             return [[parent_entity], bpm_data]
-    
+
         # entity type is a bpm
         boms = self.get("bom")["returnObj"]["BpMethodList"]
         parent_entity = find_entity(boms, parent_id)
         if not parent_entity:
             raise Exception(f"Parent Entity {parent_id} not found")
-        
-        # get the entity's bpms 
+
+        # get the entity's bpms
         response = self.session.get(
             f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/GetByID?source={parent_entity['Source']}&bpMethodCode={parent_entity['BpMethodCode']}",
         )
         if response.status_code != 200:
-            raise Exception(f"Failed to get entity: {response.status_code} {response.text}")
+            raise Exception(
+                f"Failed to get entity: {response.status_code} {response.text}"
+            )
         bpm_data = response.json()
         bpm_list = bpm_data["returnObj"]["BpDirective"]
-        bpm  = find_entity(bpm_list, entity_id, key="DirectiveID")
+        bpm = find_entity(bpm_list, entity_id, key="DirectiveID")
         if not bpm:
             raise Exception(f"BPM {entity_id} not found")
         return [[], [bpm]]
 
-
     def validate_code(
-        self, 
+        self,
         manifest_file: str,
         body_file: str,
         code: str | None = None,
@@ -128,13 +136,11 @@ class EpiCtlClientMethodDirectivesQueries(EpiCtlClientQueriesInterface):
         """
         bpm_data = json.loads((Path.home() / manifest_file).read_text())
         validation_results = validate_method_code(
-            bpm_data=bpm_data["bpmConfig"], 
-            session=self.session, 
-            base_url=self.config['base_url'], 
-            body_file=body_file, 
+            bpm_data=bpm_data["bpmConfig"],
+            session=self.session,
+            base_url=self.config["base_url"],
+            body_file=body_file,
             code=code,
         )
 
         return validation_results
-
-

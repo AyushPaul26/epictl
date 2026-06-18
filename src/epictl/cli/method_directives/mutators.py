@@ -17,20 +17,21 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
     ) -> None:
         """Update an existing entity of the given type.
 
-            Args:
-                entity_type: The type of entity to update.
-                response: The response from the client update method.
-                updated: Whether the entity was updated.
+        Args:
+            entity_type: The type of entity to update.
+            response: The response from the client update method.
+            updated: Whether the entity was updated.
 
         """
 
         if updated:
-            typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has been updated.")
-        else: 
-            typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has not been updated.")
-
-      
-
+            typer.echo(
+                f"Entity {response['DirectiveID']} of type {entity_type} has been updated."
+            )
+        else:
+            typer.echo(
+                f"Entity {response['DirectiveID']} of type {entity_type} has not been updated."
+            )
 
     # epictl apply BPM -f manifest.json. parent_id from manifest.json
     def apply(
@@ -50,10 +51,13 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
         """
 
         if updated:
-            typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has been applied.")
-        else: 
-            typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has not been applied.")
-
+            typer.echo(
+                f"Entity {response['DirectiveID']} of type {entity_type} has been applied."
+            )
+        else:
+            typer.echo(
+                f"Entity {response['DirectiveID']} of type {entity_type} has not been applied."
+            )
 
     def delete(
         self,
@@ -71,25 +75,35 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
 
         if deleted:
             typer.echo(f"Entity {file.name} of type {entity_type} has been deleted.")
-        else: 
-            typer.echo(f"Entity {file.name} of type {entity_type} has not been deleted.")
+        else:
+            typer.echo(
+                f"Entity {file.name} of type {entity_type} has not been deleted."
+            )
 
-    def init_manifest(self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str) -> dict:
+    def init_manifest(
+        self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str
+    ) -> dict:
         """Initialize a manifest for the given entity type.
 
         Args:
             entity_type: The type of entity to initialize a manifest for.
         Returns:
             The initialized manifest.
-        """ 
+        """
         if success:
-            typer.echo(f"Manifest {results} of type {entity_type} has been initialized.")
+            typer.echo(
+                f"Manifest {results} of type {entity_type} has been initialized."
+            )
         elif duplicate:
             typer.echo(f"Manifest {results} of type {entity_type} already exists.")
         else:
-            typer.echo(f"Manifest {results} of type {entity_type} has not been initialized.")
+            typer.echo(
+                f"Manifest {results} of type {entity_type} has not been initialized."
+            )
 
-    def clone_manifest(self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str) -> None:
+    def clone_manifest(
+        self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str
+    ) -> None:
         """Clone a manifest for the given entity type.
 
         Args:
@@ -97,7 +111,7 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
             success: Whether the manifest was cloned successfully.
             duplicate: Whether the manifest already exists.
             entity_type: The type of entity to clone a manifest for.
-        """ 
+        """
         if success:
             typer.echo(f"Manifest {results} of type {entity_type} has been cloned.")
         elif duplicate:

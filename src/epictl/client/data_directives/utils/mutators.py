@@ -31,7 +31,7 @@ def get_parent_data(parent_type, parent_id, describe_fn) -> dict:
             raise Exception(f"Invalid parent type: {parent_type}")
 
 
-def get_initial_table_bpm(new_bpm,session, base_url) -> dict:
+def get_initial_table_bpm(new_bpm, session, base_url) -> dict:
     """Get the initial Table BPM.
 
     Args:
@@ -50,16 +50,20 @@ def get_initial_table_bpm(new_bpm,session, base_url) -> dict:
     }
 
     response = session.post(
-        f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
-        json=payload
+        f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update", json=payload
     )
 
     if response.status_code != 200:
-        raise Exception(f"First BPM Update Failed: {response.status_code} {response.text}")
+        raise Exception(
+            f"First BPM Update Failed: {response.status_code} {response.text}"
+        )
 
     return response
 
-def create_in_order_manifest(bodyfile, bpm_after_first_update, manifest_data, session, base_url) -> dict:
+
+def create_in_order_manifest(
+    bodyfile, bpm_after_first_update, manifest_data, session, base_url
+) -> dict:
     """Create an in order manifest.
 
     Args:
@@ -83,20 +87,29 @@ def create_in_order_manifest(bodyfile, bpm_after_first_update, manifest_data, se
                 except Exception as e:
                     raise Exception(f"Could not read body file: {bodyfile}. Error: {e}")
                 validation_results = validate_code(
-                    bpm_data=bpm_after_first_update, 
-                    session=session, 
-                    base_url=base_url, 
-                    code=code, 
+                    bpm_data=bpm_after_first_update,
+                    session=session,
+                    base_url=base_url,
+                    code=code,
                 )
                 body_payload["Nodes"][0]["Action"]["Code"] = code
                 manifest_in_order[key] = json.dumps(body_payload)
             else:
                 manifest_in_order[key] = json.dumps(body_payload)
-        else: 
+        else:
             manifest_in_order[key] = manifest_data["bpmConfig"][key]
 
     if validation_results and validation_results["returnObj"]["diagnostics"]:
-        typer.echo(tabulate(validation_results["returnObj"]["diagnostics"], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+        typer.echo(
+            tabulate(
+                validation_results["returnObj"]["diagnostics"],
+                headers="keys",
+                tablefmt="fancy_grid",
+                numalign="center",
+                stralign="left",
+                maxcolwidths=50,
+            )
+        )
         raise Exception("Code validation failed")
 
     manifest_in_order["RowMod"] = "A"
@@ -114,11 +127,15 @@ def get_table_columns(parent_id, describe_fn) -> list:
     Returns:
         The columns and key columns of the table.
     """
-    type_info = json.loads(describe_fn("table", parent_id)[1]["returnObj"]["BpArgument"][0]["TypeInfo"])
-    return type_info["columns"], type_info["keyColumns"] 
+    type_info = json.loads(
+        describe_fn("table", parent_id)[1]["returnObj"]["BpArgument"][0]["TypeInfo"]
+    )
+    return type_info["columns"], type_info["keyColumns"]
 
 
-def bpm_name_exists(directive_name: str, bpm_data: list[dict]) -> tuple[bool, dict | None]:
+def bpm_name_exists(
+    directive_name: str, bpm_data: list[dict]
+) -> tuple[bool, dict | None]:
     """Check if the bpm name exists in the system.
 
     Args:
@@ -134,7 +151,9 @@ def bpm_name_exists(directive_name: str, bpm_data: list[dict]) -> tuple[bool, di
     return False, None
 
 
-def set_init_manifest_data(manifest_bpm_data: dict, table: dict, type_info: dict) -> dict:
+def set_init_manifest_data(
+    manifest_bpm_data: dict, table: dict, type_info: dict
+) -> dict:
     """Set the initial manifest data.
 
     Args:
