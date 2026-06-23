@@ -19,9 +19,7 @@ def update(
     ],
     # parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None, -> would be used if we want to update bpms not tied to a manifest file
     # parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
-    name: Annotated[
-        str | None, typer.Option(help="The name of the entity.")
-    ] = None,
+    name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
     description: Annotated[
         str | None, typer.Option(help="The description of the entity.")
     ] = None,
@@ -31,12 +29,8 @@ def update(
     isEnabled: Annotated[
         bool | None, typer.Option(help="Whether the entity is enabled.")
     ] = None,
-    group: Annotated[
-        str | None, typer.Option(help="The group of the entity.")
-    ] = None,
-    order: Annotated[
-        int | None, typer.Option(help="The order of the entity.")
-    ] = None,
+    group: Annotated[str | None, typer.Option(help="The group of the entity.")] = None,
+    order: Annotated[int | None, typer.Option(help="The order of the entity.")] = None,
     source: Annotated[
         str | None, typer.Option(help="The source of the entity.")
     ] = None,
@@ -111,22 +105,18 @@ def update(
         "Source": source if source else None,
         "ReenterMax": reenter_max if reenter_max and reenter_max > 0 else None,
         "PreventDeadloops": preventDeadloops,
-        "VisibilityScope": visibilityScope
-        if visibilityScope and visibilityScope > 0
-        else None,
+        "VisibilityScope": (
+            visibilityScope if visibilityScope and visibilityScope > 0 else None
+        ),
         "Company": company if company and company > 0 else None,
         "DirectiveGroup": directiveGroup if directiveGroup else None,
         "IsUpToDate": isUpToDate,
         "CGCCode": cgccode if cgccode else None,
         "Thumbnail": thumbnail if thumbnail else None,
-        "CompilerDiagnostics": compilerDiagnostics
-        if compilerDiagnostics
-        else None,
+        "CompilerDiagnostics": compilerDiagnostics if compilerDiagnostics else None,
         "BitFlag": bitFlag if bitFlag and bitFlag > 0 else None,
         "RowMod": rowMod if rowMod else None,
-        "DirectiveType": directiveType
-        if directiveType and directiveType > 0
-        else None,
+        "DirectiveType": directiveType if directiveType and directiveType > 0 else None,
     }
 
     if not entity_data:
@@ -156,9 +146,7 @@ def update(
 @app.command()
 def apply(
     entity_type: str,
-    file: Annotated[
-        Path, typer.Option(help="The file to apply the entity from.")
-    ],
+    file: Annotated[Path, typer.Option(help="The file to apply the entity from.")],
     bodyfile: Annotated[
         Path | None, typer.Option(help="The file path to the body code file.")
     ] = None,
@@ -254,7 +242,7 @@ def init_manifest(
             help="Not necessarily the actual parent id, but the identifier information of the parent entity (name, BpMethodCode, etc.)."
         ),
     ],
-    file: Annotated[
+    filename: Annotated[
         Path | None, typer.Option(help="The path to the manifest file.")
     ] = None,
 ) -> None:
@@ -262,7 +250,7 @@ def init_manifest(
 
     Args:
         entity_type: The type of entity to initialize the manifest for.
-        file: The path to the manifest file.
+        filename: The path to the manifest file.
         parent_id: The identifier information of the parent entity (name, BpMethodCode, etc.).
     """
     if parent_id is None:
@@ -276,7 +264,7 @@ def init_manifest(
     try:
         client = get_epictl_client(entity_type)
         results, success, duplicate = client.init_manifest(
-            filename=file, parent_id=parent_id
+            filename=filename, parent_id=parent_id
         )
     except Exception as e:
         typer.echo(f"Error initializing manifest with client: {e}")

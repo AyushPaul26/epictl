@@ -1,9 +1,13 @@
+import json
+
+from epictl.client.method_directives.constants import MANIFEST_DIRECTORY
 from . import app
-from .constants import VALID_ENTITY_TYPES
+from pathlib import Path
 import typer
 from typing import Annotated
 from .factory import get_epictl_cli
 from ..client.factory import get_epictl_client
+from .constants import VALID_ENTITY_TYPES
 
 
 @app.command()
@@ -47,7 +51,7 @@ def describe(
     entity_id: Annotated[
         str | None, typer.Argument(help="The ID of the entity to get.")
     ] = "",
-    file: Annotated[str | None, typer.Option(help="The manifest file to use.")] = None,
+    file: Annotated[Path | None, typer.Option(help="The manifest file to use.")] = None,
     code: Annotated[
         int | None,
         typer.Option(help="How much code to display. -1 for all. (used for BPMs)"),
@@ -57,7 +61,7 @@ def describe(
         typer.Option(
             help="The type of the parent entity to get the child entities from."
         ),
-    ] = "bom",
+    ] = None,
     parent_id: Annotated[
         str | None,
         typer.Option(
@@ -79,21 +83,40 @@ def describe(
         parent_id: The ID of the parent entity to get the child entities from.
         output: The output format to use.
     """
+    # if file is provided, load the manifest data
+    manifest_data = None
+    if file:
+        if file.suffix != ".json":
+            file = file.with_suffix(".json")
+        file = file.absolute()
+
+        # load the manifest data if file is provided
+        try:
+            manifest_data = json.load(open(file))
+        except Exception as e:
+            typer.echo(f"Error reading {file} as JSON: {e}")
+            raise typer.Exit(1)
+
+    # validate the entity type
     if entity_type.lower() in VALID_ENTITY_TYPES:
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
 
+    parent_entity = None
+    if manifest_data:
+        parent_entity = manifest_data["epictl"]["parent_type"]
+    else:
+        parent_entity = parent_type if parent_type else entity_type
+
+    # get the entity data from the client
     try:
-        client = (
-            get_epictl_client(entity_type)
-            if parent_id is None
-            else get_epictl_client(parent_type)
-        )
+
+        client = get_epictl_client(parent_entity)
         entity = client.describe(
             entity_type=entity_type,
             entity_id=entity_id,
-            file=file,
+            file_data=manifest_data if manifest_data else None,
             parent_type=parent_type,
             parent_id=parent_id,
             output=output,
@@ -102,11 +125,12 @@ def describe(
         typer.echo(f"Error getting {entity_type} data from client: {e}")
         raise typer.Exit(1)
 
+    # format the entity data in the cli
     try:
         cli = (
-            get_epictl_cli(entity_type)
-            if parent_id is None
-            else get_epictl_cli(parent_type)
+            get_epictl_cli(parent_entity)
+            if parent_entity
+            else get_epictl_cli(entity_type)
         )
         cli.describe(entity_type=entity_type, entity=entity, code=code, output=output)
     except Exception as e:
@@ -120,10 +144,10 @@ def validate_code(
         str, typer.Argument(help="The type of directive to validate the code for.")
     ],
     manifest_file: Annotated[
-        str | None, typer.Argument(help="The file path to the manifest file.")
+        Path | None, typer.Argument(help="The file path to the manifest file.")
     ],
     bodyfile: Annotated[
-        str | None, typer.Argument(help="The file path to the body code file.")
+        Path | None, typer.Argument(help="The file path to the body code file.")
     ],
     code: Annotated[str | None, typer.Option(help="The code to validate.")] = None,
     output: Annotated[
@@ -134,19 +158,16 @@ def validate_code(
 
     Args:
         entity_type: The type of directive to validate the code for.
-        manifest_file: The file path to the manifest file.
-        bodyfile: The file path to the body code file.
+        manifest_file: The manifest file to validate the code for.
+        bodyfile: The body code file to validate.
         code: The code to validate.
         output: The output format to use.
 
     Examples:
-        epictl validate_code bpm --manifest-file <manifest_file_name> --bodyfile <body_code_file_path>
+        epictl validate_code bpm <manifest_file_name> <body_code_file_path>
     """
     if bodyfile is None:
         raise Exception("Body file is required")
-
-    if manifest_file.split(".")[-1] != "json":
-        manifest_file = manifest_file + ".json"
 
     if entity_type.lower() in VALID_ENTITY_TYPES:
         entity_type = VALID_ENTITY_TYPES[entity_type]
@@ -155,7 +176,11 @@ def validate_code(
 
     try:
         client = get_epictl_client(entity_type)
-        validation_results = client.validate_code(manifest_file, bodyfile, code)
+        validation_results = client.validate_code(
+            manifest_file=manifest_file.absolute(),
+            bodyfile=bodyfile.absolute(),
+            code=code,
+        )
     except Exception as e:
         typer.echo(f"Error getting client: {e}")
         raise typer.Exit(1)

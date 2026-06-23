@@ -121,3 +121,5 @@ old_mutators.py
 .epictl/
 
 old_files/
+
+manifest*.json

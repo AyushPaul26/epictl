@@ -201,9 +201,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
 
             # get the new bpm object from the response
             new_bpm = None
-            for bpm in initial_bpm_response.json()["parameters"]["ds"][
-                "BpDirective"
-            ]:
+            for bpm in initial_bpm_response.json()["parameters"]["ds"]["BpDirective"]:
                 if bpm["RowMod"] == "A":
                     new_bpm = bpm
                     break
@@ -216,9 +214,9 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             )
 
             # get the bpm after the first update
-            bpm_after_first_update = first_update_response.json()[
-                "parameters"
-            ]["ds"]["BpDirective"][0]
+            bpm_after_first_update = first_update_response.json()["parameters"]["ds"][
+                "BpDirective"
+            ][0]
 
             # update the manifest with the data from the bpm after the first update
             # This is where the body file is getting overridden with default body from epicor
@@ -253,18 +251,16 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 )
 
             # get the bpm after the second update
-            bpm_after_second_update = second_update_response.json()[
-                "parameters"
-            ]["ds"]["BpDirective"][0]
+            bpm_after_second_update = second_update_response.json()["parameters"]["ds"][
+                "BpDirective"
+            ][0]
 
             # copy the new bpm data into the manifest
             manifest_data["bpmConfig"] = bpm_after_second_update
             manifest_data["epictl"]["parent_type"] = parent_type
             # save the manifest to the file
             try:
-                manifest_file_path.write_text(
-                    json.dumps(manifest_data, indent=2)
-                )
+                manifest_file_path.write_text(json.dumps(manifest_data, indent=2))
             except Exception as e:
                 raise Exception(
                     f"Error writing manifest file for applying {entity_type}: {e}"
@@ -293,9 +289,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                         bodyfile.read_text()
                     )  # expected that full bodyfile is provided
                 except Exception as e:
-                    raise Exception(
-                        f"Could not read body file: {bodyfile}. Error: {e}"
-                    )
+                    raise Exception(f"Could not read body file: {bodyfile}. Error: {e}")
                 validation_results = validate_code(
                     bpm_data=bpm_to_update,
                     session=self.session,
@@ -341,9 +335,9 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
 
         # update the manifest file with the new bpm data
         for key in new_bpm:
-            manifest_data["bpmConfig"][key] = response.json()["parameters"][
-                "ds"
-            ]["BpDirective"][0][key]
+            manifest_data["bpmConfig"][key] = response.json()["parameters"]["ds"][
+                "BpDirective"
+            ][0][key]
         manifest_data["bpmConfig"]["RowMod"] = ""
 
         try:
@@ -388,9 +382,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         # delete the bpm from the system
         bpm_to_delete = copy.deepcopy(bpm_data)
         bpm_to_delete["RowMod"] = "D"
-        payload = {
-            "ds": {"BpDirective": [bpm_to_delete, bpm_data], "BpMethod": []}
-        }
+        payload = {"ds": {"BpDirective": [bpm_to_delete, bpm_data], "BpMethod": []}}
 
         response = self.session.post(
             f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
@@ -422,9 +414,9 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             raise Exception(f"BOM {parent_id} not found")
 
         if filename:
-            if filename.split(".")[-1] != "json":
-                filename = filename + ".json"
-            manifest_file_path = Path.home() / filename
+            if filename.suffix != ".json":
+                filename = filename.with_suffix(".json")
+            manifest_file_path = filename
         else:
             manifest_file_path = Path.home() / METHOD_MANIFEST_FILE_NAME
 
@@ -439,9 +431,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 )
                 return (manifest_file_path, True, False)
             except Exception as e:
-                raise Exception(
-                    f"Error creating new method manifest file: {e}"
-                )
+                raise Exception(f"Error creating new method manifest file: {e}")
 
         return (manifest_file_path, False, True)
 
@@ -468,29 +458,26 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 parent_id=parent_id,
             )[1][0]
 
-            manifest_file_path = (
-                Path.home() / f"{bpm_data['Name']}Manifest.json"
-            )
+            # manifest_file_path = Path.home() / f"{bpm_data['Name']}Manifest.json"
 
             # Ensure the path to `file` exists and create if necessary
             if file is not None:
                 file_parent = file if file.is_dir() else file.parent
                 file_parent.mkdir(parents=True, exist_ok=True)
+
             # Check if `file` is a folder, create manifest file in folder
             if file.is_dir():
                 file = file / f"{bpm_data['Name']}Manifest.json"
 
+            # check if the file already exists
+            if file.exists():
+                return (file, False, True)
+
             new_bpm["bpmConfig"] = bpm_data
             new_bpm["epictl"]["bomId"] = parent_id
             file.write_text(json.dumps(new_bpm, indent=2))
+
             return (file, True, False)
 
-            if not manifest_file_path.exists():
-                new_bpm["bpmConfig"] = bpm_data
-                new_bpm["epictl"]["bomId"] = parent_id
-                manifest_file_path.write_text(json.dumps(new_bpm, indent=2))
-                return (manifest_file_path, True, False)
         except Exception as e:
             raise Exception(f"Error creating new method manifest file: {e}")
-
-        return (manifest_file_path, False, True)
