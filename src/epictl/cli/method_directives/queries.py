@@ -30,9 +30,6 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
         Args:
             entities: The entities from the client get method.
             output: The output format to use.
-        Examples:
-            epictl get boms
-            epictl get bpms <bpm_id> --bom-id <bom_id> (get bpm data for a specific BOM)
         """
 
         if output == "json":

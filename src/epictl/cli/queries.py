@@ -1,17 +1,15 @@
-from click import echo
-from .import app
+from . import app
 from .constants import VALID_ENTITY_TYPES
 import typer
 from typing import Annotated
 from .factory import get_epictl_cli
 from ..client.factory import get_epictl_client
-from ..client.method_directives.utils.queries import validate_code as validate_method_code
-from ..client.data_directives.utils.queries import validate_code as validate_data_code
+
 
 @app.command()
 def get(
-    entity_type: str, 
-    output: str = typer.Option("table", help="Output the entities in JSON format.")
+    entity_type: str,
+    output: str = typer.Option("table", help="Output the entities in JSON format."),
 ) -> None:
     """Get all entities of the given type.
 
@@ -20,14 +18,13 @@ def get(
         output: The output format to use.
     Examples:
         epictl get boms
-        epictl get bpms <bpm_id> --bom-id <bom_id> (get bpm data for a specific BOM)
+        epictl get tables
     """
 
     if entity_type.lower() in VALID_ENTITY_TYPES:
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
-
 
     try:
         client = get_epictl_client(entity_type)
@@ -46,13 +43,30 @@ def get(
 
 @app.command()
 def describe(
-    entity_type: str , 
-    entity_id: Annotated[str | None, typer.Argument(help="The ID of the entity to get.")] = "", 
+    entity_type: str,
+    entity_id: Annotated[
+        str | None, typer.Argument(help="The ID of the entity to get.")
+    ] = "",
     file: Annotated[str | None, typer.Option(help="The manifest file to use.")] = None,
-    code: Annotated[int | None, typer.Option(help="How much code to display. -1 for all. (used for BPMs)")]=None,
-    parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity to get the child entities from.")] = "bom",
-    parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity to get the child entities from.")] = None,
-    output: Annotated[str | None, typer.Option(help="Output the entity in JSON format.")] = "table",
+    code: Annotated[
+        int | None,
+        typer.Option(help="How much code to display. -1 for all. (used for BPMs)"),
+    ] = None,
+    parent_type: Annotated[
+        str | None,
+        typer.Option(
+            help="The type of the parent entity to get the child entities from."
+        ),
+    ] = "bom",
+    parent_id: Annotated[
+        str | None,
+        typer.Option(
+            help="The ID of the parent entity to get the child entities from."
+        ),
+    ] = None,
+    output: Annotated[
+        str | None, typer.Option(help="Output the entity in JSON format.")
+    ] = "table",
 ) -> None:
     """Get a full readout of a single entity of the given type.
 
@@ -71,46 +85,64 @@ def describe(
         raise Exception(f"Invalid entity type: {entity_type}")
 
     try:
-        client = get_epictl_client(entity_type) if parent_id is None else get_epictl_client(parent_type)
+        client = (
+            get_epictl_client(entity_type)
+            if parent_id is None
+            else get_epictl_client(parent_type)
+        )
         entity = client.describe(
-            entity_type=entity_type, 
-            entity_id=entity_id, 
-            file=file, 
-            parent_type=parent_type, 
-            parent_id=parent_id, 
-            output=output
+            entity_type=entity_type,
+            entity_id=entity_id,
+            file=file,
+            parent_type=parent_type,
+            parent_id=parent_id,
+            output=output,
         )
     except Exception as e:
         typer.echo(f"Error getting {entity_type} data from client: {e}")
         raise typer.Exit(1)
 
     try:
-        cli = get_epictl_cli(entity_type) if parent_id is None else get_epictl_cli(parent_type)
-        cli.describe(
-            entity_type=entity_type, 
-            entity=entity, 
-            code=code, 
-            output=output
+        cli = (
+            get_epictl_cli(entity_type)
+            if parent_id is None
+            else get_epictl_cli(parent_type)
         )
+        cli.describe(entity_type=entity_type, entity=entity, code=code, output=output)
     except Exception as e:
         typer.echo(f"Error formatting {entity_type} data in cli: {e}")
         raise typer.Exit(1)
 
+
 @app.command()
 def validate_code(
-    entity_type: Annotated[str, typer.Argument(help="The type of directive to validate the code for.")],
-    manifest_file: Annotated[str | None, typer.Argument(help="The file path to the manifest file.")],
-    body_file: Annotated[str | None, typer.Argument(help="The file path to the body code file.")],
+    entity_type: Annotated[
+        str, typer.Argument(help="The type of directive to validate the code for.")
+    ],
+    manifest_file: Annotated[
+        str | None, typer.Argument(help="The file path to the manifest file.")
+    ],
+    bodyfile: Annotated[
+        str | None, typer.Argument(help="The file path to the body code file.")
+    ],
     code: Annotated[str | None, typer.Option(help="The code to validate.")] = None,
-    output: Annotated[str | None, typer.Option(help="Output the validation results in JSON format.")] = "table",
+    output: Annotated[
+        str | None, typer.Option(help="Output the validation results in JSON format.")
+    ] = "table",
 ) -> None:
     """Validate the body code.
 
     Args:
-        bodyFile: The file path to the body code file.
+        entity_type: The type of directive to validate the code for.
+        manifest_file: The file path to the manifest file.
+        bodyfile: The file path to the body code file.
+        code: The code to validate.
         output: The output format to use.
+
+    Examples:
+        epictl validate_code bpm --manifest-file <manifest_file_name> --bodyfile <body_code_file_path>
     """
-    if body_file is None:
+    if bodyfile is None:
         raise Exception("Body file is required")
 
     if manifest_file.split(".")[-1] != "json":
@@ -123,7 +155,7 @@ def validate_code(
 
     try:
         client = get_epictl_client(entity_type)
-        validation_results = client.validate_code(manifest_file, body_file, code)
+        validation_results = client.validate_code(manifest_file, bodyfile, code)
     except Exception as e:
         typer.echo(f"Error getting client: {e}")
         raise typer.Exit(1)
@@ -134,6 +166,3 @@ def validate_code(
     except Exception as e:
         typer.echo(f"Error getting cli: {e}")
         raise typer.Exit(1)
-
-
-    

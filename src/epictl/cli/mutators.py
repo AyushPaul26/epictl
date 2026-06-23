@@ -84,7 +84,8 @@ def update(
         group: The group of the entity.
 
     Examples:
-        epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled T
+        epictl update bpm --file <manifest_file_name> --name "New BPM" --description "New BPM description" --enable
+        epictl update bpm --file <manifest_file_name> --bodyfile <body_code_file_path> --disable
     """
 
     # open manifest file
@@ -151,7 +152,9 @@ def update(
 @app.command()
 def apply(
     entity_type: str,
-    file: Annotated[str, typer.Option(help="The file to apply the entity from.")],
+    file: Annotated[
+        str, typer.Option(help="The manifest file to apply the entity from.")
+    ],
     bodyfile: Annotated[
         str | None, typer.Option(help="The file path to the body code file.")
     ] = None,
@@ -160,10 +163,11 @@ def apply(
 
     Args:
         entity_type: The type of entity to apply.
-        file: The file to apply the entity from.
+        file: The manifest file to apply the entity from.
         bodyfile: The file path to the body code file.
     Examples:
-        epictl apply bpm --file manifest.json --bodyfile <body_code_file_path>
+        epictl apply bpm --file <manifest_file_name>
+        epictl apply bpm --file <manifest_file_name> --bodyfile <body_code_file_path>
     """
     # get the manifest file path and read it
     if file.split(".")[-1] != "json":
@@ -211,6 +215,9 @@ def delete(
     Args:
         entity_type: The type of entity to delete.
         file: The manifest file to delete the entity from.
+
+    Examples:
+        epictl delete bpm --file <manifest_file_name>
     """
 
     if file.split(".")[-1] != "json":
@@ -266,6 +273,9 @@ def init_manifest(
         entity_type: The type of entity to initialize the manifest for.
         filename: The filename of the manifest file.
         parent_id: The identifier information of the parent entity (name, BpMethodCode, etc.).
+
+    Examples:
+        epictl init_manifest bpm --parent-id "New BPM" --filename <manifest_file_name>
     """
     if parent_id is None:
         raise Exception("Parent identifier information is required")
@@ -298,15 +308,16 @@ def init_manifest(
 
 
 @app.command()
-def clone_manifest(
-    entity_type: str, bpm_id: str, parent_id: str, file: str | None = None
-) -> None:
+def clone_manifest(entity_type: str, bpm_id: str, parent_id: str) -> None:
     """Clone a manifest for an existing entity.
 
     Args:
         entity_type: The type of entity to clone the manifest for (bom or table).
         bpm_id: The ID of the BPM to clone the manifest for (DirectiveID).
         parent_id: The identifier information of the parent entity (SysRowID).
+
+    Examples:
+        epictl clone_manifest bpm --bpm-id <bpm_id> --parent-id <parent_id>
     """
     if parent_id is None:
         raise Exception("Parent SysRowID is required")
