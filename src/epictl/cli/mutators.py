@@ -8,62 +8,98 @@ from .factory import get_epictl_cli
 from ..client.factory import get_epictl_client
 from .constants import VALID_ENTITY_TYPES
 
+
 # epictl update BPM 123e4567-e89b-12d3-a456-426614174000 --name "New BPM" --group "WBC"
 @app.command()
 def update(
     entity_type: str,
-   # entity_id: str,
-    file: Annotated[str, typer.Option(help="The manifest file to update the entity from.")],
-    #parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None, -> would be used if we want to update bpms not tied to a manifest file
-    #parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
+    # entity_id: str,
+    file: Annotated[
+        str, typer.Option(help="The manifest file to update the entity from.")
+    ],
+    # parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None, -> would be used if we want to update bpms not tied to a manifest file
+    # parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
     name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
-    description: Annotated[str | None, typer.Option(help="The description of the entity.")] = None,
-    bodyFile: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
-    isEnabled: Annotated[bool | None, typer.Option(help="Whether the entity is enabled.")] = None,
+    description: Annotated[
+        str | None, typer.Option(help="The description of the entity.")
+    ] = None,
+    bodyFile: Annotated[
+        str | None, typer.Option(help="The file path to the body code file.")
+    ] = None,
+    isEnabled: Annotated[
+        bool | None,
+        typer.Option(("--enable/--disable"), help="Whether the entity is enabled."),
+    ] = None,
     group: Annotated[str | None, typer.Option(help="The group of the entity.")] = None,
     order: Annotated[int | None, typer.Option(help="The order of the entity.")] = None,
-    source: Annotated[str | None, typer.Option(help="The source of the entity.")] = None,
-    reenter_max: Annotated[int | None, typer.Option(help="The reenter max of the entity.")] = None,
-    preventDeadloops: Annotated[bool | None, typer.Option(help="Whether the entity has prevent deadloops.")] = None,
-    visibilityScope: Annotated[int | None, typer.Option(help="The visibility scope of the entity.")] = None,
-    company: Annotated[int | None, typer.Option(help="The company of the entity.")] = None,
-    directiveGroup: Annotated[str | None, typer.Option(help="The directive group of the entity.")] = None,
-    isUpToDate: Annotated[bool | None, typer.Option(help="Whether the entity is up to date.")] = None,
-    cgccode: Annotated[str | None, typer.Option(help="The CGCCode of the entity.")] = None,
-    thumbnail: Annotated[str | None, typer.Option(help="The thumbnail of the entity.")] = None,
-    compilerDiagnostics: Annotated[str | None, typer.Option(help="The compiler diagnostics of the entity.")] = None,
-    bitFlag: Annotated[int | None, typer.Option(help="The bit flag of the entity.")] = None,
-    rowMod: Annotated[str | None, typer.Option(help="The row mod of the entity.")] = None,
-    directiveType: Annotated[int | None, typer.Option(help="The directive type of the entity.")] = None,
+    source: Annotated[
+        str | None, typer.Option(help="The source of the entity.")
+    ] = None,
+    reenter_max: Annotated[
+        int | None, typer.Option(help="The reenter max of the entity.")
+    ] = None,
+    preventDeadloops: Annotated[
+        bool | None, typer.Option(help="Whether the entity has prevent deadloops.")
+    ] = None,
+    visibilityScope: Annotated[
+        int | None, typer.Option(help="The visibility scope of the entity.")
+    ] = None,
+    company: Annotated[
+        int | None, typer.Option(help="The company of the entity.")
+    ] = None,
+    directiveGroup: Annotated[
+        str | None, typer.Option(help="The directive group of the entity.")
+    ] = None,
+    isUpToDate: Annotated[
+        bool | None, typer.Option(help="Whether the entity is up to date.")
+    ] = None,
+    cgccode: Annotated[
+        str | None, typer.Option(help="The CGCCode of the entity.")
+    ] = None,
+    thumbnail: Annotated[
+        str | None, typer.Option(help="The thumbnail of the entity.")
+    ] = None,
+    compilerDiagnostics: Annotated[
+        str | None, typer.Option(help="The compiler diagnostics of the entity.")
+    ] = None,
+    bitFlag: Annotated[
+        int | None, typer.Option(help="The bit flag of the entity.")
+    ] = None,
+    rowMod: Annotated[
+        str | None, typer.Option(help="The row mod of the entity.")
+    ] = None,
+    directiveType: Annotated[
+        int | None, typer.Option(help="The directive type of the entity.")
+    ] = None,
 ) -> None:
     """Update an existing entity of the given type.
 
-        Args:
-            entity_type: The type of entity to update.
-            entity_id: The UUID of the entity to update.
-            name: The name of the entity.
-            description: The description of the entity.
-            body: The body of the entity.
-            is_enabled: Whether the entity is enabled.
-            group: The group of the entity.
+    Args:
+        entity_type: The type of entity to update.
+        entity_id: The UUID of the entity to update.
+        name: The name of the entity.
+        description: The description of the entity.
+        body: The body of the entity.
+        is_enabled: Whether the entity is enabled.
+        group: The group of the entity.
 
-        Examples:
-            epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled T
+    Examples:
+        epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled T
     """
 
-    #open manifest file
+    # open manifest file
     if file.split(".")[-1] != "json":
         file = file + ".json"
 
     manifest_file_path = Path.home() / file
 
-    try: 
+    try:
         manifest_data = json.loads(manifest_file_path.read_text())
     except Exception as e:
         typer.echo(f"{file} not found: {e}")
         raise typer.Exit(1)
-    
-    #consolidate the entity data
+
+    # consolidate the entity data
     entity_data = {
         "Name": name if name else None,
         "Group": group if group else None,
@@ -74,7 +110,9 @@ def update(
         "Source": source if source else None,
         "ReenterMax": reenter_max if reenter_max and reenter_max > 0 else None,
         "PreventDeadloops": preventDeadloops,
-        "VisibilityScope": visibilityScope if visibilityScope and visibilityScope > 0 else None,
+        "VisibilityScope": (
+            visibilityScope if visibilityScope and visibilityScope > 0 else None
+        ),
         "Company": company if company and company > 0 else None,
         "DirectiveGroup": directiveGroup if directiveGroup else None,
         "IsUpToDate": isUpToDate,
@@ -90,15 +128,19 @@ def update(
         typer.echo("No entity data provided, no updates will be made.")
         raise typer.Exit(0)
 
-
-    try: 
+    try:
         client = get_epictl_client(manifest_data["epictl"]["parent_type"])
-        response, updated = client.update(entity_type=entity_type, manifest_file_path=manifest_file_path, manifest_data=manifest_data, entity_data=entity_data)
+        response, updated = client.update(
+            entity_type=entity_type,
+            manifest_file_path=manifest_file_path,
+            manifest_data=manifest_data,
+            entity_data=entity_data,
+        )
     except Exception as e:
         typer.echo(f"Error updating entity with client: {e}")
         raise typer.Exit(1)
 
-    try: 
+    try:
         cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
         cli.update(response=response, updated=updated, entity_type=entity_type)
     except Exception as e:
@@ -110,7 +152,9 @@ def update(
 def apply(
     entity_type: str,
     file: Annotated[str, typer.Option(help="The file to apply the entity from.")],
-    bodyfile: Annotated[str | None, typer.Option(help="The file path to the body code file.")] = None,
+    bodyfile: Annotated[
+        str | None, typer.Option(help="The file path to the body code file.")
+    ] = None,
 ) -> None:
     """Apply an entity to the Epicor system.
 
@@ -127,27 +171,27 @@ def apply(
 
     manifest_file_path = Path.home() / file
 
-    try: 
+    try:
         manifest_data = json.loads(manifest_file_path.read_text())
     except Exception as e:
         typer.echo(f"Error reading manifest file: {e}")
         raise typer.Exit(1)
-    
+
     parent_type = manifest_data["epictl"]["parent_type"]
 
     try:
         client = get_epictl_client(parent_type)
         response, updated = client.apply(
-            entity_type=entity_type, 
-            manifest_file_path=manifest_file_path, 
-            manifest_data=manifest_data, 
-            bodyfile=(Path.home() / bodyfile) if bodyfile else None
+            entity_type=entity_type,
+            manifest_file_path=manifest_file_path,
+            manifest_data=manifest_data,
+            bodyfile=(Path.home() / bodyfile) if bodyfile else None,
         )
     except Exception as e:
         typer.echo(f"Error applying entity with client: {e}")
         raise typer.Exit(1)
 
-    try: 
+    try:
         cli = get_epictl_cli(parent_type)
         cli.apply(response=response, updated=updated, entity_type=entity_type)
     except Exception as e:
@@ -158,7 +202,9 @@ def apply(
 @app.command()
 def delete(
     entity_type: str,
-    file: Annotated[str, typer.Option(help="The manifest file to delete the entity from.")] = None
+    file: Annotated[
+        str, typer.Option(help="The manifest file to delete the entity from.")
+    ] = None,
 ) -> None:
     """Delete an entity from the Epicor system.
 
@@ -171,20 +217,24 @@ def delete(
         file = file + ".json"
 
     manifest_file_path = Path.home() / file
-    try: 
+    try:
         manifest_data = json.loads(manifest_file_path.read_text())
     except Exception as e:
         typer.echo(f"Error reading manifest file: {e}")
         raise typer.Exit(1)
 
-    try: 
+    try:
         client = get_epictl_client(manifest_data["epictl"]["parent_type"])
-        deleted = client.delete(entity_type=entity_type, manifest_data=manifest_data, manifest_file_path=manifest_file_path)
+        deleted = client.delete(
+            entity_type=entity_type,
+            manifest_data=manifest_data,
+            manifest_file_path=manifest_file_path,
+        )
     except Exception as e:
         typer.echo(f"Error deleting entity with client: {e}")
         raise typer.Exit(1)
 
-    try: 
+    try:
         cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
         cli.delete(file=manifest_file_path, deleted=deleted, entity_type=entity_type)
     except Exception as e:
@@ -194,10 +244,22 @@ def delete(
 
 @app.command()
 def init_manifest(
-    entity_type: Annotated[str, typer.Argument(help="The type of entity to initialize the manifest for. (bom or table)")],
-    parent_id: Annotated[str, typer.Argument(help="Not necessarily the actual parent id, but the identifier information of the parent entity (name, BpMethodCode, etc.).")],
-    filename: Annotated[str | None, typer.Option(help="The filename of the manifest file.")] = None,
-) -> None: 
+    entity_type: Annotated[
+        str,
+        typer.Argument(
+            help="The type of entity to initialize the manifest for. (bom or table)"
+        ),
+    ],
+    parent_id: Annotated[
+        str,
+        typer.Argument(
+            help="Not necessarily the actual parent id, but the identifier information of the parent entity (name, BpMethodCode, etc.)."
+        ),
+    ],
+    filename: Annotated[
+        str | None, typer.Option(help="The filename of the manifest file.")
+    ] = None,
+) -> None:
     """Initialize a manifest for the given entity type.
 
     Args:
@@ -212,24 +274,33 @@ def init_manifest(
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
-    
 
     try:
         client = get_epictl_client(entity_type)
-        results, success, duplicate = client.init_manifest(filename=filename, parent_id=parent_id)
+        results, success, duplicate = client.init_manifest(
+            filename=filename, parent_id=parent_id
+        )
     except Exception as e:
         typer.echo(f"Error initializing manifest with client: {e}")
         raise typer.Exit(1)
 
-    try: 
+    try:
         cli = get_epictl_cli(entity_type)
-        cli.init_manifest(results=results, success=success, duplicate=duplicate, entity_type=entity_type)
+        cli.init_manifest(
+            results=results,
+            success=success,
+            duplicate=duplicate,
+            entity_type=entity_type,
+        )
     except Exception as e:
         typer.echo(f"Error formatting response for initialization: {e}")
         raise typer.Exit(1)
 
+
 @app.command()
-def clone_manifest(entity_type: str, bpm_id: str, parent_id: str, file: str | None = None) -> None:
+def clone_manifest(
+    entity_type: str, bpm_id: str, parent_id: str, file: str | None = None
+) -> None:
     """Clone a manifest for an existing entity.
 
     Args:
@@ -246,17 +317,24 @@ def clone_manifest(entity_type: str, bpm_id: str, parent_id: str, file: str | No
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
         raise Exception(f"Invalid entity type: {entity_type}")
-    
+
     try:
         client = get_epictl_client(entity_type)
-        results, success, duplicate = client.clone_manifest(bpm_id=bpm_id, parent_id=parent_id)
+        results, success, duplicate = client.clone_manifest(
+            bpm_id=bpm_id, parent_id=parent_id
+        )
     except Exception as e:
         typer.echo(f"Error cloning manifest with client: {e}")
         raise typer.Exit(1)
 
     try:
         cli = get_epictl_cli(entity_type)
-        cli.clone_manifest(results=results, success=success, duplicate=duplicate, entity_type=entity_type)
+        cli.clone_manifest(
+            results=results,
+            success=success,
+            duplicate=duplicate,
+            entity_type=entity_type,
+        )
     except Exception as e:
         typer.echo(f"Error formatting response for cloning: {e}")
         raise typer.Exit(1)
