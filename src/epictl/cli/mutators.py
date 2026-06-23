@@ -242,7 +242,7 @@ def init_manifest(
             help="Not necessarily the actual parent id, but the identifier information of the parent entity (name, BpMethodCode, etc.)."
         ),
     ],
-    filename: Annotated[
+    file: Annotated[
         Path | None, typer.Option(help="The path to the manifest file.")
     ] = None,
 ) -> None:
@@ -264,7 +264,7 @@ def init_manifest(
     try:
         client = get_epictl_client(entity_type)
         results, success, duplicate = client.init_manifest(
-            filename=filename, parent_id=parent_id
+            file=file, parent_id=parent_id
         )
     except Exception as e:
         typer.echo(f"Error initializing manifest with client: {e}")

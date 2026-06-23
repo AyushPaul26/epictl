@@ -458,8 +458,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 parent_id=parent_id,
             )[1][0]
 
-            # manifest_file_path = Path.home() / f"{bpm_data['Name']}Manifest.json"
-
             # Ensure the path to `file` exists and create if necessary
             if file is not None:
                 file_parent = file if file.is_dir() else file.parent

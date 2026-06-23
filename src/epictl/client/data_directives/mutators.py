@@ -405,7 +405,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         return True
 
     def init_manifest(
-        self, parent_id: str | None = None, filename: str | None = None
+        self, parent_id: str | None = None, file: Path | None = None
     ) -> tuple[pathlib.Path, bool, bool]:
         """Initialize a manifest for the given entity type.
 
@@ -416,18 +416,17 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         """
 
         table_data = self.describe("table", parent_id)
-        table = table_data[0][
-            0
-        ]  # table data is a list of lists, [0] is the table data, [1] is the bpm data
+        # table data is a list of lists, [0] is the table data, [1] is the bpm data
+        table = table_data[0][0]
         type_info = json.loads(table_data[1]["returnObj"]["BpArgument"][0]["TypeInfo"])
 
         if not table:
             raise Exception(f"Table {parent_id} not found")
 
-        if filename:
-            if filename.split(".")[-1] != "json":
-                filename = filename + ".json"
-            manifest_file_path = Path.home() / filename
+        if file:
+            if file.suffix != ".json":
+                file = file.with_suffix(".json")
+            manifest_file_path = file
         else:
             manifest_file_path = Path.home() / DATA_MANIFEST_FILE_NAME
 
@@ -449,7 +448,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         return (manifest_file_path, False, True)
 
     def clone_manifest(
-        self, bpm_id: str, parent_id: str
+        self, bpm_id: str, parent_id: str, file: Path
     ) -> tuple[pathlib.Path, bool, bool]:
         """Clone a manifest for an existing entity.
 
@@ -475,16 +474,25 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 table_data[1]["returnObj"]["BpArgument"][0]["TypeInfo"]
             )
 
-            manifest_file_path = Path.home() / f"{bpm_data['Name']}Manifest.json"
+            # manifest_file_path = Path.home() / f"{bpm_data['Name']}Manifest.json"
 
-            if not manifest_file_path.exists():
-                new_bpm["bpmConfig"] = bpm_data
-                new_bpm["epictl"]["tableId"] = parent_id
-                new_bpm["epictl"]["columns"] = type_info["columns"]
-                new_bpm["epictl"]["keyColumns"] = type_info["keyColumns"]
-                manifest_file_path.write_text(json.dumps(new_bpm, indent=2))
-                return (manifest_file_path, True, False)
+            if file is not None:
+                file_parent = file if file.is_dir() else file.parent
+                file_parent.mkdir(parents=True, exist_ok=True)
+
+            if file.is_dir():
+                file = file / f"{bpm_data['Name']}Manifest.json"
+
+            if file.exists():
+                return (file, False, True)
+
+            new_bpm["bpmConfig"] = bpm_data
+            new_bpm["epictl"]["tableId"] = parent_id
+            new_bpm["epictl"]["columns"] = type_info["columns"]
+            new_bpm["epictl"]["keyColumns"] = type_info["keyColumns"]
+            file.write_text(json.dumps(new_bpm, indent=2))
+
+            return (file, True, False)
+
         except Exception as e:
             raise Exception(f"Error creating new table  manifest file: {e}")
-
-        return (manifest_file_path, False, True)
