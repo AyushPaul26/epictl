@@ -15,13 +15,6 @@ def update(
     entity_type: str,
     # entity_id: str,
     file: Annotated[
-<<<<<<< HEAD
-        str, typer.Option(help="The manifest file to update the entity from.")
-    ],
-    # parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None, -> would be used if we want to update bpms not tied to a manifest file
-    # parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
-    name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
-=======
         Path, typer.Option(help="The manifest file to update the entity from.")
     ],
     # parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None, -> would be used if we want to update bpms not tied to a manifest file
@@ -29,21 +22,10 @@ def update(
     name: Annotated[
         str | None, typer.Option(help="The name of the entity.")
     ] = None,
->>>>>>> origin/4-pathlib-support
     description: Annotated[
         str | None, typer.Option(help="The description of the entity.")
     ] = None,
     bodyFile: Annotated[
-<<<<<<< HEAD
-        str | None, typer.Option(help="The file path to the body code file.")
-    ] = None,
-    isEnabled: Annotated[
-        bool | None,
-        typer.Option(("--enable/--disable"), help="Whether the entity is enabled."),
-    ] = None,
-    group: Annotated[str | None, typer.Option(help="The group of the entity.")] = None,
-    order: Annotated[int | None, typer.Option(help="The order of the entity.")] = None,
-=======
         Path | None, typer.Option(help="The file path to the body code file.")
     ] = None,
     isEnabled: Annotated[
@@ -55,7 +37,6 @@ def update(
     order: Annotated[
         int | None, typer.Option(help="The order of the entity.")
     ] = None,
->>>>>>> origin/4-pathlib-support
     source: Annotated[
         str | None, typer.Option(help="The source of the entity.")
     ] = None,
@@ -63,12 +44,8 @@ def update(
         int | None, typer.Option(help="The reenter max of the entity.")
     ] = None,
     preventDeadloops: Annotated[
-<<<<<<< HEAD
-        bool | None, typer.Option(help="Whether the entity has prevent deadloops.")
-=======
         bool | None,
         typer.Option(help="Whether the entity has prevent deadloops."),
->>>>>>> origin/4-pathlib-support
     ] = None,
     visibilityScope: Annotated[
         int | None, typer.Option(help="The visibility scope of the entity.")
@@ -89,12 +66,8 @@ def update(
         str | None, typer.Option(help="The thumbnail of the entity.")
     ] = None,
     compilerDiagnostics: Annotated[
-<<<<<<< HEAD
-        str | None, typer.Option(help="The compiler diagnostics of the entity.")
-=======
         str | None,
         typer.Option(help="The compiler diagnostics of the entity."),
->>>>>>> origin/4-pathlib-support
     ] = None,
     bitFlag: Annotated[
         int | None, typer.Option(help="The bit flag of the entity.")
@@ -118,26 +91,11 @@ def update(
         group: The group of the entity.
 
     Examples:
-<<<<<<< HEAD
-        epictl update bpm --file <manifest_file_name> --name "New BPM" --description "New BPM description" --enable
-        epictl update bpm --file <manifest_file_name> --bodyfile <body_code_file_path> --disable
-    """
-
-    # open manifest file
-    if file.split(".")[-1] != "json":
-        file = file + ".json"
-
-    manifest_file_path = Path.home() / file
-
-    try:
-        manifest_data = json.loads(manifest_file_path.read_text())
-=======
         epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled T
     """
 
     try:
         manifest_data = json.load(open(file))
->>>>>>> origin/4-pathlib-support
     except Exception as e:
         typer.echo(f"{file} not found: {e}")
         raise typer.Exit(1)
@@ -153,15 +111,9 @@ def update(
         "Source": source if source else None,
         "ReenterMax": reenter_max if reenter_max and reenter_max > 0 else None,
         "PreventDeadloops": preventDeadloops,
-<<<<<<< HEAD
-        "VisibilityScope": (
-            visibilityScope if visibilityScope and visibilityScope > 0 else None
-        ),
-=======
         "VisibilityScope": visibilityScope
         if visibilityScope and visibilityScope > 0
         else None,
->>>>>>> origin/4-pathlib-support
         "Company": company if company and company > 0 else None,
         "DirectiveGroup": directiveGroup if directiveGroup else None,
         "IsUpToDate": isUpToDate,
@@ -185,11 +137,7 @@ def update(
         client = get_epictl_client(manifest_data["epictl"]["parent_type"])
         response, updated = client.update(
             entity_type=entity_type,
-<<<<<<< HEAD
-            manifest_file_path=manifest_file_path,
-=======
             manifest_file_path=file,
->>>>>>> origin/4-pathlib-support
             manifest_data=manifest_data,
             entity_data=entity_data,
         )
@@ -209,39 +157,24 @@ def update(
 def apply(
     entity_type: str,
     file: Annotated[
-<<<<<<< HEAD
-        str, typer.Option(help="The manifest file to apply the entity from.")
-    ],
-    bodyfile: Annotated[
-        str | None, typer.Option(help="The file path to the body code file.")
-=======
         Path, typer.Option(help="The file to apply the entity from.")
     ],
     bodyfile: Annotated[
         Path | None, typer.Option(help="The file path to the body code file.")
->>>>>>> origin/4-pathlib-support
     ] = None,
 ) -> None:
     """Apply an entity to the Epicor system.
 
     Args:
         entity_type: The type of entity to apply.
-        file: The manifest file to apply the entity from.
+        file: The file to apply the entity from.
         bodyfile: The file path to the body code file.
     Examples:
-        epictl apply bpm --file <manifest_file_name>
-        epictl apply bpm --file <manifest_file_name> --bodyfile <body_code_file_path>
+        epictl apply bpm --file manifest.json --bodyfile <body_code_file_path>
     """
 
-<<<<<<< HEAD
-    manifest_file_path = Path.home() / file
-
-    try:
-        manifest_data = json.loads(manifest_file_path.read_text())
-=======
     try:
         manifest_data = json.load(open(file))
->>>>>>> origin/4-pathlib-support
     except Exception as e:
         typer.echo(f"Error reading manifest file: {e}")
         raise typer.Exit(1)
@@ -252,15 +185,9 @@ def apply(
         client = get_epictl_client(parent_type)
         response, updated = client.apply(
             entity_type=entity_type,
-<<<<<<< HEAD
-            manifest_file_path=manifest_file_path,
-            manifest_data=manifest_data,
-            bodyfile=(Path.home() / bodyfile) if bodyfile else None,
-=======
             manifest_file_path=file,
             manifest_data=manifest_data,
             bodyfile=bodyfile if bodyfile else None,
->>>>>>> origin/4-pathlib-support
         )
     except Exception as e:
         typer.echo(f"Error applying entity with client: {e}")
@@ -278,11 +205,7 @@ def apply(
 def delete(
     entity_type: str,
     file: Annotated[
-<<<<<<< HEAD
-        str, typer.Option(help="The manifest file to delete the entity from.")
-=======
         Path, typer.Option(help="The manifest file to delete the entity from.")
->>>>>>> origin/4-pathlib-support
     ] = None,
 ) -> None:
     """Delete an entity from the Epicor system.
@@ -290,22 +213,10 @@ def delete(
     Args:
         entity_type: The type of entity to delete.
         file: The manifest file to delete the entity from.
-
-    Examples:
-        epictl delete bpm --file <manifest_file_name>
     """
 
-<<<<<<< HEAD
-    if file.split(".")[-1] != "json":
-        file = file + ".json"
-
-    manifest_file_path = Path.home() / file
-    try:
-        manifest_data = json.loads(manifest_file_path.read_text())
-=======
     try:
         manifest_data = json.load(open(file))
->>>>>>> origin/4-pathlib-support
     except Exception as e:
         typer.echo(f"Error reading manifest file: {e}")
         raise typer.Exit(1)
@@ -315,11 +226,7 @@ def delete(
         deleted = client.delete(
             entity_type=entity_type,
             manifest_data=manifest_data,
-<<<<<<< HEAD
-            manifest_file_path=manifest_file_path,
-=======
             manifest_file_path=file,
->>>>>>> origin/4-pathlib-support
         )
     except Exception as e:
         typer.echo(f"Error deleting entity with client: {e}")
@@ -347,13 +254,8 @@ def init_manifest(
             help="Not necessarily the actual parent id, but the identifier information of the parent entity (name, BpMethodCode, etc.)."
         ),
     ],
-<<<<<<< HEAD
-    filename: Annotated[
-        str | None, typer.Option(help="The filename of the manifest file.")
-=======
     file: Annotated[
         Path | None, typer.Option(help="The path to the manifest file.")
->>>>>>> origin/4-pathlib-support
     ] = None,
 ) -> None:
     """Initialize a manifest for the given entity type.
@@ -362,9 +264,6 @@ def init_manifest(
         entity_type: The type of entity to initialize the manifest for.
         file: The path to the manifest file.
         parent_id: The identifier information of the parent entity (name, BpMethodCode, etc.).
-
-    Examples:
-        epictl init_manifest bpm --parent-id "New BPM" --filename <manifest_file_name>
     """
     if parent_id is None:
         raise Exception("Parent identifier information is required")
@@ -377,11 +276,7 @@ def init_manifest(
     try:
         client = get_epictl_client(entity_type)
         results, success, duplicate = client.init_manifest(
-<<<<<<< HEAD
-            filename=filename, parent_id=parent_id
-=======
             filename=file, parent_id=parent_id
->>>>>>> origin/4-pathlib-support
         )
     except Exception as e:
         typer.echo(f"Error initializing manifest with client: {e}")
@@ -401,22 +296,15 @@ def init_manifest(
 
 
 @app.command()
-<<<<<<< HEAD
-def clone_manifest(entity_type: str, bpm_id: str, parent_id: str) -> None:
-=======
 def clone_manifest(
     entity_type: str, bpm_id: str, parent_id: str, file: Path | None = None
 ) -> None:
->>>>>>> origin/4-pathlib-support
     """Clone a manifest for an existing entity.
 
     Args:
         entity_type: The type of entity to clone the manifest for (bom or table).
         bpm_id: The ID of the BPM to clone the manifest for (DirectiveID).
         parent_id: The identifier information of the parent entity (SysRowID).
-
-    Examples:
-        epictl clone_manifest bpm --bpm-id <bpm_id> --parent-id <parent_id>
     """
     if parent_id is None:
         raise Exception("Parent SysRowID is required")
@@ -431,11 +319,7 @@ def clone_manifest(
     try:
         client = get_epictl_client(entity_type)
         results, success, duplicate = client.clone_manifest(
-<<<<<<< HEAD
-            bpm_id=bpm_id, parent_id=parent_id
-=======
             bpm_id=bpm_id, parent_id=parent_id, file=file
->>>>>>> origin/4-pathlib-support
         )
     except Exception as e:
         typer.echo(f"Error cloning manifest with client: {e}")
