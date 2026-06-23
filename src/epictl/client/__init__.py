@@ -1,6 +1,6 @@
 import requests
 import pathlib
-from .config import EpiCtlConfig
+from .config import EpiCtlConfig, EpiCtlConfigClient
 # from .queries import EpiCtlQueries
 # from .mutators import EpiCtlMutators
 from .auth import EpiCtlAuth
@@ -49,8 +49,8 @@ class EpiCtlClientMutatorsInterface(ABC):
     def clone_manifest(self, bpm_id: str, parent_id: str) -> tuple[pathlib.Path, bool, bool]:
         pass
 
-class EpiCtlClientInterface(EpiCtlConfig, EpiCtlAuth, EpiCtlClientQueriesInterface, EpiCtlClientMutatorsInterface): 
-    
+class EpiCtlClientBase(EpiCtlConfig, EpiCtlAuth):
+
     def __init__(self) -> None:
         """
         Initialize the EpiCtl class.
@@ -96,4 +96,12 @@ class EpiCtlClientInterface(EpiCtlConfig, EpiCtlAuth, EpiCtlClientQueriesInterfa
             "Content-Type": "application/json",
             "Accept": "application/json",
         })
+
+
+class EpiCtlClientInterface(
+    EpiCtlClientBase,
+    EpiCtlClientQueriesInterface,
+    EpiCtlClientMutatorsInterface,
+):
+    pass
 

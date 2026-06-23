@@ -1,5 +1,5 @@
 from . import app
-from ..client import EpiCtlClientInterface
+from ..client import EpiCtlClientBase
 
 import typer
 
@@ -10,7 +10,7 @@ def auth_test() -> None:
     Test the authentication credentials.
     """
     #test the authentication credentials
-    e = EpiCtlClientInterface()
+    e = EpiCtlClientBase()
     success = e.test_auth()
     if success:
         typer.echo("Authentication credentials are valid.")
