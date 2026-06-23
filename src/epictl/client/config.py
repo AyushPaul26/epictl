@@ -99,3 +99,7 @@ class EpiCtlConfig:
         config["active_config"] = config_id
         with open(CONFIG_FILE_PATH, "w") as f:
             json.dump(config, f, indent=2)
+
+
+class EpiCtlConfigClient(EpiCtlConfig):
+    """Concrete client for ~/.epictl.json operations."""
