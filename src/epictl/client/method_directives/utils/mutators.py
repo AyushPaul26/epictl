@@ -4,14 +4,15 @@ import typer
 from pathlib import Path
 from tabulate import tabulate
 from .queries import validate_code
-from ..constants import(
-    INITIAL_BPM_BOM_UPDATE_CONFIG, 
-    INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS, 
-    BODY_PAYLOAD, 
-    BPM_DIRECTIVE_KEYS
+from ..constants import (
+    INITIAL_BPM_BOM_UPDATE_CONFIG,
+    INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS,
+    BODY_PAYLOAD,
+    BPM_DIRECTIVE_KEYS,
 )
 
-def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
+
+def get_initial_bom_bpm(new_bpm, session, base_url) -> dict:
     """Get the initial BOM BPM.
 
     Args:
@@ -31,15 +32,20 @@ def get_initial_bom_bpm(new_bpm,session, base_url) -> dict:
 
     response = session.post(
         f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
-        json=payload
+        json=payload,
     )
 
     if response.status_code != 200:
-        raise Exception(f"First BPM Update Failed: {response.status_code} {response.text}")
+        raise Exception(
+            f"First BPM Update Failed: {response.status_code} {response.text}"
+        )
 
     return response
 
-def create_in_order_manifest(bodyfile, bpm_after_first_update, manifest_data, session, base_url) -> dict:
+
+def create_in_order_manifest(
+    bodyfile: Path, bpm_after_first_update, manifest_data, session, base_url
+) -> dict:
     """Create an in order manifest.
 
     Args:
@@ -59,26 +65,37 @@ def create_in_order_manifest(bodyfile, bpm_after_first_update, manifest_data, se
     for key in BPM_DIRECTIVE_KEYS:
         if key == "Body":
             body_payload = copy.deepcopy(BODY_PAYLOAD)
-            if bodyfile: 
-                try: 
-                    code = Path(bodyfile).read_text()
+            if bodyfile:
+                try:
+                    code = bodyfile.read_text()
                 except Exception as e:
-                    raise Exception(f"Could not read body file: {bodyfile}. Error: {e}. Try using the --bodyfile option.")
+                    raise Exception(
+                        f"Could not read body file: {bodyfile}. Error: {e}. Try using the --bodyfile option."
+                    )
                 validation_results = validate_code(
-                    bpm_data=bpm_after_first_update, 
-                    session=session, 
-                    base_url=base_url, 
-                    code=code, 
+                    bpm_data=bpm_after_first_update,
+                    session=session,
+                    base_url=base_url,
+                    code=code,
                 )
                 body_payload["Nodes"][0]["Action"]["Code"] = code
                 manifest_in_order[key] = json.dumps(body_payload)
             else:
                 manifest_in_order[key] = json.dumps(body_payload)
-        else: 
+        else:
             manifest_in_order[key] = manifest_data["bpmConfig"][key]
 
     if validation_results and validation_results["returnObj"]["diagnostics"]:
-        typer.echo(tabulate(validation_results["returnObj"]["diagnostics"], headers='keys', tablefmt="fancy_grid", numalign="center", stralign="left", maxcolwidths=50))
+        typer.echo(
+            tabulate(
+                validation_results["returnObj"]["diagnostics"],
+                headers="keys",
+                tablefmt="fancy_grid",
+                numalign="center",
+                stralign="left",
+                maxcolwidths=50,
+            )
+        )
         raise Exception("Code validation failed")
 
     return manifest_in_order
