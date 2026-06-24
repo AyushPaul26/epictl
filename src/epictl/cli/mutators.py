@@ -239,7 +239,7 @@ def init_manifest(
     parent_id: Annotated[
         str,
         typer.Argument(
-            help="Not necessarily the actual parent id, but the identifier information of the parent entity (name, BpMethodCode, etc.)."
+            help="The identifier information of the parent entity (SysRowID)."
         ),
     ],
     file: Annotated[
@@ -250,8 +250,8 @@ def init_manifest(
 
     Args:
         entity_type: The type of entity to initialize the manifest for.
-        filename: The path to the manifest file.
-        parent_id: The identifier information of the parent entity (name, BpMethodCode, etc.).
+        file: The path to the manifest file.
+        parent_id: The identifier information of the parent entity (SysRowID).
     """
     if parent_id is None:
         raise Exception("Parent identifier information is required")
@@ -264,7 +264,7 @@ def init_manifest(
     try:
         client = get_epictl_client(entity_type)
         results, success, duplicate = client.init_manifest(
-            file=file, parent_id=parent_id
+            parent_id=parent_id, file=file
         )
     except Exception as e:
         typer.echo(f"Error initializing manifest with client: {e}")

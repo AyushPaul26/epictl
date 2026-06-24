@@ -397,12 +397,12 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         return True
 
     def init_manifest(
-        self, parent_id: str | None = None, filename: str | None = None
+        self, parent_id: str | None = None, file: Path | None = None
     ) -> tuple[pathlib.Path, bool, bool]:
         """Initialize a manifest for the given entity type.
 
         Args:
-            filename: The filename of the manifest file.
+            file: The path to the manifest file.
         Returns:
             The initialized manifest. (path, success, duplicate)
         """
@@ -413,10 +413,10 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         if not bom:
             raise Exception(f"BOM {parent_id} not found")
 
-        if filename:
-            if filename.suffix != ".json":
-                filename = filename.with_suffix(".json")
-            manifest_file_path = filename
+        if file:
+            if file.suffix != ".json":
+                file = file.with_suffix(".json")
+            manifest_file_path = file
         else:
             manifest_file_path = Path.home() / METHOD_MANIFEST_FILE_NAME
 
