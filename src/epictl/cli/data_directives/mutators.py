@@ -18,16 +18,19 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
     ) -> None:
         """Update an existing entity of the given type.
 
-            Args:
-                entity_type: The type of entity to update.
-                response: The response from the client update method.
-                updated: Whether the entity was updated.
+        Args:
+            entity_type: The type of entity to update.
+            response: The response from the client update method.
+            updated: Whether the entity was updated.
         """
         if updated:
-            typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has been updated.")
-        else: 
-            typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has not been updated.")
-       
+            typer.echo(
+                f"Entity {response['DirectiveID']} of type {entity_type} has been updated."
+            )
+        else:
+            typer.echo(
+                f"Entity {response['DirectiveID']} of type {entity_type} has not been updated."
+            )
 
     # epictl apply BPM -f manifest.json. parent_id from manifest.json
     def apply(
@@ -46,9 +49,16 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             epictl apply bpm
         """
         if updated:
-            typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has been applied.")
-        else: 
-            typer.echo(f"Entity {response['DirectiveID']} of type {entity_type} has not been applied.")
+            message = f"Entity {response['DirectiveID']} of type {entity_type} has been applied."
+        else:
+            message = f"Entity {response['DirectiveID']} of type {entity_type} has not been applied."
+
+        return {
+            "success": updated,
+            "message": message,
+            "results": response,
+            "entity_type": entity_type,
+        }
 
     def delete(
         self,
@@ -64,14 +74,16 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             deleted: Whether the entity was deleted.
         """
 
-
         if deleted:
             typer.echo(f"Entity {file.name} of type {entity_type} has been deleted.")
-        else: 
-            typer.echo(f"Entity {file.name} of type {entity_type} has not been deleted.")
+        else:
+            typer.echo(
+                f"Entity {file.name} of type {entity_type} has not been deleted."
+            )
 
-
-    def init_manifest(self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str) -> None:
+    def init_manifest(
+        self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str
+    ) -> dict:
         """Initialize a manifest for the given entity type.
 
         Args:
@@ -79,16 +91,27 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             success: Whether the manifest was initialized successfully.
             duplicate: Whether the manifest already exists.
             entity_type: The type of entity to initialize a manifest for.
-        """ 
+        """
         if success:
-            typer.echo(f"Manifest {results} of type {entity_type} has been initialized.")
+            message = f"Manifest {results} of type {entity_type} has been initialized."
         elif duplicate:
-            typer.echo(f"Manifest {results} of type {entity_type} already exists.")
+            message = f"Manifest {results} of type {entity_type} already exists."
         else:
-            typer.echo(f"Manifest {results} of type {entity_type} has not been initialized.")
+            message = (
+                f"Manifest {results} of type {entity_type} has not been initialized."
+            )
 
+        return {
+            "success": success,
+            "duplicate": duplicate,
+            "message": message,
+            "results": str(results),
+            "entity_type": entity_type,
+        }
 
-    def clone_manifest(self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str) -> None:
+    def clone_manifest(
+        self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str
+    ) -> None:
         """Clone a manifest for the given entity type.
 
         Args:
@@ -96,7 +119,7 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             success: Whether the manifest was cloned successfully.
             duplicate: Whether the manifest already exists.
             entity_type: The type of entity to clone a manifest for.
-        """ 
+        """
         if success:
             typer.echo(f"Manifest {results} of type {entity_type} has been cloned.")
         elif duplicate:

@@ -423,11 +423,18 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         if not table:
             raise Exception(f"Table {parent_id} not found")
 
+        # if a file is provided, use it
         if file:
-            if file.suffix != ".json":
-                file = file.with_suffix(".json")
-            manifest_file_path = file
-        else:
+            if file.is_dir():
+                manifest_file_path = file / DATA_MANIFEST_FILE_NAME
+            else:
+                if file.suffix != ".json":
+                    manifest_file_path = file.with_suffix(".json")
+                else:
+                    manifest_file_path = file
+
+        # default to home directory if no file is provided
+        if not file:
             manifest_file_path = Path.home() / DATA_MANIFEST_FILE_NAME
 
         if not manifest_file_path.exists():

@@ -24,26 +24,29 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
         self,
         entities: list[dict],
         output: str = typer.Option("table", help="Output the entities in JSON format."),
-    ) -> None:
+    ) -> dict:
         """Get all entities of the given type.
 
         Args:
             entities: The entities from the client get method.
             output: The output format to use.
+        Returns:
+            A dictionary containing the success status, message, and entities.
         """
 
         if output == "json":
             try:
-                typer.echo(json.dumps(entities["returnObj"]["BpMethodList"], indent=2))
+                message = json.dumps(entities["returnObj"]["BpMethodList"], indent=2)
+                return {"success": True, "message": message}
             except Exception as e:
-                typer.echo(f"Error outputting entities as JSON: {e}")
-                raise typer.Exit(1)
+                message = typer.echo(f"Error outputting entities as JSON: {e}")
+                return {"success": False, "message": message}
         else:
             entities = remove_entity_keys_and_move_sysrowid(
                 entity_data=entities["returnObj"]["BpMethodList"]
             )
             try:
-                typer.echo(
+                message = typer.echo(
                     tabulate(
                         entities,
                         headers="keys",
@@ -53,9 +56,10 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                         maxcolwidths=50,
                     )
                 )
+                return {"success": True, "message": message}
             except Exception as e:
-                typer.echo(f"Error outputting entities as table: {e}")
-                raise typer.Exit(1)
+                message = typer.echo(f"Error outputting entities as table: {e}")
+                return {"success": False, "message": message}
 
     def describe(
         self,

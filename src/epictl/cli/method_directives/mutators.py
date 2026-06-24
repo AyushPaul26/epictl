@@ -88,18 +88,24 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
         Args:
             entity_type: The type of entity to initialize a manifest for.
         Returns:
-            The initialized manifest.
+            The success, duplicate, message, results, entity_type.
         """
         if success:
-            typer.echo(
-                f"Manifest {results} of type {entity_type} has been initialized."
-            )
+            message = f"Manifest {results} of type {entity_type} has been initialized."
         elif duplicate:
-            typer.echo(f"Manifest {results} of type {entity_type} already exists.")
+            message = f"Manifest {results} of type {entity_type} already exists."
         else:
-            typer.echo(
+            message = (
                 f"Manifest {results} of type {entity_type} has not been initialized."
             )
+
+        return {
+            "success": success,
+            "duplicate": duplicate,
+            "message": message,
+            "results": str(results),
+            "entity_type": entity_type,
+        }
 
     def clone_manifest(
         self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str

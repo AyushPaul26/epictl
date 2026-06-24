@@ -245,6 +245,9 @@ def init_manifest(
     file: Annotated[
         Path | None, typer.Option(help="The path to the manifest file.")
     ] = None,
+    output: Annotated[
+        str, typer.Option(help="The output format of the response. (json or text)")
+    ] = "table",
 ) -> None:
     """Initialize a manifest for the given entity type.
 
@@ -272,12 +275,16 @@ def init_manifest(
 
     try:
         cli = get_epictl_cli(entity_type)
-        cli.init_manifest(
+        result = cli.init_manifest(
             results=results,
             success=success,
             duplicate=duplicate,
             entity_type=entity_type,
         )
+        if output == "json":
+            typer.echo(json.dumps(result, indent=2))
+        else:
+            typer.echo(result["message"])
     except Exception as e:
         typer.echo(f"Error formatting response for initialization: {e}")
         raise typer.Exit(1)

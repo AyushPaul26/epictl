@@ -39,7 +39,11 @@ def get(
 
     try:
         cli = get_epictl_cli(entity_type)
-        cli.get(entities, output)
+        results = cli.get(entities, output)
+        if output == "json":
+            typer.echo(results["message"])
+        else:
+            typer.echo(results["message"])
     except Exception as e:
         typer.echo(f"Error displaying {entity_type} data: {e}")
         raise typer.Exit(1)
