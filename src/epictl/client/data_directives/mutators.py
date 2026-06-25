@@ -139,21 +139,20 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         entity_type: str,
         manifest_data: dict,
         manifest_file_path: pathlib.Path,
+        parent_type: str,
         bodyfile: pathlib.Path | None,
     ) -> tuple[dict | None, bool]:
         """Apply an entity to the Epicor system.
 
         Args:
             entity_type: The type of entity to apply.
-            filename: The file to apply the entity from.
+            manifest_data: The manifest data.
+            manifest_file_path: The path to the manifest file.
+            parent_type: The type of the parent entity.
             bodyfile: The file path to the body code file.
         Examples:
             epictl apply bpm --file manifest.json --bodyfile <body_code_file_path>
         """
-
-        parent_type = manifest_data["epictl"]["parent_type"]
-        if manifest_data.get("epictl", {}).get("tableId", None) is None:
-            raise Exception("tableId required in manifest file")
 
         # get both the bom and bpm data
         table_data = self.describe(

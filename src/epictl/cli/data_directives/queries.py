@@ -71,70 +71,54 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
 
         # output the entity
         if output == "json":
-            try:
-                if entity_type == "bpm":
-                    syntax = Syntax(
-                        json.dumps(entity[1][0], indent=2),
-                        "json",
-                        theme="github-dark",
-                        line_numbers=False,
-                    )
-                    console.print(syntax)
-                else:
-                    syntax = Syntax(
-                        json.dumps(entity, indent=2),
-                        "json",
-                        theme="github-dark",
-                        line_numbers=False,
-                    )
-                    console.print(syntax)
-            except Exception as e:
-                typer.echo(f"Error outputting entity as JSON: {e}")
-                raise typer.Exit(1)
+            if entity_type == "bpm":
+                return entity[1][0]
+            else:
+                return entity
         # output not json
         else:
-            try:
-                formatted_entity = format_data_for_display(
-                    entity_type=entity_type, entity=entity, code=code
+            bomMessage = ""
+            bpmMessage = ""
+            # format_data_for_display also print the code to the terminal
+            formatted_entity = format_data_for_display(
+                entity_type=entity_type, entity=entity, code=code
+            )
+            if formatted_entity[0]:
+                bomMessage = "Data Directive (Table) \n"
+                bomMessage = bomMessage + (
+                    tabulate(
+                        formatted_entity[0][0],
+                        tablefmt="fancy_grid",
+                        numalign="center",
+                        stralign="left",
+                        maxcolwidths=50,
+                    )
                 )
-                if formatted_entity[0]:
-                    typer.echo("Data Directive (Table)")
-                    typer.echo(
+                bomMessage = bomMessage + "\n" + "\n"
+            if formatted_entity[1]:
+                bpmMessage = "Business Process Management (BPM) \n"
+                if entity_type != "bpm":
+                    bpmMessage = bpmMessage + (
                         tabulate(
-                            formatted_entity[0][0],
+                            formatted_entity[1],
+                            headers="keys",
                             tablefmt="fancy_grid",
                             numalign="center",
                             stralign="left",
                             maxcolwidths=50,
                         )
                     )
-                    typer.echo("\n")
-                if formatted_entity[1]:
-                    typer.echo("Business Process Management (BPM)")
-                    if entity_type != "bpm":
-                        typer.echo(
-                            tabulate(
-                                formatted_entity[1],
-                                headers="keys",
-                                tablefmt="fancy_grid",
-                                numalign="center",
-                                stralign="left",
-                                maxcolwidths=50,
-                            )
+                else:
+                    bpmMessage = bpmMessage + (
+                        tabulate(
+                            formatted_entity[1],
+                            tablefmt="fancy_grid",
+                            numalign="center",
+                            stralign="left",
+                            maxcolwidths=50,
                         )
-                    else:
-                        typer.echo(
-                            tabulate(
-                                formatted_entity[1],
-                                tablefmt="fancy_grid",
-                                numalign="center",
-                                stralign="left",
-                                maxcolwidths=50,
-                            )
-                        )
-            except Exception as e:
-                typer.echo(f"Error outputting entity as table: {e}")
-                raise typer.Exit(1)
+                    )
+            return bomMessage + bpmMessage
 
     def validate_code(
         self,

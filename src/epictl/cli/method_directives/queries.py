@@ -74,74 +74,58 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
 
         # output the entity
         if output == "json":
-            try:
-                if entity_type == "bpm":
-                    syntax = Syntax(
-                        json.dumps(entity[1][0], indent=2),
-                        "json",
-                        theme="github-dark",
-                        line_numbers=False,
-                    )
-                    console.print(syntax)
-                else:
-                    syntax = Syntax(
-                        json.dumps(entity, indent=2),
-                        "json",
-                        theme="github-dark",
-                        line_numbers=False,
-                    )
-                    # console.print(syntax)
-                    return {"success": True, "message": syntax}
-            except Exception as e:
-                message = typer.echo(f"Error outputting entity as JSON: {e}")
-                return {"success": False, "message": message}
+            if entity_type == "bpm":
+                return entity[1][0]
+            else:
+                return entity
         # output not json
         else:
             bomMessage = ""
             bpmMessage = ""
-            try:
-                formatted_entity = format_data_for_display(
-                    entity_type=entity_type, entity=entity, code=code
+            # format_data_for_display also print the code to the terminal
+            formatted_entity = format_data_for_display(
+                entity_type=entity_type, entity=entity, code=code
+            )
+            if formatted_entity[0]:
+                bomMessage = "Method Directive (BOM) \n"
+                bomMessage = bomMessage + (
+                    tabulate(
+                        formatted_entity[0][0],
+                        tablefmt="fancy_grid",
+                        numalign="center",
+                        stralign="left",
+                        maxcolwidths=50,
+                    )
                 )
-                if formatted_entity[0]:
-                    bomMessage = "Method Directive (BOM) \n"
-                    bomMessage = bomMessage + (
+                bomMessage = bomMessage + "\n" + "\n"
+            if formatted_entity[1]:
+                bpmMessage = "Business Process Management (BPM) \n"
+                if entity_type != "bpm":
+                    bpmMessage = bpmMessage + (
                         tabulate(
-                            formatted_entity[0][0],
+                            formatted_entity[1],
+                            headers="keys",
                             tablefmt="fancy_grid",
                             numalign="center",
                             stralign="left",
                             maxcolwidths=50,
                         )
                     )
-                    bomMessage = bomMessage + "\n" + "\n"
-                if formatted_entity[1]:
-                    bpmMessage = "Business Process Management (BPM) \n"
-                    if entity_type != "bpm":
-                        bpmMessage = bpmMessage + (
-                            tabulate(
-                                formatted_entity[1],
-                                headers="keys",
-                                tablefmt="fancy_grid",
-                                numalign="center",
-                                stralign="left",
-                                maxcolwidths=50,
-                            )
+                else:
+                    bpmMessage = bpmMessage + (
+                        tabulate(
+                            formatted_entity[1],
+                            tablefmt="fancy_grid",
+                            numalign="center",
+                            stralign="left",
+                            maxcolwidths=50,
                         )
-                    else:
-                        bpmMessage = bpmMessage + (
-                            tabulate(
-                                formatted_entity[1],
-                                tablefmt="fancy_grid",
-                                numalign="center",
-                                stralign="left",
-                                maxcolwidths=50,
-                            )
-                        )
-                return {"success": True, "message": bomMessage + bpmMessage}
-            except Exception as e:
-                message = typer.echo(f"Error outputting entity as table: {e}")
-                return {"success": False, "message": message}
+                    )
+            return bomMessage + bpmMessage
+            # return {"success": True, "message": bomMessage + bpmMessage}
+            # except Exception as e:
+            #     message = typer.echo(f"Error outputting entity as table: {e}")
+            #     return {"success": False, "message": message}
 
     def validate_code(
         self,

@@ -51,13 +51,16 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
         """
 
         if updated:
-            typer.echo(
-                f"Entity {response['DirectiveID']} of type {entity_type} has been applied."
-            )
+            message = f"Entity {response['DirectiveID']} of type {entity_type} has been applied."
         else:
-            typer.echo(
-                f"Entity {response['DirectiveID']} of type {entity_type} has not been applied."
-            )
+            message = f"Entity {response['DirectiveID']} of type {entity_type} has not been applied."
+
+        return {
+            "success": updated,
+            "message": message,
+            "results": response,
+            "entity_type": entity_type,
+        }
 
     def delete(
         self,
@@ -109,7 +112,7 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
 
     def clone_manifest(
         self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str
-    ) -> None:
+    ) -> dict:
         """Clone a manifest for the given entity type.
 
         Args:
@@ -119,8 +122,16 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
             entity_type: The type of entity to clone a manifest for.
         """
         if success:
-            typer.echo(f"Manifest {results} of type {entity_type} has been cloned.")
+            message = f"Manifest {results} of type {entity_type} has been cloned."
         elif duplicate:
-            typer.echo(f"Manifest {results} of type {entity_type} already exists.")
+            message = f"Manifest {results} of type {entity_type} already exists."
         else:
-            typer.echo(f"Manifest {results} of type {entity_type} has not been cloned.")
+            message = f"Manifest {results} of type {entity_type} has not been cloned."
+
+        return {
+            "success": success,
+            "duplicate": duplicate,
+            "message": message,
+            "results": str(results),
+            "entity_type": entity_type,
+        }

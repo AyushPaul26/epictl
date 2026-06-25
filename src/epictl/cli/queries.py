@@ -1,4 +1,5 @@
 import json
+from os import error
 
 from epictl.client.method_directives.constants import MANIFEST_DIRECTORY
 from . import app
@@ -34,7 +35,7 @@ def get(
         client = get_epictl_client(entity_type)
         entities = client.get(entity_type)
     except Exception as e:
-        typer.echo(f"Error retrieving {entity_type} data: {e}")
+        typer.secho(f"Error retrieving {entity_type} data: {e}", err=True)
         raise typer.Exit(1)
 
     try:
@@ -47,7 +48,7 @@ def get(
             typer.echo(results)
 
     except Exception as e:
-        typer.echo(f"Error displaying {entity_type} data: {e}")
+        typer.secho(f"Error displaying {entity_type} data: {e}", err=True)
         raise typer.Exit(1)
 
 
@@ -100,7 +101,7 @@ def describe(
         try:
             manifest_data = json.load(open(file))
         except Exception as e:
-            typer.echo(f"Error reading {file} as JSON: {e}")
+            typer.secho(f"Error reading {file} as JSON: {e}", err=True)
             raise typer.Exit(1)
 
     # validate the entity type
@@ -128,7 +129,7 @@ def describe(
             output=output,
         )
     except Exception as e:
-        typer.echo(f"Error getting {entity_type} data from client: {e}")
+        typer.secho(f"Error getting {entity_type} data from client: {e}", err=True)
         raise typer.Exit(1)
 
     # format the entity data in the cli
@@ -142,11 +143,11 @@ def describe(
             entity_type=entity_type, entity=entity, code=code, output=output
         )
         if output == "json":
-            typer.echo(results["message"])
+            typer.echo(json.dumps(results, indent=2))
         else:
-            typer.echo(results["message"])
+            typer.echo(results)
     except Exception as e:
-        typer.echo(f"Error formatting {entity_type} data in cli: {e}")
+        typer.secho(f"Error formatting {entity_type} data in cli: {e}", err=True)
         raise typer.Exit(1)
 
 

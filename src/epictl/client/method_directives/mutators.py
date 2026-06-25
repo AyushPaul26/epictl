@@ -124,20 +124,22 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         entity_type: str,
         manifest_data: dict,
         manifest_file_path: Path,
+        parent_type: str,
         bodyfile: Path | None,
     ) -> tuple[dict | None, bool]:
         """Apply an entity to the Epicor system.
 
         Args:
             entity_type: The type of entity to apply.
-            filename: The file to apply the entity from.
+            manifest_data: The manifest data.
+            manifest_file_path: The path to the manifest file.
             bodyfile: The file path to the body code file.
-        Examples:
-            epictl apply bpm --file manifest.json --bodyfile <body_code_file_path>
+        Returns:
+            The bpm data and whether the bpm was created.
         """
-        parent_type = manifest_data["epictl"]["parent_type"]
-        if manifest_data.get("epictl", {}).get("bomId", None) is None:
-            raise Exception("bomId required in manifest file")
+        # parent_type = manifest_data["epictl"]["parent_type"]
+        # if manifest_data.get("epictl", {}).get("bomId", None) is None:
+        #     raise Exception("bomId required in manifest file")
 
         # get both the bom and bpm data
         bom_data = self.describe(
@@ -172,7 +174,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             self.describe(
                 entity_type=entity_type,
                 entity_id=bpm_id,
-                parent_type=parent_type,
+                parent_type=manifest_data["epictl"]["parent_type"],
                 parent_id=manifest_data["epictl"]["bomId"],
             )
         except Exception as e:

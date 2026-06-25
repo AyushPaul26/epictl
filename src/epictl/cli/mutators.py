@@ -164,7 +164,7 @@ def apply(
     try:
         manifest_data = json.load(open(file))
     except Exception as e:
-        typer.echo(f"Error reading manifest file: {e}")
+        typer.secho(f"Error reading manifest file: {e}", err=True)
         raise typer.Exit(1)
 
     parent_type = manifest_data["epictl"]["parent_type"]
@@ -175,17 +175,18 @@ def apply(
             entity_type=entity_type,
             manifest_file_path=file,
             manifest_data=manifest_data,
+            parent_type=parent_type,
             bodyfile=bodyfile if bodyfile else None,
         )
     except Exception as e:
-        typer.echo(f"Error applying entity with client: {e}")
+        typer.secho(f"Error applying entity with client: {e}", err=True)
         raise typer.Exit(1)
 
     try:
         cli = get_epictl_cli(parent_type)
-        cli.apply(response=response, updated=updated, entity_type=entity_type)
+        result = cli.apply(response=response, updated=updated, entity_type=entity_type)
     except Exception as e:
-        typer.echo(f"Error formatting response for application: {e}")
+        typer.secho(f"Error formatting response for application: {e}", err=True)
         raise typer.Exit(1)
 
 
@@ -270,7 +271,7 @@ def init_manifest(
             parent_id=parent_id, file=file
         )
     except Exception as e:
-        typer.echo(f"Error initializing manifest with client: {e}")
+        typer.secho(f"Error initializing manifest with client: {e}", err=True)
         raise typer.Exit(1)
 
     try:
@@ -286,13 +287,19 @@ def init_manifest(
         else:
             typer.echo(result["message"])
     except Exception as e:
-        typer.echo(f"Error formatting response for initialization: {e}")
+        typer.secho(f"Error formatting response for initialization: {e}", err=True)
         raise typer.Exit(1)
 
 
 @app.command()
 def clone_manifest(
-    entity_type: str, bpm_id: str, parent_id: str, file: Path | None = None
+    entity_type: str,
+    bpm_id: str,
+    parent_id: str,
+    file: Path | None = None,
+    output: Annotated[
+        str, typer.Option(help="The output format of the response. (json or text)")
+    ] = "table",
 ) -> None:
     """Clone a manifest for an existing entity.
 
@@ -317,17 +324,21 @@ def clone_manifest(
             bpm_id=bpm_id, parent_id=parent_id, file=file
         )
     except Exception as e:
-        typer.echo(f"Error cloning manifest with client: {e}")
+        typer.secho(f"Error cloning manifest with client: {e}", err=True)
         raise typer.Exit(1)
 
     try:
         cli = get_epictl_cli(entity_type)
-        cli.clone_manifest(
+        result = cli.clone_manifest(
             results=results,
             success=success,
             duplicate=duplicate,
             entity_type=entity_type,
         )
+        if output == "json":
+            typer.echo(json.dumps(result, indent=2))
+        else:
+            typer.echo(result)
     except Exception as e:
-        typer.echo(f"Error formatting response for cloning: {e}")
+        typer.secho(f"Error formatting response for cloning: {e}", err=True)
         raise typer.Exit(1)

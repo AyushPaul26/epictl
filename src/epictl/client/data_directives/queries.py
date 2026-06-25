@@ -74,7 +74,7 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
             tables = self.get("table")["returnObj"]["BpMethodList"]
             parent_entity = find_entity(tables, entity_id)
             if not parent_entity:
-                raise Exception(f"Parent Entity {entity_id} not found")
+                raise Exception(f"Entity '{entity_id}' not found")
 
             # get the entity's bpms
             response = self.session.get(
@@ -97,7 +97,7 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
         tables = self.get("table")["returnObj"]["BpMethodList"]
         parent_entity = find_entity(tables, parent_id)
         if not parent_entity:
-            raise Exception(f"Parent Entity {parent_id} not found")
+            raise Exception(f"Parent Entity '{parent_id}' not found")
 
         # get the entity's bpms
         response = self.session.get(
