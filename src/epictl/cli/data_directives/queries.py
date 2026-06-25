@@ -33,33 +33,17 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
         Returns:
             A dictionary containing the success status, message, and entities.
         """
-
         if output == "json":
-            try:
-                message = json.dumps(entities["returnObj"]["BpMethodList"], indent=2)
-                return {"success": True, "message": message}
-            except Exception as e:
-                message = typer.echo(f"Error outputting entities as JSON: {e}")
-                return {"success": False, "message": message}
-        else:
-            entities = remove_entity_keys_and_move_sysrowid(
-                entity_data=entities["returnObj"]["BpMethodList"]
-            )
-            try:
-                message = typer.echo(
-                    tabulate(
-                        entities,
-                        headers="keys",
-                        tablefmt="fancy_grid",
-                        numalign="center",
-                        stralign="left",
-                        maxcolwidths=50,
-                    )
-                )
-                return {"success": True, "message": message}
-            except Exception as e:
-                message = typer.echo(f"Error outputting entities as table: {e}")
-                return {"success": False, "message": message}
+            return entities["returnObj"]["BpMethodList"]
+
+        entities = remove_entity_keys_and_move_sysrowid(
+            entity_data=entities["returnObj"]["BpMethodList"]
+        )
+        return tabulate(
+            entities,
+            headers="keys",
+            tablefmt="fancy_grid",
+        )
 
     def describe(
         self,

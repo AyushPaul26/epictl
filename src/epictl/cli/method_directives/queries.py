@@ -33,33 +33,17 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
         Returns:
             A dictionary containing the success status, message, and entities.
         """
-
         if output == "json":
-            try:
-                message = json.dumps(entities["returnObj"]["BpMethodList"], indent=2)
-                return {"success": True, "message": message}
-            except Exception as e:
-                message = typer.echo(f"Error outputting entities as JSON: {e}")
-                return {"success": False, "message": message}
-        else:
-            entities = remove_entity_keys_and_move_sysrowid(
-                entity_data=entities["returnObj"]["BpMethodList"]
-            )
-            try:
-                message = typer.echo(
-                    tabulate(
-                        entities,
-                        headers="keys",
-                        tablefmt="fancy_grid",
-                        numalign="center",
-                        stralign="left",
-                        maxcolwidths=50,
-                    )
-                )
-                return {"success": True, "message": message}
-            except Exception as e:
-                message = typer.echo(f"Error outputting entities as table: {e}")
-                return {"success": False, "message": message}
+            return entities["returnObj"]["BpMethodList"]
+
+        entities = remove_entity_keys_and_move_sysrowid(
+            entity_data=entities["returnObj"]["BpMethodList"]
+        )
+        return tabulate(
+            entities,
+            headers="keys",
+            tablefmt="fancy_grid",
+        )
 
     def describe(
         self,
@@ -85,6 +69,9 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
             output: The output format to use.
         """
 
+        # print("Entity data")
+        # print(json.dumps(entity, indent=2))
+
         # output the entity
         if output == "json":
             try:
@@ -103,19 +90,22 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                         theme="github-dark",
                         line_numbers=False,
                     )
-                    console.print(syntax)
+                    # console.print(syntax)
+                    return {"success": True, "message": syntax}
             except Exception as e:
-                typer.echo(f"Error outputting entity as JSON: {e}")
-                raise typer.Exit(1)
+                message = typer.echo(f"Error outputting entity as JSON: {e}")
+                return {"success": False, "message": message}
         # output not json
         else:
+            bomMessage = ""
+            bpmMessage = ""
             try:
                 formatted_entity = format_data_for_display(
                     entity_type=entity_type, entity=entity, code=code
                 )
                 if formatted_entity[0]:
-                    typer.echo("Method Directive (BOM)")
-                    typer.echo(
+                    bomMessage = "Method Directive (BOM) \n"
+                    bomMessage = bomMessage + (
                         tabulate(
                             formatted_entity[0][0],
                             tablefmt="fancy_grid",
@@ -124,11 +114,11 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                             maxcolwidths=50,
                         )
                     )
-                    typer.echo("\n")
+                    bomMessage = bomMessage + "\n" + "\n"
                 if formatted_entity[1]:
-                    typer.echo("Business Process Management (BPM)")
+                    bpmMessage = "Business Process Management (BPM) \n"
                     if entity_type != "bpm":
-                        typer.echo(
+                        bpmMessage = bpmMessage + (
                             tabulate(
                                 formatted_entity[1],
                                 headers="keys",
@@ -139,7 +129,7 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                             )
                         )
                     else:
-                        typer.echo(
+                        bpmMessage = bpmMessage + (
                             tabulate(
                                 formatted_entity[1],
                                 tablefmt="fancy_grid",
@@ -148,9 +138,10 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                                 maxcolwidths=50,
                             )
                         )
+                return {"success": True, "message": bomMessage + bpmMessage}
             except Exception as e:
-                typer.echo(f"Error outputting entity as table: {e}")
-                raise typer.Exit(1)
+                message = typer.echo(f"Error outputting entity as table: {e}")
+                return {"success": False, "message": message}
 
     def validate_code(
         self,

@@ -40,10 +40,12 @@ def get(
     try:
         cli = get_epictl_cli(entity_type)
         results = cli.get(entities, output)
+
         if output == "json":
-            typer.echo(results["message"])
+            typer.echo(json.dumps(results, indent=2))
         else:
-            typer.echo(results["message"])
+            typer.echo(results)
+
     except Exception as e:
         typer.echo(f"Error displaying {entity_type} data: {e}")
         raise typer.Exit(1)
@@ -136,7 +138,13 @@ def describe(
             if parent_entity
             else get_epictl_cli(entity_type)
         )
-        cli.describe(entity_type=entity_type, entity=entity, code=code, output=output)
+        results = cli.describe(
+            entity_type=entity_type, entity=entity, code=code, output=output
+        )
+        if output == "json":
+            typer.echo(results["message"])
+        else:
+            typer.echo(results["message"])
     except Exception as e:
         typer.echo(f"Error formatting {entity_type} data in cli: {e}")
         raise typer.Exit(1)
