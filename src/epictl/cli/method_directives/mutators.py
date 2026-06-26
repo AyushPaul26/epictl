@@ -80,11 +80,15 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
         """
 
         if deleted:
-            typer.echo(f"Entity {file.name} of type {entity_type} has been deleted.")
+            message = f"Entity {file.name} of type {entity_type} has been deleted."
         else:
-            typer.echo(
-                f"Entity {file.name} of type {entity_type} has not been deleted."
-            )
+            message = f"Entity {file.name} of type {entity_type} has not been deleted."
+
+        return {
+            "success": deleted,
+            "message": message,
+            "entity_type": entity_type,
+        }
 
     def init_manifest(
         self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str

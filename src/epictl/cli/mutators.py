@@ -214,6 +214,9 @@ def delete(
     file: Annotated[
         Path, typer.Option(help="The manifest file to delete the entity from.")
     ] = None,
+    output: Annotated[
+        str, typer.Option(help="The output format of the response. (json or text)")
+    ] = "table",
 ) -> None:
     """Delete an entity from the Epicor system.
 
@@ -241,7 +244,11 @@ def delete(
 
     try:
         cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
-        cli.delete(file=file, deleted=deleted, entity_type=entity_type)
+        results = cli.delete(file=file, deleted=deleted, entity_type=entity_type)
+        if output == "json":
+            typer.echo(json.dumps(results, indent=2))
+        else:
+            typer.echo(results["message"])
     except Exception as e:
         typer.echo(f"Error formatting response for deletion: {e}")
         raise typer.Exit(1)
