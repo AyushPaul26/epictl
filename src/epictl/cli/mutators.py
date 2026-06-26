@@ -27,7 +27,8 @@ def update(
         Path | None, typer.Option(help="The file path to the body code file.")
     ] = None,
     isEnabled: Annotated[
-        bool | None, typer.Option(help="Whether the entity is enabled.")
+        bool | None,
+        typer.Option("--enabled/--disabled", help="Whether the entity is enabled."),
     ] = None,
     group: Annotated[str | None, typer.Option(help="The group of the entity.")] = None,
     order: Annotated[int | None, typer.Option(help="The order of the entity.")] = None,
@@ -51,7 +52,8 @@ def update(
         str | None, typer.Option(help="The directive group of the entity.")
     ] = None,
     isUpToDate: Annotated[
-        bool | None, typer.Option(help="Whether the entity is up to date.")
+        bool | None,
+        typer.Option("--updated/--outdated", help="Whether the entity is up to date."),
     ] = None,
     cgccode: Annotated[
         str | None, typer.Option(help="The CGCCode of the entity.")
@@ -72,6 +74,9 @@ def update(
     directiveType: Annotated[
         int | None, typer.Option(help="The directive type of the entity.")
     ] = None,
+    output: Annotated[
+        str, typer.Option(help="The output format of the response. (json or text)")
+    ] = "table",
 ) -> None:
     """Update an existing entity of the given type.
 
@@ -120,7 +125,7 @@ def update(
     }
 
     if not entity_data:
-        typer.echo("No entity data provided, no updates will be made.")
+        typer.secho("No entity data provided, no updates will be made.", err=True)
         raise typer.Exit(0)
 
     try:
@@ -132,14 +137,18 @@ def update(
             entity_data=entity_data,
         )
     except Exception as e:
-        typer.echo(f"Error updating entity with client: {e}")
+        typer.secho(f"Error updating entity with client: {e}", err=True)
         raise typer.Exit(1)
 
     try:
         cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
-        cli.update(response=response, updated=updated, entity_type=entity_type)
+        result = cli.update(response=response, updated=updated, entity_type=entity_type)
+        if output == "json":
+            typer.echo(json.dumps(result, indent=2))
+        else:
+            typer.echo(result["message"])
     except Exception as e:
-        typer.echo(f"Error formatting response for update: {e}")
+        typer.secho(f"Error formatting response for update: {e}", err=True)
         raise typer.Exit(1)
 
 
@@ -150,6 +159,9 @@ def apply(
     bodyfile: Annotated[
         Path | None, typer.Option(help="The file path to the body code file.")
     ] = None,
+    output: Annotated[
+        str, typer.Option(help="The output format of the response. (json or text)")
+    ] = "table",
 ) -> None:
     """Apply an entity to the Epicor system.
 
@@ -182,9 +194,15 @@ def apply(
         typer.secho(f"Error applying entity with client: {e}", err=True)
         raise typer.Exit(1)
 
+    # print(response)
+
     try:
         cli = get_epictl_cli(parent_type)
         result = cli.apply(response=response, updated=updated, entity_type=entity_type)
+        if output == "json":
+            typer.echo(json.dumps(result, indent=2))
+        else:
+            typer.echo(result["message"])
     except Exception as e:
         typer.secho(f"Error formatting response for application: {e}", err=True)
         raise typer.Exit(1)

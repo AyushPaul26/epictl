@@ -14,7 +14,7 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
         response: dict,
         updated: bool,
         entity_type: str,
-    ) -> None:
+    ) -> dict:
         """Update an existing entity of the given type.
 
         Args:
@@ -25,13 +25,16 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
         """
 
         if updated:
-            typer.echo(
-                f"Entity {response['DirectiveID']} of type {entity_type} has been updated."
-            )
+            message = f"Entity {response['DirectiveID']} of type {entity_type} has been updated."
         else:
-            typer.echo(
-                f"Entity {response['DirectiveID']} of type {entity_type} has not been updated."
-            )
+            message = f"Entity {response['DirectiveID']} of type {entity_type} has not been updated."
+
+        return {
+            "success": updated,
+            "message": message,
+            "results": response,
+            "entity_type": entity_type,
+        }
 
     # epictl apply BPM -f manifest.json. parent_id from manifest.json
     def apply(
