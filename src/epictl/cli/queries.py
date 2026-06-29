@@ -14,7 +14,9 @@ from .constants import VALID_ENTITY_TYPES
 @app.command()
 def get(
     entity_type: str,
-    output: str = typer.Option("table", help="Output the entities in JSON format."),
+    output: Annotated[
+        str | None, typer.Option(help="Output the entities in JSON format.")
+    ] = "table",
 ) -> None:
     """Get all entities of the given type.
 
@@ -195,12 +197,16 @@ def validate_code(
             code=code,
         )
     except Exception as e:
-        typer.echo(f"Error getting client: {e}")
+        typer.secho(f"Error getting client: {e}", err=True)
         raise typer.Exit(1)
 
     try:
         cli = get_epictl_cli(entity_type)
-        cli.validate_code(validation_results, output)
+        results = cli.validate_code(validation_results, output)
+        if output == "json":
+            typer.echo(results["results"])
+        else:
+            typer.echo(results["message"])
     except Exception as e:
-        typer.echo(f"Error getting cli: {e}")
+        typer.secho(f"Error getting cli: {e}", err=True)
         raise typer.Exit(1)

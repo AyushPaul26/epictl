@@ -24,13 +24,15 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             updated: Whether the entity was updated.
         """
         if updated:
-            typer.echo(
-                f"Entity {response['DirectiveID']} of type {entity_type} has been updated."
-            )
+            message = f"Entity {response['DirectiveID']} of type {entity_type} has been updated."
         else:
-            typer.echo(
-                f"Entity {response['DirectiveID']} of type {entity_type} has not been updated."
-            )
+            message = f"Entity {response['DirectiveID']} of type {entity_type} has not been updated."
+
+        return {
+            "success": updated,
+            "message": message,
+            "entity_type": entity_type,
+        }
 
     # epictl apply BPM -f manifest.json. parent_id from manifest.json
     def apply(
@@ -56,7 +58,6 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
         return {
             "success": updated,
             "message": message,
-            "results": response,
             "entity_type": entity_type,
         }
 
@@ -75,11 +76,15 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
         """
 
         if deleted:
-            typer.echo(f"Entity {file.name} of type {entity_type} has been deleted.")
+            message = f"Entity {file.name} of type {entity_type} has been deleted."
         else:
-            typer.echo(
-                f"Entity {file.name} of type {entity_type} has not been deleted."
-            )
+            message = f"Entity {file.name} of type {entity_type} has not been deleted."
+
+        return {
+            "success": deleted,
+            "message": message,
+            "entity_type": entity_type,
+        }
 
     def init_manifest(
         self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str
@@ -121,8 +126,16 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             entity_type: The type of entity to clone a manifest for.
         """
         if success:
-            typer.echo(f"Manifest {results} of type {entity_type} has been cloned.")
+            message = f"Manifest {results} of type {entity_type} has been cloned."
         elif duplicate:
-            typer.echo(f"Manifest {results} of type {entity_type} already exists.")
+            message = f"Manifest {results} of type {entity_type} already exists."
         else:
-            typer.echo(f"Manifest {results} of type {entity_type} has not been cloned.")
+            message = f"Manifest {results} of type {entity_type} has not been cloned."
+
+        return {
+            "success": success,
+            "duplicate": duplicate,
+            "message": message,
+            "results": str(results),
+            "entity_type": entity_type,
+        }

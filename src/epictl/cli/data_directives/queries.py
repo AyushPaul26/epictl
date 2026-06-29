@@ -135,26 +135,25 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
             output: The output format to use.
         """
         if output == "json":
-            try:
-                typer.echo(json.dumps(validation_results, indent=2))
-            except Exception as e:
-                typer.echo(f"Error outputting validation results as JSON: {e}")
-                raise typer.Exit(1)
+            results = json.dumps(validation_results, indent=2)
+            return {
+                "success": True,
+                "message": "Validation results outputted as JSON",
+                "results": results,
+            }
         else:
-            try:
-                if not validation_results["returnObj"]["diagnostics"]:
-                    typer.echo("No errors found")
-                else:
-                    typer.echo(
-                        tabulate(
-                            validation_results["returnObj"]["diagnostics"],
-                            headers="keys",
-                            tablefmt="fancy_grid",
-                            numalign="center",
-                            stralign="left",
-                            maxcolwidths=50,
-                        )
-                    )
-            except Exception as e:
-                typer.echo(f"Error outputting validation results as table: {e}")
-                raise typer.Exit(1)
+            if not validation_results["returnObj"]["diagnostics"]:
+                message = "No errors found"
+            else:
+                message = tabulate(
+                    validation_results["returnObj"]["diagnostics"],
+                    headers="keys",
+                    tablefmt="fancy_grid",
+                    numalign="center",
+                    stralign="left",
+                    maxcolwidths=50,
+                )
+            return {
+                "success": True,
+                "message": message,
+            }

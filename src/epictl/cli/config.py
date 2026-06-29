@@ -10,9 +10,7 @@ from typing import Annotated
 # epictl config-set 123e4567-e89b-12d3-a456-426614174000
 @app.command()
 def config_set(
-    config_id: str = typer.Argument(
-        ..., help="The ID of the config to set as active."
-    ),
+    config_id: str = typer.Argument(..., help="The ID of the config to set as active."),
 ) -> None:
     """
     Set the active config.
@@ -29,9 +27,7 @@ def config_set(
 # epictl config-get --output json
 @app.command()
 def config_get(
-    output: str = typer.Option(
-        "table", help="Output the configs in JSON format."
-    ),
+    output: str = typer.Option("table", help="Output the configs in JSON format."),
 ) -> None:
     """
     Get the active config.
@@ -51,9 +47,7 @@ def config_get(
 # epictl delete-config 123e4567-e89b-12d3-a456-426614174000
 @app.command()
 def config_delete(
-    config_id: str = typer.Argument(
-        ..., help="The ID of the config to delete."
-    ),
+    config_id: str = typer.Argument(..., help="The ID of the config to delete."),
 ) -> None:
     """
     Delete a config.
@@ -69,25 +63,20 @@ def config_delete(
 
 @app.command()
 def config_create(
-    base_url: Annotated[
-        str, typer.Option(..., help="The base URL of the config.")
-    ],
-    username: Annotated[
-        str, typer.Option(..., help="The username of the config.")
-    ],
-    password: Annotated[
-        str, typer.Option(..., help="The password of the config.")
-    ],
-    api_key: Annotated[
-        str, typer.Option(..., help="The API key of the config.")
-    ],
+    base_url: Annotated[str, typer.Option(..., help="The base URL of the config.")],
+    username: Annotated[str, typer.Option(..., help="The username of the config.")],
+    password: Annotated[str, typer.Option(..., help="The password of the config.")],
+    api_key: Annotated[str, typer.Option(..., help="The API key of the config.")],
+    output: Annotated[
+        str | None, typer.Option(help="Output the results in JSON format.")
+    ] = "table",
 ) -> None:
     """
     Create a new config.
     """
     # create the config
     e = EpiCtlConfigClient()
-    success = e.upsert_config(
+    success, config_id = e.upsert_config(
         {
             "base_url": base_url,
             "username": username,
@@ -95,7 +84,23 @@ def config_create(
             "api_key": api_key,
         }
     )
-    if success:
-        typer.echo(f"Config created successfully.")
+    if output == "json":
+        if success:
+            result = {
+                "success": True,
+                "message": "Config created successfully",
+                "config_id": config_id,
+            }
+            typer.echo(json.dumps(result, indent=2))
+        else:
+            result = {
+                "success": False,
+                "message": "Failed to create config",
+                "config_id": None,
+            }
+            typer.echo(json.dumps(result, indent=2))
     else:
-        typer.echo(f"Failed to create config.")
+        if success:
+            typer.echo("Config created successfully.")
+        else:
+            typer.echo("Failed to create config.")

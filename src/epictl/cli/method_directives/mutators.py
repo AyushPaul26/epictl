@@ -32,7 +32,6 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
         return {
             "success": updated,
             "message": message,
-            "results": response,
             "entity_type": entity_type,
         }
 
@@ -61,7 +60,6 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
         return {
             "success": updated,
             "message": message,
-            "results": response,
             "entity_type": entity_type,
         }
 

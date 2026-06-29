@@ -228,7 +228,7 @@ def delete(
     try:
         manifest_data = json.load(open(file))
     except Exception as e:
-        typer.echo(f"Error reading manifest file: {e}")
+        typer.secho(f"Error reading manifest file: {e}", err=True)
         raise typer.Exit(1)
 
     try:
@@ -239,18 +239,18 @@ def delete(
             manifest_file_path=file,
         )
     except Exception as e:
-        typer.echo(f"Error deleting entity with client: {e}")
+        typer.secho(f"Error deleting entity with client: {e}", err=True)
         raise typer.Exit(1)
 
     try:
         cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
-        results = cli.delete(file=file, deleted=deleted, entity_type=entity_type)
+        result = cli.delete(file=file, deleted=deleted, entity_type=entity_type)
         if output == "json":
-            typer.echo(json.dumps(results, indent=2))
+            typer.echo(json.dumps(result, indent=2))
         else:
-            typer.echo(results["message"])
+            typer.echo(result["message"])
     except Exception as e:
-        typer.echo(f"Error formatting response for deletion: {e}")
+        typer.secho(f"Error formatting response for deletion: {e}", err=True)
         raise typer.Exit(1)
 
 
