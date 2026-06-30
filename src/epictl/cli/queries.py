@@ -58,7 +58,7 @@ def get(
 def describe(
     entity_type: str,
     entity_id: Annotated[
-        str | None, typer.Argument(help="The ID of the entity to get.")
+        str | None, typer.Option(help="The ID of the entity to get.")
     ] = "",
     file: Annotated[Path | None, typer.Option(help="The manifest file to use.")] = None,
     code: Annotated[

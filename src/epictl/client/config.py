@@ -40,7 +40,8 @@ class EpiCtlConfig:
             # update the existing config
             existing_config.update(new_config)
         else:
-            # add the new config
+            # add the new configedbnbgkckvvkdikgcft
+
             config["configs"].append(new_config)
 
         # save the config to the file
