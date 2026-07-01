@@ -25,9 +25,9 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
         """
 
         if updated:
-            message = f"Entity {response['DirectiveID']} of type {entity_type} has been updated."
+            message = f"Entity {response['DirectiveID'] if response['DirectiveID'] else response['Name']} of type {entity_type} has been updated."
         else:
-            message = f"Entity {response['DirectiveID']} of type {entity_type} has not been updated."
+            message = f"Entity {response['DirectiveID'] if response['DirectiveID'] else {response['Name']}} of type {entity_type} has not been updated."
 
         return {
             "success": updated,

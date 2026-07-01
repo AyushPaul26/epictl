@@ -194,8 +194,6 @@ def apply(
         typer.secho(f"Error applying entity with client: {e}", err=True)
         raise typer.Exit(1)
 
-    # print(response)
-
     try:
         cli = get_epictl_cli(parent_type)
         result = cli.apply(response=response, updated=updated, entity_type=entity_type)

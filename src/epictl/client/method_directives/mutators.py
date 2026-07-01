@@ -69,10 +69,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 f"Could not find bpm: {manifest_data['bpmConfig']['DirectiveID']} for bom {manifest_data['epictl']['parent_type']} {manifest_data['epictl']['bomId']} in epicor."
             )
 
-        # print("old_bpm")
-        # print(json.dumps(old_bpm, indent=2))
-        # return
-
         # check if we are updating the body, if yes get the body from the xml file or use the manifest body
         # assuming already have the bpm data we want to update and validate the code
         updated_body = False
@@ -137,10 +133,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         Returns:
             The bpm data and whether the bpm was created.
         """
-        # parent_type = manifest_data["epictl"]["parent_type"]
-        # if manifest_data.get("epictl", {}).get("bomId", None) is None:
-        #     raise Exception("bomId required in manifest file")
-
         # get both the bom and bpm data
         bom_data = self.describe(
             "bom", manifest_data["epictl"]["bomId"]
@@ -153,8 +145,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         # Commented out for now, was blocking the creation of bpms made through init-manifest
         # since a bpm created though init-manifest doesnt have a DirectiveID yet
         # --------------------------------
-        # print("bpm_id")
-        # print(bpm_id)
         # if bpm_id:  # if the bpm id is not empty
         #     try:
         #         bpm = self.describe(
@@ -164,8 +154,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         #             parent_id=manifest_data["epictl"]["bomId"],
         #         )
         #     except Exception as e:
-        #         print("error")
-        #         print(e)
         #         if "not found" in str(e):
         #             is_created = False  # if error, bpm has not been created yet
         #         else:
@@ -426,6 +414,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                     manifest_file_path = file
 
         # default to home directory if no file is provided
+        # default is never used for vscode extension since file is always the manifest dir path
         if not file:
             manifest_file_path = Path.home() / METHOD_MANIFEST_FILE_NAME
 
