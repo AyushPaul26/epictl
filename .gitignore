@@ -119,6 +119,7 @@ BodyTemplate.xml
 code_validation.json
 old_mutators.py
 .epictl/
+newDataBpm.cs
 
 old_files/
 

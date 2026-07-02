@@ -41,7 +41,7 @@ def config_get(
         typer.echo(json.dumps(configs, indent=2))
     # output the configs as a table
     else:
-        typer.echo(tabulate(configs, headers="keys", tablefmt="grid"))
+        typer.echo(tabulate(configs, headers="keys", tablefmt="fancy_grid"))
 
 
 # epictl delete-config 123e4567-e89b-12d3-a456-426614174000
@@ -104,3 +104,41 @@ def config_create(
             typer.echo("Config created successfully.")
         else:
             typer.echo("Failed to create config.")
+
+
+@app.command()
+def config_active(
+    output: Annotated[
+        str | None, typer.Option(help="Output the results in JSON format.")
+    ] = "table",
+) -> None:
+    """
+    Get the active config.
+    """
+    # get the active config
+    e = EpiCtlConfigClient()
+    try:
+        config = e.load_config()
+    except Exception as e:
+        typer.echo(
+            json.dumps(
+                {
+                    "success": False,
+                    "message": f"Failed to get active config: {e}",
+                },
+                indent=2,
+            )
+        )
+
+    if output == "json":
+        typer.echo(
+            json.dumps(
+                {
+                    "success": True,
+                    "active_config": config["active_config"],
+                },
+                indent=2,
+            )
+        )
+    else:
+        typer.echo(f"Active config: {config['active_config']}")

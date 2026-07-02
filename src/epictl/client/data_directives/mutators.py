@@ -487,7 +487,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 file_parent.mkdir(parents=True, exist_ok=True)
 
             if file.is_dir():
-                file = file / f"{bpm_data['Name']}Manifest.json"
+                file = file / f"{bpm_data['Name']}.json"
 
             if file.exists():
                 return (file, False, True)

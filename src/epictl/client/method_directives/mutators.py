@@ -106,6 +106,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         for key in new_bpm_data:
             manifest_data["bpmConfig"][key] = new_bpm_data[key]
         manifest_data["bpmConfig"]["RowMod"] = ""
+
         try:
             manifest_file_path.write_text(json.dumps(manifest_data, indent=2))
         except Exception as e:
@@ -463,7 +464,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
 
             # Check if `file` is a folder, create manifest file in folder
             if file.is_dir():
-                file = file / f"{bpm_data['Name']}Manifest.json"
+                file = file / f"{bpm_data['Name']}.json"
 
             # check if the file already exists
             if file.exists():

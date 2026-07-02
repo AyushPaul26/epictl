@@ -1,7 +1,5 @@
-import typer
+import json
 import pathlib
-from pathlib import Path
-from typing import Annotated
 
 from ..interfaces import EpiCtlCliMutatorsInterface
 
@@ -24,9 +22,13 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             updated: Whether the entity was updated.
         """
         if updated:
-            message = f"Entity {response['DirectiveID']} of type {entity_type} has been updated."
+            message = (
+                f"Entity {response['Name']} of type {entity_type} has been updated."
+            )
         else:
-            message = f"Entity {response['DirectiveID']} of type {entity_type} has not been updated."
+            message = (
+                f"Entity {response['Name']} of type {entity_type} has not been updated."
+            )
 
         return {
             "success": updated,
@@ -51,9 +53,13 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             epictl apply bpm
         """
         if updated:
-            message = f"Entity {response['DirectiveID']} of type {entity_type} has been applied."
+            message = (
+                f"Entity {response['Name']} of type {entity_type} has been applied."
+            )
         else:
-            message = f"Entity {response['DirectiveID']} of type {entity_type} has not been applied."
+            message = (
+                f"Entity {response['Name']} of type {entity_type} has not been applied."
+            )
 
         return {
             "success": updated,
