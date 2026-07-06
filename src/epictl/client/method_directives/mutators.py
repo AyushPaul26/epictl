@@ -442,7 +442,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         parent_id: str,
         manifest_file: Path,
         for_extension: bool = False,
-    ) -> tuple[pathlib.Path, list[str], bool, bool]:
+    ) -> tuple[pathlib.Path, list[str], str, bool, bool]:
         """Clone a manifest for an existing bpm.
 
         Args:

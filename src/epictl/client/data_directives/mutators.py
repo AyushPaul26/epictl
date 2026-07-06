@@ -460,7 +460,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         parent_id: str,
         manifest_file: Path,
         for_extension: bool = False,
-    ) -> tuple[pathlib.Path, list[str], bool, bool]:
+    ) -> tuple[pathlib.Path, list[str], str, bool, bool]:
         """Clone a manifest for an existing entity.
 
         Args:
@@ -497,7 +497,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 manifest_file = manifest_file / f"{bpm_data['Name']}.json"
 
             if manifest_file.exists():
-                return (manifest_file, [], False, True)
+                return (manifest_file, [], bpm_data["Name"], False, True)
 
             new_bpm["bpmConfig"] = bpm_data
             new_bpm["epictl"]["tableId"] = parent_id
@@ -509,7 +509,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 bpm_data["Body"], for_extension=for_extension
             )
 
-            return (manifest_file, code_lines, True, False)
+            return (manifest_file, code_lines, bpm_data["Name"], True, False)
 
         except Exception as e:
             raise Exception(f"Error creating new table  manifest file: {e}")
