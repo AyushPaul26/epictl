@@ -11,6 +11,12 @@ from ..constants import (
     BPM_DIRECTIVE_KEYS,
 )
 
+from ....cli.method_directives.utils.queries import (
+    body_parser,
+    body_code_parser,
+    display_code,
+)
+
 
 def get_initial_bom_bpm(new_bpm, session, base_url) -> dict:
     """Get the initial BOM BPM.
@@ -113,3 +119,23 @@ def set_init_manifest_data(manifest_bpm_data: dict, bom: dict) -> dict:
     manifest_bpm_data["bpmConfig"]["BpMethodCode"] = bom["BpMethodCode"]
     manifest_bpm_data["epictl"]["bomId"] = bom["SysRowID"]
     return manifest_bpm_data
+
+
+def get_code_for_clone(body: str, for_extension: bool = False) -> str:
+    """Get the code for the clone.
+
+    Args:
+        body: The body of the BPM.
+    Returns:
+        The code for the clone.
+    """
+
+    body_code = body_parser(body, "<DirectiveStep.Action>", "</DirectiveStep.Action>")
+    body_code_lines = body_code_parser(body_code)
+    code_lines = display_code(
+        body_code_lines,
+        len(body_code_lines),
+        total_lines=len(body_code_lines),
+        for_extension=for_extension,
+    )
+    return code_lines

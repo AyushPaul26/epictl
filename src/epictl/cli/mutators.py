@@ -319,7 +319,8 @@ def clone_manifest(
     entity_type: str,
     bpm_id: str,
     parent_id: str,
-    file: Path | None = None,
+    manifest_file: Path | None = None,
+    for_extension: bool = False,
     output: Annotated[
         str, typer.Option(help="The output format of the response. (json or text)")
     ] = "table",
@@ -343,8 +344,11 @@ def clone_manifest(
 
     try:
         client = get_epictl_client(entity_type)
-        results, success, duplicate = client.clone_manifest(
-            bpm_id=bpm_id, parent_id=parent_id, file=file
+        results, code_lines, name, success, duplicate = client.clone_manifest(
+            bpm_id=bpm_id,
+            parent_id=parent_id,
+            manifest_file=manifest_file,
+            for_extension=for_extension,
         )
     except Exception as e:
         typer.secho(f"Error cloning manifest with client: {e}", err=True)
@@ -359,6 +363,8 @@ def clone_manifest(
             entity_type=entity_type,
         )
         if output == "json":
+            result["codeLines"] = code_lines
+            result["name"] = name
             typer.echo(json.dumps(result, indent=2))
         else:
             typer.echo(result)

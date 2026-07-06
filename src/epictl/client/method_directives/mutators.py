@@ -17,6 +17,7 @@ from .utils.mutators import (
     get_initial_bom_bpm,
     create_in_order_manifest,
     set_init_manifest_data,
+    get_code_for_clone,
 )
 from .utils.queries import validate_code, find_entity
 
@@ -436,15 +437,19 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
 
     # might just become an "edit" command in the
     def clone_manifest(
-        self, bpm_id: str, parent_id: str, file: Path
-    ) -> tuple[pathlib.Path, bool, bool]:
+        self,
+        bpm_id: str,
+        parent_id: str,
+        manifest_file: Path,
+        for_extension: bool = False,
+    ) -> tuple[pathlib.Path, list[str], bool, bool]:
         """Clone a manifest for an existing bpm.
 
         Args:
             bpm_id: The ID of the BPM to create the manifest for (DirectiveID).
             parent_id: The identifier information of the parent entity (SysRowID).
         Returns:
-            The manifest file path, success, duplicate
+            The manifest file path, code lines, success, duplicate
         """
 
         new_bpm = copy.deepcopy(METHOD_MANIFEST_FILE_DEFAULT)
@@ -458,23 +463,29 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             )[1][0]
 
             # Ensure the path to `file` exists and create if necessary
-            if file is not None:
-                file_parent = file if file.is_dir() else file.parent
-                file_parent.mkdir(parents=True, exist_ok=True)
+            if manifest_file is not None:
+                manifest_file_parent = (
+                    manifest_file if manifest_file.is_dir() else manifest_file.parent
+                )
+                manifest_file_parent.mkdir(parents=True, exist_ok=True)
 
             # Check if `file` is a folder, create manifest file in folder
-            if file.is_dir():
-                file = file / f"{bpm_data['Name']}.json"
+            if manifest_file.is_dir():
+                manifest_file = manifest_file / f"{bpm_data['Name']}.json"
 
             # check if the file already exists
-            if file.exists():
-                return (file, False, True)
+            if manifest_file.exists():
+                return (manifest_file, [], bpm_data["Name"], False, True)
 
             new_bpm["bpmConfig"] = bpm_data
             new_bpm["epictl"]["bomId"] = parent_id
-            file.write_text(json.dumps(new_bpm, indent=2))
+            manifest_file.write_text(json.dumps(new_bpm, indent=2))
 
-            return (file, True, False)
+            code_lines = get_code_for_clone(
+                bpm_data["Body"], for_extension=for_extension
+            )
+
+            return (manifest_file, code_lines, bpm_data["Name"], True, False)
 
         except Exception as e:
             raise Exception(f"Error creating new method manifest file: {e}")

@@ -18,6 +18,7 @@ from .utils.mutators import (
     create_in_order_manifest,
     get_table_columns,
     set_init_manifest_data,
+    get_code_for_clone,
 )
 from .utils.queries import validate_code, find_entity
 
@@ -454,15 +455,15 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         return (manifest_file_path, False, True)
 
     def clone_manifest(
-        self, bpm_id: str, parent_id: str, file: Path
-    ) -> tuple[pathlib.Path, bool, bool]:
+        self, bpm_id: str, parent_id: str, manifest_file: Path
+    ) -> tuple[pathlib.Path, list[str], bool, bool]:
         """Clone a manifest for an existing entity.
 
         Args:
             bpm_id: The ID of the BPM to create the manifest for (DirectiveID).
             parent_id: The identifier information of the parent entity (SysRowID).
         Returns:
-            The manifest file path, success, duplicate
+            The manifest file path, code lines, success, duplicate
         """
 
         new_bpm = copy.deepcopy(DATA_MANIFEST_FILE_DEFAULT)
@@ -482,23 +483,27 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
 
             # manifest_file_path = Path.home() / f"{bpm_data['Name']}Manifest.json"
 
-            if file is not None:
-                file_parent = file if file.is_dir() else file.parent
-                file_parent.mkdir(parents=True, exist_ok=True)
+            if manifest_file is not None:
+                manifest_file_parent = (
+                    manifest_file if manifest_file.is_dir() else manifest_file.parent
+                )
+                manifest_file_parent.mkdir(parents=True, exist_ok=True)
 
-            if file.is_dir():
-                file = file / f"{bpm_data['Name']}.json"
+            if manifest_file.is_dir():
+                manifest_file = manifest_file / f"{bpm_data['Name']}.json"
 
-            if file.exists():
-                return (file, False, True)
+            if manifest_file.exists():
+                return (manifest_file, [], False, True)
 
             new_bpm["bpmConfig"] = bpm_data
             new_bpm["epictl"]["tableId"] = parent_id
             new_bpm["epictl"]["columns"] = type_info["columns"]
             new_bpm["epictl"]["keyColumns"] = type_info["keyColumns"]
-            file.write_text(json.dumps(new_bpm, indent=2))
+            manifest_file.write_text(json.dumps(new_bpm, indent=2))
 
-            return (file, True, False)
+            code_lines = get_code_for_clone(bpm_data["Body"])
+
+            return (manifest_file, code_lines, True, False)
 
         except Exception as e:
             raise Exception(f"Error creating new table  manifest file: {e}")

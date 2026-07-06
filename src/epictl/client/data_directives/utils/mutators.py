@@ -10,6 +10,7 @@ from ..constants import (
     INITIAL_BPM_TABLE_UPDATE_CONFIG_KEYS,
 )
 from ..utils.queries import validate_code
+from ....cli.method_directives.utils.queries import body_parser, body_code_parser
 
 
 def get_parent_data(parent_type, parent_id, describe_fn) -> dict:
@@ -168,3 +169,16 @@ def set_init_manifest_data(
     manifest_bpm_data["epictl"]["columns"] = type_info["columns"]
     manifest_bpm_data["epictl"]["keyColumns"] = type_info["keyColumns"]
     return manifest_bpm_data
+
+
+def get_code_for_clone(body: str) -> str:
+    """Get the code for the clone.
+
+    Args:
+        body: The body of the BPM.
+    Returns:
+        The code for the clone.
+    """
+    body_code = body_parser(body, "<DirectiveStep.Action>", "</DirectiveStep.Action>")
+    body_code_lines = body_code_parser(body_code)
+    return body_code_lines
