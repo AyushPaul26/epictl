@@ -455,7 +455,11 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         return (manifest_file_path, False, True)
 
     def clone_manifest(
-        self, bpm_id: str, parent_id: str, manifest_file: Path
+        self,
+        bpm_id: str,
+        parent_id: str,
+        manifest_file: Path,
+        for_extension: bool = False,
     ) -> tuple[pathlib.Path, list[str], bool, bool]:
         """Clone a manifest for an existing entity.
 
@@ -501,7 +505,9 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
             new_bpm["epictl"]["keyColumns"] = type_info["keyColumns"]
             manifest_file.write_text(json.dumps(new_bpm, indent=2))
 
-            code_lines = get_code_for_clone(bpm_data["Body"])
+            code_lines = get_code_for_clone(
+                bpm_data["Body"], for_extension=for_extension
+            )
 
             return (manifest_file, code_lines, True, False)
 

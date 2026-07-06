@@ -10,7 +10,11 @@ from ..constants import (
     INITIAL_BPM_TABLE_UPDATE_CONFIG_KEYS,
 )
 from ..utils.queries import validate_code
-from ....cli.method_directives.utils.queries import body_parser, body_code_parser
+from ....cli.method_directives.utils.queries import (
+    body_parser,
+    body_code_parser,
+    display_code,
+)
 
 
 def get_parent_data(parent_type, parent_id, describe_fn) -> dict:
@@ -171,7 +175,7 @@ def set_init_manifest_data(
     return manifest_bpm_data
 
 
-def get_code_for_clone(body: str) -> str:
+def get_code_for_clone(body: str, for_extension: bool = False) -> str:
     """Get the code for the clone.
 
     Args:
@@ -181,4 +185,10 @@ def get_code_for_clone(body: str) -> str:
     """
     body_code = body_parser(body, "<DirectiveStep.Action>", "</DirectiveStep.Action>")
     body_code_lines = body_code_parser(body_code)
-    return body_code_lines
+    code_lines = display_code(
+        body_code_lines,
+        len(body_code_lines),
+        total_lines=len(body_code_lines),
+        for_extension=for_extension,
+    )
+    return code_lines
