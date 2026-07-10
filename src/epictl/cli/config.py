@@ -5,6 +5,7 @@ import typer
 import json
 from tabulate import tabulate
 from typing import Annotated
+from pathlib import Path
 
 
 # epictl config-set 123e4567-e89b-12d3-a456-426614174000
@@ -130,15 +131,21 @@ def config_active(
             )
         )
 
+    active_config = next(
+        config_item
+        for config_item in config["configs"]
+        if config_item["id"] == config["active_config"]
+    )
+
     if output == "json":
         typer.echo(
             json.dumps(
                 {
                     "success": True,
-                    "active_config": config["active_config"],
+                    "active_config": Path(active_config["base_url"]).name,
                 },
                 indent=2,
             )
         )
     else:
-        typer.echo(f"Active config: {config['active_config']}")
+        typer.echo(f"Active config: {Path(active_config['base_url']).name}")
