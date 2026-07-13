@@ -53,6 +53,12 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
             int | None,
             typer.Option(help="How much code to display. -1 for all. (used for BPMs)"),
         ] = None,
+        with_code: Annotated[
+            bool,
+            typer.Option(
+                help="Whether to include the code in the response for an extension."
+            ),
+        ] = False,
         output: Annotated[
             str | None, typer.Option(help="Output the entity in JSON format.")
         ] = "table",
@@ -64,6 +70,7 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
             entity_id: The ID of the entity to get.
             file: The manifest file to use.
             code: The number of lines of code to display. (-1 for all)
+            with_code: Whether to include the code in the response for an extension.
             parent_type: The type of the parent entity to get the child entities from.
             parent_id: The ID of the parent entity to get the child entities from.
             output: The output format to use.
@@ -81,7 +88,9 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
             bpmMessage = ""
             # format_data_for_display also print the code to the terminal
             formatted_entity = format_data_for_display(
-                entity_type=entity_type, entity=entity, code=code
+                entity_type=entity_type,
+                entity=entity,
+                code=code,
             )
             if formatted_entity[0]:
                 bomMessage = "Data Directive (Table) \n"

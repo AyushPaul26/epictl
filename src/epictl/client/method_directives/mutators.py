@@ -17,7 +17,7 @@ from .utils.mutators import (
     get_initial_bom_bpm,
     create_in_order_manifest,
     set_init_manifest_data,
-    get_code_for_clone,
+    get_code_from_body,
 )
 from .utils.queries import validate_code, find_entity
 
@@ -481,7 +481,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             new_bpm["epictl"]["bomId"] = parent_id
             manifest_file.write_text(json.dumps(new_bpm, indent=2))
 
-            code_lines = get_code_for_clone(
+            code_lines = get_code_from_body(
                 bpm_data["Body"], for_extension=for_extension
             )
 

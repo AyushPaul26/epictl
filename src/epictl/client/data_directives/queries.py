@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 from .constants import TABLE_CONTEXT_HEADER
 from .utils.queries import validate_code as validate_data_code, find_entity
+from .utils.mutators import get_code_from_body
 
 
 class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
@@ -52,6 +53,7 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
         file_data: dict | None = None,
         parent_type: str | None = None,
         parent_id: str | None = None,
+        with_code: bool = False,
         output: str = "table",
     ) -> dict:
         """Get a full readout of a single entity of the given type.
@@ -62,6 +64,7 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
             file_data: The manifest file data to use.
             parent_type: The type of the parent entity to get the child entities from.
             parent_id: The ID of the parent entity to get the child entities from.
+            with_code: Whether to include the code in the response for an extension.
             output: The output format to use.
             code: The number of lines of code to display.
         Examples:
@@ -86,6 +89,13 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
                 )
             bpm_data = response.json()
 
+            if with_code:
+                if bpm_data["Body"]:
+                    bpm_data["code"] = get_code_from_body(
+                        bpm_data["Body"], for_extension=with_code
+                    )
+                else:
+                    bpm_data["code"] = ""
             return [[parent_entity], bpm_data]
 
         # entity type is a bpm
@@ -114,6 +124,11 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
         bpm = find_entity(bpm_list, entity_id, key="DirectiveID")
         if not bpm:
             raise Exception(f"BPM {entity_id} not found")
+        if with_code:
+            if bpm["Body"]:
+                bpm["code"] = get_code_from_body(bpm["Body"], for_extension=with_code)
+            else:
+                bpm["code"] = ""
         return [[], [bpm]]
 
     def validate_code(

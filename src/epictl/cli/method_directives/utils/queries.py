@@ -100,12 +100,16 @@ def body_code_parser(body_code: str) -> list[str]:
         A list of strings representing lines of code of the BPM.
     """
     # find the start of the code
-    start_code_delimiter = (
-        body_code.find("ilbma:CustomCodeAction")
-        + len("ilbma:CustomCodeAction")
-        + len('Code=\\"')
-    )
-    body_code = clean_code_line(body_code[start_code_delimiter:])
+    start_idx = body_code.find("ilbma:CustomCodeAction")
+    if start_idx == -1:
+        return []
+
+    start_of_code = 'Code="'
+    code_idx = body_code.find(start_of_code, start_idx)
+    if code_idx == -1:
+        return []
+
+    body_code = clean_code_line(body_code[code_idx + len(start_of_code) :])
 
     # get lines of code from the body code
     body_code_lines = body_code.split("\\n")

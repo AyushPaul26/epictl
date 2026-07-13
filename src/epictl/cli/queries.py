@@ -77,6 +77,12 @@ def describe(
             help="The ID of the parent entity to get the child entities from."
         ),
     ] = None,
+    with_code: Annotated[
+        bool,
+        typer.Option(
+            help="Whether to include the code in the response for an extension."
+        ),
+    ] = False,
     output: Annotated[
         str | None, typer.Option(help="Output the entity in JSON format.")
     ] = "table",
@@ -90,8 +96,10 @@ def describe(
         code: The number of lines of code to display. (-1 for all)
         parent_type: The type of the parent entity to get the child entities from.
         parent_id: The ID of the parent entity to get the child entities from.
+        with_code: Whether to include the code in the response for an extension.
         output: The output format to use.
     """
+
     # if file is provided, load the manifest data
     manifest_data = None
     if file:
@@ -128,6 +136,7 @@ def describe(
             file_data=manifest_data if manifest_data else None,
             parent_type=parent_type,
             parent_id=parent_id,
+            with_code=with_code,
             output=output,
         )
     except Exception as e:
@@ -142,7 +151,11 @@ def describe(
             else get_epictl_cli(entity_type)
         )
         results = cli.describe(
-            entity_type=entity_type, entity=entity, code=code, output=output
+            entity_type=entity_type,
+            entity=entity,
+            code=code,
+            output=output,
+            with_code=with_code,
         )
         if output == "json":
             typer.echo(json.dumps(results, indent=2))

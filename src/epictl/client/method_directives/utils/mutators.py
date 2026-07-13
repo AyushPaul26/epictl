@@ -121,7 +121,7 @@ def set_init_manifest_data(manifest_bpm_data: dict, bom: dict) -> dict:
     return manifest_bpm_data
 
 
-def get_code_for_clone(body: str, for_extension: bool = False) -> str:
+def get_code_from_body(body: str, for_extension: bool = False) -> str:
     """Get the code for the clone.
 
     Args:
@@ -129,7 +129,6 @@ def get_code_for_clone(body: str, for_extension: bool = False) -> str:
     Returns:
         The code for the clone.
     """
-
     body_code = body_parser(body, "<DirectiveStep.Action>", "</DirectiveStep.Action>")
     body_code_lines = body_code_parser(body_code)
     code_lines = display_code(

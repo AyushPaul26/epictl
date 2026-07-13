@@ -175,7 +175,7 @@ def set_init_manifest_data(
     return manifest_bpm_data
 
 
-def get_code_for_clone(body: str, for_extension: bool = False) -> str:
+def get_code_from_body(body: str, for_extension: bool = False) -> str:
     """Get the code for the clone.
 
     Args:

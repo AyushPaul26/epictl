@@ -53,6 +53,12 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
             int | None,
             typer.Option(help="How much code to display. -1 for all. (used for BPMs)"),
         ] = None,
+        with_code: Annotated[
+            bool,
+            typer.Option(
+                help="Whether to include the code in the response for an extension."
+            ),
+        ] = False,
         output: Annotated[
             str | None, typer.Option(help="Output the entity in JSON format.")
         ] = "table",
@@ -66,6 +72,7 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
             code: The number of lines of code to display. (-1 for all)
             parent_type: The type of the parent entity to get the child entities from.
             parent_id: The ID of the parent entity to get the child entities from.
+            with_code: Whether to include the code in the response.
             output: The output format to use.
         """
 

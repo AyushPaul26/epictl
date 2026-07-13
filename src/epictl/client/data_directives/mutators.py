@@ -18,7 +18,7 @@ from .utils.mutators import (
     create_in_order_manifest,
     get_table_columns,
     set_init_manifest_data,
-    get_code_for_clone,
+    get_code_from_body,
 )
 from .utils.queries import validate_code, find_entity
 
@@ -505,7 +505,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
             new_bpm["epictl"]["keyColumns"] = type_info["keyColumns"]
             manifest_file.write_text(json.dumps(new_bpm, indent=2))
 
-            code_lines = get_code_for_clone(
+            code_lines = get_code_from_body(
                 bpm_data["Body"], for_extension=for_extension
             )
 
