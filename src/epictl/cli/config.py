@@ -42,6 +42,16 @@ def config_get(
         typer.echo(json.dumps(configs, indent=2))
     # output the configs as a table
     else:
+        configs = [
+            {
+                "Base URL": config["base_url"],
+                "ID": config["id"][:8] + "...",
+                "Username": config["username"],
+                "Password": "********" if config["password"] else None,
+                "API Key": "********" if config["api_key"] else None,
+            }
+            for config in configs
+        ]
         typer.echo(tabulate(configs, headers="keys", tablefmt="fancy_grid"))
 
 
