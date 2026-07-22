@@ -59,17 +59,34 @@ def config_get(
 @app.command()
 def config_delete(
     config_id: str = typer.Argument(..., help="The ID of the config to delete."),
+    output: Annotated[
+        str | None, typer.Option(help="Output the results in JSON format.")
+    ] = "table",
 ) -> None:
     """
     Delete a config.
     """
     # delete the config
     e = EpiCtlConfigClient()
-    success = e.delete_config(config_id)
-    if success:
-        typer.echo(f"Config {config_id} deleted.")
-    else:
-        typer.echo(f"Failed to delete config {config_id}.")
+    try:
+        success = e.delete_config(config_id)
+        if output == "json":
+            typer.echo(
+                json.dumps(
+                    {"success": success, "message": "Config deleted successfully"},
+                    indent=2,
+                )
+            )
+        else:
+            if success:
+                typer.echo(f"Config {config_id} deleted.")
+            else:
+                typer.echo(f"Failed to delete config {config_id}.")
+    except Exception as e:
+        if output == "json":
+            typer.echo(json.dumps({"success": False, "message": str(e)}, indent=2))
+        else:
+            typer.echo(f"Failed to delete config {config_id}: {e}")
 
 
 @app.command()

@@ -294,7 +294,7 @@ CODE_VALIDATION_FUNCTION_DEFINITION = {
     "SupportsAdvancedFeatures": True,
     "SupportsDbAccessInCode": 0,
     "DebugMode": False,
-    "Arguments": [
+    "Arguments": [  # update
         {
             "Name": "lCheckForOrderChangedMsg",
             "TypeName": "System.Boolean",
