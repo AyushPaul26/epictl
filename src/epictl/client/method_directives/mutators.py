@@ -81,7 +81,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                     f"Could not read body file: {entity_data['Body']}. Error: {e}"
                 )
             validation_results = validate_code(
-                bpm_data=old_bpm,
+                bpm_data=manifest_data,
                 session=self.session,
                 base_url=self.config["base_url"],
                 code=code,
@@ -215,6 +215,8 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             for key in NOT_IN_MANIFEST:
                 manifest_data["bpmConfig"][key] = bpm_after_first_update[key]
             manifest_data["bpmConfig"]["RowMod"] = "U"
+            # Arguments are required by validate_code before the second update
+            manifest_data["epictl"]["arguments"] = get_bom_arguments(bom_data)
 
             # create in order manifest to send to the second update, (probably doesnt have to be in order actually)
             manifest_in_order = create_in_order_manifest(
@@ -251,9 +253,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             manifest_data["bpmConfig"] = bpm_after_second_update
             manifest_data["epictl"]["parent_type"] = parent_type
 
-            arguments = get_bom_arguments(bom_data)
-            manifest_data["epictl"]["arguments"] = arguments
-
             # save the manifest to the file
             try:
                 manifest_file_path.write_text(json.dumps(manifest_data, indent=2))
@@ -287,11 +286,10 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 except Exception as e:
                     raise Exception(f"Could not read body file: {bodyfile}. Error: {e}")
                 validation_results = validate_code(
-                    bpm_data=bpm_to_update,
+                    bpm_data=manifest_data,
                     session=self.session,
                     base_url=self.config["base_url"],
                     code=code,
-                    manifest_data=manifest_data,
                 )
                 if validation_results["returnObj"]["diagnostics"]:
                     typer.echo(

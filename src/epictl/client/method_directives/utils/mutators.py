@@ -79,7 +79,7 @@ def create_in_order_manifest(
                         f"Could not read body file: {bodyfile}. Error: {e}. Try using the --bodyfile option."
                     )
                 validation_results = validate_code(
-                    bpm_data=bpm_after_first_update,
+                    bpm_data=manifest_data,
                     session=session,
                     base_url=base_url,
                     code=code,
