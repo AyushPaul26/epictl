@@ -1,6 +1,9 @@
-import requests
+import copy
 import json
 from pathlib import Path
+
+import requests
+
 from ..constants import CODE_VALIDATION_FUNCTION_DEFINITION
 
 
@@ -22,35 +25,23 @@ def validate_code(
     Returns:
         A json object containing the validation results.
     """
-    # update the code validation function defintion with specific values based on the bpm data
-    CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data["BpMethodCode"]
-    CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["alias"] = bpm_data["BpMethodCode"]
-    CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] = bpm_data[
-        "BpMethodCode"
-    ].split(".")[-2]
-    CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["method"] = bpm_data[
-        "BpMethodCode"
-    ].split(".")[-1]
-    CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["name"] = (
-        CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] + "Tableset"
-    )
-    CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["assembly"] = (
-        "Erp.Contracts.BO." + CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
-    )
-    CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["TypeName"] = (
-        "Erp.Tablesets."
-        + CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][-1]["Type"]["name"]
-    )
-    CODE_VALIDATION_FUNCTION_DEFINITION["EfxCurrentFunctionId"] = bpm_data[
-        "DirectiveID"
-    ]
+    function_definition = copy.deepcopy(CODE_VALIDATION_FUNCTION_DEFINITION)
+    bp_method_code = bpm_data["bpmConfig"]["BpMethodCode"]
+    target_name = bp_method_code.split(".")[-2]
+    target_method = bp_method_code.split(".")[-1]
 
-    # serialize the ds field value
-    for arg in CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"]:
-        if arg.get("Name") == "ds":
+    function_definition["Target"]["id"] = bp_method_code
+    function_definition["Target"]["alias"] = bp_method_code
+    function_definition["Target"]["name"] = target_name
+    function_definition["Target"]["method"] = target_method
+    function_definition["EfxCurrentFunctionId"] = bpm_data["bpmConfig"]["DirectiveID"]
+    function_definition["Arguments"] = copy.deepcopy(bpm_data["epictl"]["arguments"])
+
+    for arg in function_definition["Arguments"]:
+        if "Type" in arg and not isinstance(arg["Type"], str):
             arg["Type"] = json.dumps(arg["Type"])
-    final_json = json.dumps(CODE_VALIDATION_FUNCTION_DEFINITION)
 
+    final_json = json.dumps(function_definition)
     if not final_json:
         raise Exception("Failed to serialize the code validation function definition")
 

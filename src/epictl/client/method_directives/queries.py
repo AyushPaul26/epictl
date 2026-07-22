@@ -149,7 +149,7 @@ class EpiCtlClientMethodDirectivesQueries(EpiCtlClientQueriesInterface):
         """
         bpm_data = json.load(open(manifest_file))
         validation_results = validate_method_code(
-            bpm_data=bpm_data["bpmConfig"],
+            bpm_data=bpm_data,
             session=self.session,
             base_url=self.config["base_url"],
             bodyfile=bodyfile,

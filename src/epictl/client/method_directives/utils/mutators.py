@@ -107,18 +107,46 @@ def create_in_order_manifest(
     return manifest_in_order
 
 
-def set_init_manifest_data(manifest_bpm_data: dict, bom: dict) -> dict:
+def set_init_manifest_data(
+    manifest_bpm_data: dict, bom: dict, arguments: list[dict]
+) -> dict:
     """Set the initial manifest data.
 
     Args:
         manifest_bpm_data: The manifest bpm data.
         bom: The BOM.
+        arguments: The BOM arguments.
     Returns:
         The manifest bpm data.
     """
     manifest_bpm_data["bpmConfig"]["BpMethodCode"] = bom["BpMethodCode"]
     manifest_bpm_data["epictl"]["bomId"] = bom["SysRowID"]
+    manifest_bpm_data["epictl"]["arguments"] = arguments
     return manifest_bpm_data
+
+
+def get_bom_arguments(bom: dict) -> list[dict]:
+    """Get the arguments for the BOM.
+
+    Args:
+        bom: The BOM.
+    Returns:
+        The arguments for the BOM.
+    """
+    arguments = bom[1]["returnObj"]["BpArgument"]
+    result = []
+
+    for argument in arguments:
+        itm = {}
+        itm["Name"] = argument["BpArgumentName"]
+        if argument["TypeInfo"]:
+            itm["Type"] = argument["TypeInfo"]
+        itm["TypeName"] = argument["Type"]
+        itm["Direction"] = 0 if argument["Direction"] == "INPUT" else 1
+        itm["Kind"] = 1
+        result.append(itm)
+
+    return result
 
 
 def get_code_from_body(body: str, for_extension: bool = False) -> str:

@@ -320,6 +320,7 @@ def clone_manifest(
     bpm_id: str,
     parent_id: str,
     manifest_file: Path | None = None,
+    code_file: Path | None = None,
     for_extension: bool = False,
     output: Annotated[
         str, typer.Option(help="The output format of the response. (json or text)")
@@ -331,6 +332,9 @@ def clone_manifest(
         entity_type: The type of entity to clone the manifest for (bom or table).
         bpm_id: The ID of the BPM to clone the manifest for (DirectiveID).
         parent_id: The identifier information of the parent entity (SysRowID).
+        manifest_file: The path to the manifest file.
+        code_file: The path to the code file.
+        for_extension: Whether to clone the manifest for an extension.
     """
     if parent_id is None:
         raise Exception("Parent SysRowID is required")
@@ -348,10 +352,24 @@ def clone_manifest(
             bpm_id=bpm_id,
             parent_id=parent_id,
             manifest_file=manifest_file,
+            code_file=code_file,
             for_extension=for_extension,
         )
     except Exception as e:
         typer.secho(f"Error cloning manifest with client: {e}", err=True)
+        raise typer.Exit(1)
+
+    # TODO: Need to know the name of the bpm we just cloned
+    # make code file path or overwrite if it exists
+    try:
+        if code_file:
+            code_file = Path(code_file)
+            if code_file.exists():
+                code_file.write_text(code_lines)
+            else:
+                code_file.write_text(code_lines)
+    except Exception as e:
+        typer.secho(f"Error writing code file: {e}", err=True)
         raise typer.Exit(1)
 
     try:
@@ -367,7 +385,7 @@ def clone_manifest(
             result["name"] = name
             typer.echo(json.dumps(result, indent=2))
         else:
-            typer.echo(result)
+            typer.echo(result["message"])
     except Exception as e:
         typer.secho(f"Error formatting response for cloning: {e}", err=True)
         raise typer.Exit(1)

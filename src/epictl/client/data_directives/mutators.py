@@ -458,7 +458,8 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         self,
         bpm_id: str,
         parent_id: str,
-        manifest_file: Path,
+        manifest_file: Path | None = None,
+        code_file: Path | None = None,
         for_extension: bool = False,
     ) -> tuple[pathlib.Path, list[str], str, bool, bool]:
         """Clone a manifest for an existing entity.
@@ -485,13 +486,14 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 table_data[1]["returnObj"]["BpArgument"][0]["TypeInfo"]
             )
 
-            # manifest_file_path = Path.home() / f"{bpm_data['Name']}Manifest.json"
+            # default to the cloned bpm's name in the current directory
+            if manifest_file is None:
+                manifest_file = Path.cwd() / f"{bpm_data['Name']}.json"
 
-            if manifest_file is not None:
-                manifest_file_parent = (
-                    manifest_file if manifest_file.is_dir() else manifest_file.parent
-                )
-                manifest_file_parent.mkdir(parents=True, exist_ok=True)
+            manifest_file_parent = (
+                manifest_file if manifest_file.is_dir() else manifest_file.parent
+            )
+            manifest_file_parent.mkdir(parents=True, exist_ok=True)
 
             if manifest_file.is_dir():
                 manifest_file = manifest_file / f"{bpm_data['Name']}.json"
@@ -505,9 +507,13 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
             new_bpm["epictl"]["keyColumns"] = type_info["keyColumns"]
             manifest_file.write_text(json.dumps(new_bpm, indent=2))
 
-            code_lines = get_code_from_body(
-                bpm_data["Body"], for_extension=for_extension
-            )
+            if code_file:
+                code_lines = get_code_from_body(bpm_data["Body"], True)
+
+            else:
+                code_lines = get_code_from_body(
+                    bpm_data["Body"], for_extension=for_extension
+                )
 
             return (manifest_file, code_lines, bpm_data["Name"], True, False)
 
