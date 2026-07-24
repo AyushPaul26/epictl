@@ -42,7 +42,7 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
         return tabulate(
             entities,
             headers="keys",
-            tablefmt="fancy_grid",
+            tablefmt="grid",
         )
 
     def describe(
@@ -95,7 +95,7 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                 bomMessage = bomMessage + (
                     tabulate(
                         formatted_entity[0][0],
-                        tablefmt="fancy_grid",
+                        tablefmt="grid",
                         numalign="center",
                         stralign="left",
                         maxcolwidths=50,
@@ -109,7 +109,7 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                         tabulate(
                             formatted_entity[1],
                             headers="keys",
-                            tablefmt="fancy_grid",
+                            tablefmt="grid",
                             numalign="center",
                             stralign="left",
                             maxcolwidths=50,
@@ -119,7 +119,7 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                     bpmMessage = bpmMessage + (
                         tabulate(
                             formatted_entity[1],
-                            tablefmt="fancy_grid",
+                            tablefmt="grid",
                             numalign="center",
                             stralign="left",
                             maxcolwidths=50,
@@ -155,7 +155,7 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
                 message = tabulate(
                     validation_results["returnObj"]["diagnostics"],
                     headers="keys",
-                    tablefmt="fancy_grid",
+                    tablefmt="grid",
                     numalign="center",
                     stralign="left",
                     maxcolwidths=50,

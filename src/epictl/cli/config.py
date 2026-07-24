@@ -52,7 +52,7 @@ def config_get(
             }
             for config in configs
         ]
-        typer.echo(tabulate(configs, headers="keys", tablefmt="fancy_grid"))
+        typer.echo(tabulate(configs, headers="keys", tablefmt="grid"))
 
 
 # epictl delete-config 123e4567-e89b-12d3-a456-426614174000

@@ -296,7 +296,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                         tabulate(
                             validation_results["returnObj"]["diagnostics"],
                             headers="keys",
-                            tablefmt="fancy_grid",
+                            tablefmt="grid",
                             numalign="center",
                             stralign="left",
                             maxcolwidths=50,

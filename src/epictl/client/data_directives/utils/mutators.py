@@ -109,7 +109,7 @@ def create_in_order_manifest(
             tabulate(
                 validation_results["returnObj"]["diagnostics"],
                 headers="keys",
-                tablefmt="fancy_grid",
+                tablefmt="grid",
                 numalign="center",
                 stralign="left",
                 maxcolwidths=50,
