@@ -453,6 +453,9 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         Args:
             bpm_id: The ID of the BPM to create the manifest for (DirectiveID).
             parent_id: The identifier information of the parent entity (SysRowID).
+            manifest_file: The path to the manifest file.
+            code_file: The path to the code file.
+            for_extension: Whether to return the code for an extension.
         Returns:
             The manifest file path, code lines, success, duplicate
         """

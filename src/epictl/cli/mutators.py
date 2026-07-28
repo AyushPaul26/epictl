@@ -359,18 +359,19 @@ def clone_manifest(
         typer.secho(f"Error cloning manifest with client: {e}", err=True)
         raise typer.Exit(1)
 
-    # TODO: Need to know the name of the bpm we just cloned
-    # make code file path or overwrite if it exists
-    try:
-        if code_file:
-            code_file = Path(code_file)
-            if code_file.exists():
-                code_file.write_text(code_lines)
-            else:
-                code_file.write_text(code_lines)
-    except Exception as e:
-        typer.secho(f"Error writing code file: {e}", err=True)
-        raise typer.Exit(1)
+    if not duplicate:
+        try:
+            if code_file:
+                if code_file.suffix != ".cs":
+                    code_file = code_file.with_suffix(".cs")
+                code_file = Path(code_file)
+                if code_file.exists():
+                    code_file.write_text(code_lines)
+                else:
+                    code_file.write_text(code_lines)
+        except Exception as e:
+            typer.secho(f"Error writing code file: {e}", err=True)
+            raise typer.Exit(1)
 
     try:
         cli = get_epictl_cli(entity_type)
