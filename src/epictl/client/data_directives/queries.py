@@ -1,5 +1,4 @@
 from ...client import EpiCtlClientQueriesInterface
-import pathlib
 from pathlib import Path
 import json
 from .constants import TABLE_CONTEXT_HEADER
