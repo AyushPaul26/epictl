@@ -33,7 +33,16 @@ jobs:
             # 5. Install your project dependencies
             - name: Install dependencies
               run: poetry install --no-interaction --no-root
+  
 
+            # 6. Run Linting
+            - name: Run Code Linter
+              run: poetry run ruff check src
+              run: poetry run ruff format --check src
+
+
+
+            # 5. Install your project dependencies
             # 6. TODO: validate
             # - name: Run tests
             #   run: poetry run pytest
