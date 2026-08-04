@@ -9,6 +9,8 @@ on:
 jobs:
     build:
         runs-on: ubuntu-latest
+        permissions:
+            contents: write
 
         steps:
             # 1. Fetch your repository code
@@ -43,14 +45,13 @@ jobs:
             # 7. Build Binary
             - name: Build Binary
               run: |
-                  poetry run pyinstaller run_epictl.py --name epictl
+                  poetry run pyinstaller run_epictl.py --onefile --name epictl
 
             - name: Create GitHub Release and Upload Binary
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
-                  gh release create ${{ github.ref_name }} \
-                  dist/epictl \
+                  gh release create ${{ github.ref_name }} dist/epictl \
                   --title "Release ${{ github.ref_name }}" \
                   --generate-notes
 
