@@ -43,7 +43,16 @@ jobs:
             # 7. Build Binary
             - name: Build Binary
               run: |
-                  poetry run pyinstaller run_epictl.py
+                  poetry run pyinstaller run_epictl.py --name epictl
+
+            - name: Create GitHub Release and Upload Binary
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  gh release create ${{ github.ref_name }} \
+                  dist/epictl \
+                  --title "Release ${{ github.ref_name }}" \
+                  --generate-notes
 
             # 5. Install your project dependencies
             # 6. TODO: validate
