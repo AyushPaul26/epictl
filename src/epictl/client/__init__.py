@@ -56,7 +56,9 @@ class EpiCtlClientMutatorsInterface(ABC):
         pass
 
     @abstractmethod
-    def init_manifest(self, entity_type: str) -> tuple[pathlib.Path, bool, bool]:
+    def init_manifest(
+        self, entity_type: str
+    ) -> tuple[pathlib.Path, bool, bool]:
         pass
 
     @abstractmethod
@@ -67,7 +69,6 @@ class EpiCtlClientMutatorsInterface(ABC):
 
 
 class EpiCtlClientBase(EpiCtlConfig, EpiCtlAuth):
-
     def __init__(self) -> None:
         """
         Initialize the EpiCtl class.

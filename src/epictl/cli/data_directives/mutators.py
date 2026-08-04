@@ -21,13 +21,9 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             updated: Whether the entity was updated.
         """
         if updated:
-            message = (
-                f"Entity {response['Name']} of type {entity_type} has been updated."
-            )
+            message = f"Entity {response['Name']} of type {entity_type} has been updated."
         else:
-            message = (
-                f"Entity {response['Name']} of type {entity_type} has not been updated."
-            )
+            message = f"Entity {response['Name']} of type {entity_type} has not been updated."
 
         return {
             "success": updated,
@@ -52,13 +48,9 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             epictl apply bpm
         """
         if updated:
-            message = (
-                f"Entity {response['Name']} of type {entity_type} has been applied."
-            )
+            message = f"Entity {response['Name']} of type {entity_type} has been applied."
         else:
-            message = (
-                f"Entity {response['Name']} of type {entity_type} has not been applied."
-            )
+            message = f"Entity {response['Name']} of type {entity_type} has not been applied."
 
         return {
             "success": updated,
@@ -81,7 +73,9 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
         """
 
         if deleted:
-            message = f"Entity {file.name} of type {entity_type} has been deleted."
+            message = (
+                f"Entity {file.name} of type {entity_type} has been deleted."
+            )
         else:
             message = f"Entity {file.name} of type {entity_type} has not been deleted."
 
@@ -92,7 +86,11 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
         }
 
     def init_manifest(
-        self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str
+        self,
+        results: pathlib.Path,
+        success: bool,
+        duplicate: bool,
+        entity_type: str,
     ) -> dict:
         """Initialize a manifest for the given entity type.
 
@@ -105,11 +103,11 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
         if success:
             message = f"Manifest {results} of type {entity_type} has been initialized."
         elif duplicate:
-            message = f"Manifest {results} of type {entity_type} already exists."
-        else:
             message = (
-                f"Manifest {results} of type {entity_type} has not been initialized."
+                f"Manifest {results} of type {entity_type} already exists."
             )
+        else:
+            message = f"Manifest {results} of type {entity_type} has not been initialized."
 
         return {
             "success": success,
@@ -120,7 +118,11 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
         }
 
     def clone_manifest(
-        self, results: pathlib.Path, success: bool, duplicate: bool, entity_type: str
+        self,
+        results: pathlib.Path,
+        success: bool,
+        duplicate: bool,
+        entity_type: str,
     ) -> None:
         """Clone a manifest for the given entity type.
 
@@ -131,9 +133,13 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             entity_type: The type of entity to clone a manifest for.
         """
         if success:
-            message = f"Manifest {results} of type {entity_type} has been cloned."
+            message = (
+                f"Manifest {results} of type {entity_type} has been cloned."
+            )
         elif duplicate:
-            message = f"Manifest {results} of type {entity_type} already exists."
+            message = (
+                f"Manifest {results} of type {entity_type} already exists."
+            )
         else:
             message = f"Manifest {results} of type {entity_type} has not been cloned."
 

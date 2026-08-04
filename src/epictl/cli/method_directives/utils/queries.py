@@ -185,7 +185,9 @@ def display_code(
 
 
 # Formatting Entity Data
-def remove_entity_keys_and_move_sysrowid(entity_data: list[dict]) -> list[dict]:
+def remove_entity_keys_and_move_sysrowid(
+    entity_data: list[dict],
+) -> list[dict]:
     """Remove the keys from the entity.
 
     Args:

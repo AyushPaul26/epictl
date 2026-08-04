@@ -55,7 +55,8 @@ def get_initial_table_bpm(new_bpm, session, base_url) -> dict:
     }
 
     response = session.post(
-        f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update", json=payload
+        f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
+        json=payload,
     )
 
     if response.status_code != 200:
@@ -90,7 +91,9 @@ def create_in_order_manifest(
                 try:
                     code = Path(bodyfile).read_text()
                 except Exception as e:
-                    raise Exception(f"Could not read body file: {bodyfile}. Error: {e}")
+                    raise Exception(
+                        f"Could not read body file: {bodyfile}. Error: {e}"
+                    )
                 validation_results = validate_code(
                     bpm_data=bpm_after_first_update,
                     session=session,
@@ -133,7 +136,9 @@ def get_table_columns(parent_id, describe_fn) -> list:
         The columns and key columns of the table.
     """
     type_info = json.loads(
-        describe_fn("table", parent_id)[1]["returnObj"]["BpArgument"][0]["TypeInfo"]
+        describe_fn("table", parent_id)[1]["returnObj"]["BpArgument"][0][
+            "TypeInfo"
+        ]
     )
     return type_info["columns"], type_info["keyColumns"]
 
@@ -183,7 +188,9 @@ def get_code_from_body(body: str, for_extension: bool = False) -> str:
     Returns:
         The code for the clone.
     """
-    body_code = body_parser(body, "<DirectiveStep.Action>", "</DirectiveStep.Action>")
+    body_code = body_parser(
+        body, "<DirectiveStep.Action>", "</DirectiveStep.Action>"
+    )
     body_code_lines = body_code_parser(body_code)
     code_lines = display_code(
         body_code_lines,

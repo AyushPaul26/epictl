@@ -125,7 +125,9 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
             raise Exception(f"BPM {entity_id} not found")
         if with_code:
             if bpm["Body"]:
-                bpm["code"] = get_code_from_body(bpm["Body"], for_extension=with_code)
+                bpm["code"] = get_code_from_body(
+                    bpm["Body"], for_extension=with_code
+                )
             else:
                 bpm["code"] = ""
         return [[], [bpm]]

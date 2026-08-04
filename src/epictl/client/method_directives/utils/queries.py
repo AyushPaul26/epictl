@@ -34,8 +34,12 @@ def validate_code(
     function_definition["Target"]["alias"] = bp_method_code
     function_definition["Target"]["name"] = target_name
     function_definition["Target"]["method"] = target_method
-    function_definition["EfxCurrentFunctionId"] = bpm_data["bpmConfig"]["DirectiveID"]
-    function_definition["Arguments"] = copy.deepcopy(bpm_data["epictl"]["arguments"])
+    function_definition["EfxCurrentFunctionId"] = bpm_data["bpmConfig"][
+        "DirectiveID"
+    ]
+    function_definition["Arguments"] = copy.deepcopy(
+        bpm_data["epictl"]["arguments"]
+    )
 
     for arg in function_definition["Arguments"]:
         if "Type" in arg and not isinstance(arg["Type"], str):
@@ -43,7 +47,9 @@ def validate_code(
 
     final_json = json.dumps(function_definition)
     if not final_json:
-        raise Exception("Failed to serialize the code validation function definition")
+        raise Exception(
+            "Failed to serialize the code validation function definition"
+        )
 
     if bodyfile:
         try:

@@ -1,5 +1,3 @@
-
-
 VALID_ENTITY_TYPES = {
     "boms": "bom",
     "bom": "bom",
@@ -8,4 +6,3 @@ VALID_ENTITY_TYPES = {
     "table": "table",
     "tables": "table",
 }
-

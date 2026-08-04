@@ -18,7 +18,9 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
     def get(
         self,
         entities: list[dict],
-        output: str = typer.Option("table", help="Output the entities in JSON format."),
+        output: str = typer.Option(
+            "table", help="Output the entities in JSON format."
+        ),
     ) -> dict:
         """Get all entities of the given type.
 
@@ -46,7 +48,9 @@ class EpiCtlCliDataDirectivesQueries(EpiCtlCliQueriesInterface):
         entity_type: str,
         code: Annotated[
             int | None,
-            typer.Option(help="How much code to display. -1 for all. (used for BPMs)"),
+            typer.Option(
+                help="How much code to display. -1 for all. (used for BPMs)"
+            ),
         ] = None,
         with_code: Annotated[
             bool,

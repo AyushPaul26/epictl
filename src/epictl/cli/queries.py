@@ -58,10 +58,14 @@ def describe(
     entity_id: Annotated[
         str | None, typer.Option(help="The ID of the entity to get.")
     ] = "",
-    file: Annotated[Path | None, typer.Option(help="The manifest file to use.")] = None,
+    file: Annotated[
+        Path | None, typer.Option(help="The manifest file to use.")
+    ] = None,
     code: Annotated[
         int | None,
-        typer.Option(help="How much code to display. -1 for all. (used for BPMs)"),
+        typer.Option(
+            help="How much code to display. -1 for all. (used for BPMs)"
+        ),
     ] = None,
     parent_type: Annotated[
         str | None,
@@ -126,7 +130,6 @@ def describe(
 
     # get the entity data from the client
     try:
-
         client = get_epictl_client(parent_entity)
         entity = client.describe(
             entity_type=entity_type,
@@ -138,7 +141,9 @@ def describe(
             output=output,
         )
     except Exception as e:
-        typer.secho(f"Error getting {entity_type} data from client: {e}", err=True)
+        typer.secho(
+            f"Error getting {entity_type} data from client: {e}", err=True
+        )
         raise typer.Exit(1)
 
     # format the entity data in the cli
@@ -160,24 +165,31 @@ def describe(
         else:
             typer.echo(results)
     except Exception as e:
-        typer.secho(f"Error formatting {entity_type} data in cli: {e}", err=True)
+        typer.secho(
+            f"Error formatting {entity_type} data in cli: {e}", err=True
+        )
         raise typer.Exit(1)
 
 
 @app.command()
 def validate_code(
     entity_type: Annotated[
-        str, typer.Argument(help="The type of directive to validate the code for.")
+        str,
+        typer.Argument(help="The type of directive to validate the code for."),
     ],
     manifest_file: Annotated[
         Path | None, typer.Argument(help="The file path to the manifest file.")
     ],
     bodyfile: Annotated[
-        Path | None, typer.Argument(help="The file path to the body code file.")
+        Path | None,
+        typer.Argument(help="The file path to the body code file."),
     ],
-    code: Annotated[str | None, typer.Option(help="The code to validate.")] = None,
+    code: Annotated[
+        str | None, typer.Option(help="The code to validate.")
+    ] = None,
     output: Annotated[
-        str | None, typer.Option(help="Output the validation results in JSON format.")
+        str | None,
+        typer.Option(help="Output the validation results in JSON format."),
     ] = "table",
 ) -> None:
     """Validate the body code.

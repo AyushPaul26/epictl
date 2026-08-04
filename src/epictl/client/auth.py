@@ -1,5 +1,4 @@
 class EpiCtlAuth:
-
     def test_auth(self) -> bool:
         """Test the authentication credentials.
 

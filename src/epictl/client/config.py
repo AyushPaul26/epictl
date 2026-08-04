@@ -6,7 +6,6 @@ from .constants import CONFIG_FILE_DEFAULT, CONFIG_FILE_PATH
 
 
 class EpiCtlConfig:
-
     def load_config(self) -> dict:
         """Load the configuration from the ~/.epictl.json file.
 
@@ -69,7 +68,9 @@ class EpiCtlConfig:
             raise ValueError(f"Config with ID {config_id} not found.")
 
         # remove the config from the configs list
-        config["configs"] = [c for c in config["configs"] if c["id"] != config_id]
+        config["configs"] = [
+            c for c in config["configs"] if c["id"] != config_id
+        ]
 
         # save the config to the file
         with open(CONFIG_FILE_PATH, "w") as f:

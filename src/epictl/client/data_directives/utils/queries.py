@@ -25,7 +25,9 @@ def validate_code(
         A json object containing the validation results.
     """
     # update the code validation function defintion with specific values based on the bpm data
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data["BpMethodCode"]
+    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data[
+        "BpMethodCode"
+    ]
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["alias"] = bpm_data[
         "BpMethodCode"
     ].replace(".Update", "")
@@ -36,37 +38,48 @@ def validate_code(
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Name"] = (
         "tt" + TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
     )
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]["name"] = (
-        TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
-    )
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]["typeName"] = (
+    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
+        "name"
+    ] = TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
+    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
+        "typeName"
+    ] = (
         "System.Collections.Generic.List"
         + "<Erp.Bpm.TempTables."
         + TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
         + "TempRow>"
     )
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]["rowTypeName"] = (
+    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
+        "rowTypeName"
+    ] = (
         "Erp.Bpm.TempTables."
         + TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
         + "TempRow"
     )
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
         "linqRowTypeName"
-    ] = ("Erp.Tables." + TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"])
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]["columns"] = (
-        manifest_data["epictl"]["columns"]
+    ] = (
+        "Erp.Tables."
+        + TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
     )
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]["keyColumns"] = (
-        manifest_data["epictl"]["keyColumns"]
-    )
+    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
+        "columns"
+    ] = manifest_data["epictl"]["columns"]
+    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
+        "keyColumns"
+    ] = manifest_data["epictl"]["keyColumns"]
     # serialize the Type field value
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"] = json.dumps(
-        TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]
+    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"] = (
+        json.dumps(
+            TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]
+        )
     )
     final_json = json.dumps(TABLE_CODE_VALIDATION_FUNCTION_DEFINITION)
 
     if not final_json:
-        raise Exception("Failed to serialize the code validation function definition")
+        raise Exception(
+            "Failed to serialize the code validation function definition"
+        )
 
     if bodyfile:
         try:

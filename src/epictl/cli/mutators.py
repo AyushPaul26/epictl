@@ -19,7 +19,9 @@ def update(
     ],
     # parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None, -> would be used if we want to update bpms not tied to a manifest file
     # parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
-    name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
+    name: Annotated[
+        str | None, typer.Option(help="The name of the entity.")
+    ] = None,
     description: Annotated[
         str | None, typer.Option(help="The description of the entity.")
     ] = None,
@@ -28,10 +30,16 @@ def update(
     ] = None,
     isEnabled: Annotated[
         bool | None,
-        typer.Option("--enabled/--disabled", help="Whether the entity is enabled."),
+        typer.Option(
+            "--enabled/--disabled", help="Whether the entity is enabled."
+        ),
     ] = None,
-    group: Annotated[str | None, typer.Option(help="The group of the entity.")] = None,
-    order: Annotated[int | None, typer.Option(help="The order of the entity.")] = None,
+    group: Annotated[
+        str | None, typer.Option(help="The group of the entity.")
+    ] = None,
+    order: Annotated[
+        int | None, typer.Option(help="The order of the entity.")
+    ] = None,
     source: Annotated[
         str | None, typer.Option(help="The source of the entity.")
     ] = None,
@@ -53,7 +61,9 @@ def update(
     ] = None,
     isUpToDate: Annotated[
         bool | None,
-        typer.Option("--updated/--outdated", help="Whether the entity is up to date."),
+        typer.Option(
+            "--updated/--outdated", help="Whether the entity is up to date."
+        ),
     ] = None,
     cgccode: Annotated[
         str | None, typer.Option(help="The CGCCode of the entity.")
@@ -75,7 +85,8 @@ def update(
         int | None, typer.Option(help="The directive type of the entity.")
     ] = None,
     output: Annotated[
-        str, typer.Option(help="The output format of the response. (json or text)")
+        str,
+        typer.Option(help="The output format of the response. (json or text)"),
     ] = "table",
 ) -> None:
     """Update an existing entity of the given type.
@@ -111,21 +122,29 @@ def update(
         "ReenterMax": reenter_max if reenter_max and reenter_max > 0 else None,
         "PreventDeadloops": preventDeadloops,
         "VisibilityScope": (
-            visibilityScope if visibilityScope and visibilityScope > 0 else None
+            visibilityScope
+            if visibilityScope and visibilityScope > 0
+            else None
         ),
         "Company": company if company and company > 0 else None,
         "DirectiveGroup": directiveGroup if directiveGroup else None,
         "IsUpToDate": isUpToDate,
         "CGCCode": cgccode if cgccode else None,
         "Thumbnail": thumbnail if thumbnail else None,
-        "CompilerDiagnostics": compilerDiagnostics if compilerDiagnostics else None,
+        "CompilerDiagnostics": compilerDiagnostics
+        if compilerDiagnostics
+        else None,
         "BitFlag": bitFlag if bitFlag and bitFlag > 0 else None,
         "RowMod": rowMod if rowMod else None,
-        "DirectiveType": directiveType if directiveType and directiveType > 0 else None,
+        "DirectiveType": directiveType
+        if directiveType and directiveType > 0
+        else None,
     }
 
     if not entity_data:
-        typer.secho("No entity data provided, no updates will be made.", err=True)
+        typer.secho(
+            "No entity data provided, no updates will be made.", err=True
+        )
         raise typer.Exit(0)
 
     try:
@@ -142,7 +161,9 @@ def update(
 
     try:
         cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
-        result = cli.update(response=response, updated=updated, entity_type=entity_type)
+        result = cli.update(
+            response=response, updated=updated, entity_type=entity_type
+        )
         if output == "json":
             typer.echo(json.dumps(result, indent=2))
         else:
@@ -155,12 +176,15 @@ def update(
 @app.command()
 def apply(
     entity_type: str,
-    file: Annotated[Path, typer.Option(help="The file to apply the entity from.")],
+    file: Annotated[
+        Path, typer.Option(help="The file to apply the entity from.")
+    ],
     bodyfile: Annotated[
         Path | None, typer.Option(help="The file path to the body code file.")
     ] = None,
     output: Annotated[
-        str, typer.Option(help="The output format of the response. (json or text)")
+        str,
+        typer.Option(help="The output format of the response. (json or text)"),
     ] = "table",
 ) -> None:
     """Apply an entity to the Epicor system.
@@ -196,13 +220,17 @@ def apply(
 
     try:
         cli = get_epictl_cli(parent_type)
-        result = cli.apply(response=response, updated=updated, entity_type=entity_type)
+        result = cli.apply(
+            response=response, updated=updated, entity_type=entity_type
+        )
         if output == "json":
             typer.echo(json.dumps(result, indent=2))
         else:
             typer.echo(result["message"])
     except Exception as e:
-        typer.secho(f"Error formatting response for application: {e}", err=True)
+        typer.secho(
+            f"Error formatting response for application: {e}", err=True
+        )
         raise typer.Exit(1)
 
 
@@ -213,7 +241,8 @@ def delete(
         Path, typer.Option(help="The manifest file to delete the entity from.")
     ] = None,
     output: Annotated[
-        str, typer.Option(help="The output format of the response. (json or text)")
+        str,
+        typer.Option(help="The output format of the response. (json or text)"),
     ] = "table",
 ) -> None:
     """Delete an entity from the Epicor system.
@@ -242,7 +271,9 @@ def delete(
 
     try:
         cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
-        result = cli.delete(file=file, deleted=deleted, entity_type=entity_type)
+        result = cli.delete(
+            file=file, deleted=deleted, entity_type=entity_type
+        )
         if output == "json":
             typer.echo(json.dumps(result, indent=2))
         else:
@@ -270,7 +301,8 @@ def init_manifest(
         Path | None, typer.Option(help="The path to the manifest file.")
     ] = None,
     output: Annotated[
-        str, typer.Option(help="The output format of the response. (json or text)")
+        str,
+        typer.Option(help="The output format of the response. (json or text)"),
     ] = "table",
 ) -> None:
     """Initialize a manifest for the given entity type.
@@ -310,7 +342,9 @@ def init_manifest(
         else:
             typer.echo(result["message"])
     except Exception as e:
-        typer.secho(f"Error formatting response for initialization: {e}", err=True)
+        typer.secho(
+            f"Error formatting response for initialization: {e}", err=True
+        )
         raise typer.Exit(1)
 
 
@@ -323,7 +357,8 @@ def clone_manifest(
     code_file: Path | None = None,
     for_extension: bool = False,
     output: Annotated[
-        str, typer.Option(help="The output format of the response. (json or text)")
+        str,
+        typer.Option(help="The output format of the response. (json or text)"),
     ] = "table",
 ) -> None:
     """Clone a manifest for an existing entity.

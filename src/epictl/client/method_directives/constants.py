@@ -52,9 +52,13 @@ VALID_ENTITY_TYPES = {
 HOME_DIR = pathlib.Path("~").expanduser()
 CWD = pathlib.Path("..") / pathlib.Path(os.getcwd())
 
-MANIFEST_DIRECTORY = pathlib.Path(HOME_DIR) / "projects" / "epictl" / "manifests"
+MANIFEST_DIRECTORY = (
+    pathlib.Path(HOME_DIR) / "projects" / "epictl" / "manifests"
+)
 
-BODY_CODE_FILE_PATH = pathlib.Path(HOME_DIR) / "projects" / "epictl" / "bodyCode.cs"
+BODY_CODE_FILE_PATH = (
+    pathlib.Path(HOME_DIR) / "projects" / "epictl" / "bodyCode.cs"
+)
 BODY_TEMPLATE_FILE_PATH = (
     pathlib.Path(HOME_DIR) / "projects" / "epictl" / "bodyTemplate.xml"
 )
@@ -307,16 +311,36 @@ CODE_VALIDATION_FUNCTION_DEFINITION = {
             "Direction": 0,
             "Kind": 1,
         },
-        {"Name": "cTableName", "TypeName": "System.String", "Direction": 0, "Kind": 1},
-        {"Name": "iCustNum", "TypeName": "System.Int32", "Direction": 0, "Kind": 1},
-        {"Name": "iOrderNum", "TypeName": "System.Int32", "Direction": 0, "Kind": 1},
+        {
+            "Name": "cTableName",
+            "TypeName": "System.String",
+            "Direction": 0,
+            "Kind": 1,
+        },
+        {
+            "Name": "iCustNum",
+            "TypeName": "System.Int32",
+            "Direction": 0,
+            "Kind": 1,
+        },
+        {
+            "Name": "iOrderNum",
+            "TypeName": "System.Int32",
+            "Direction": 0,
+            "Kind": 1,
+        },
         {
             "Name": "lweLicensed",
             "TypeName": "System.Boolean",
             "Direction": 0,
             "Kind": 1,
         },
-        {"Name": "lContinue", "TypeName": "System.Boolean", "Direction": 1, "Kind": 1},
+        {
+            "Name": "lContinue",
+            "TypeName": "System.Boolean",
+            "Direction": 1,
+            "Kind": 1,
+        },
         {
             "Name": "cResponseMsg",
             "TypeName": "System.String",
@@ -329,7 +353,12 @@ CODE_VALIDATION_FUNCTION_DEFINITION = {
             "Direction": 1,
             "Kind": 1,
         },
-        {"Name": "cDisplayMsg", "TypeName": "System.String", "Direction": 1, "Kind": 1},
+        {
+            "Name": "cDisplayMsg",
+            "TypeName": "System.String",
+            "Direction": 1,
+            "Kind": 1,
+        },
         {
             "Name": "cCompliantMsg",
             "TypeName": "System.String",
