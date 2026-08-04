@@ -2,9 +2,8 @@ name: CI
 
 on:
     push:
-        branches: [development, main]
-    # pull_request:
-    #     branches: [main]
+        tags:
+            - "v*"
 
 jobs:
     build:
@@ -54,8 +53,3 @@ jobs:
                   gh release create ${{ github.ref_name }} dist/epictl \
                   --title "Release ${{ github.ref_name }}" \
                   --generate-notes
-
-            # 5. Install your project dependencies
-            # 6. TODO: validate
-            # - name: Run tests
-            #   run: poetry run pytest
