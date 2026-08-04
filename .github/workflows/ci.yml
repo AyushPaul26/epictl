@@ -40,6 +40,11 @@ jobs:
                   poetry run ruff check src
                   poetry run ruff format --check src
 
+            # 7. Build Binary
+            - name: Build Binary
+              run: |
+                  poetry run pyinstaller run_epictl.py
+
             # 5. Install your project dependencies
             # 6. TODO: validate
             # - name: Run tests
