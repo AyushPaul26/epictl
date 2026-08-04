@@ -1,16 +1,11 @@
 import typer
 import json
-from pathlib import Path
 from typing import Annotated
 from tabulate import tabulate
-from rich.syntax import Syntax
 from rich.console import Console
 from .utils.queries import format_data_for_display
 from .utils.queries import remove_entity_keys_and_move_sysrowid
 
-
-from ..interfaces import EpiCtlCliQueriesInterface
-from ...client.data_directives.utils.queries import validate_code as validate_data_code
 from ..interfaces import EpiCtlCliQueriesInterface
 
 console = Console()

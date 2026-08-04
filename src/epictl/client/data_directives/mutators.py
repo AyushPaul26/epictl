@@ -20,7 +20,7 @@ from .utils.mutators import (
     set_init_manifest_data,
     get_code_from_body,
 )
-from .utils.queries import validate_code, find_entity
+from .utils.queries import validate_code
 
 
 class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):

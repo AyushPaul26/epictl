@@ -1,11 +1,9 @@
 import json
-from os import error
-
-from epictl.client.method_directives.constants import MANIFEST_DIRECTORY
-from . import app
 from pathlib import Path
 import typer
 from typing import Annotated
+
+from . import app
 from .factory import get_epictl_cli
 from ..client.factory import get_epictl_client
 from .constants import VALID_ENTITY_TYPES

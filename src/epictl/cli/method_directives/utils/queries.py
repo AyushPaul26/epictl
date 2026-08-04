@@ -1,5 +1,4 @@
 import typer
-import json
 from rich.syntax import Syntax
 from rich.console import Console
 from ..constants import METHOD_KEYS_TO_KEEP, BPM_KEYS_TO_KEEP

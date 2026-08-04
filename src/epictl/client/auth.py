@@ -1,4 +1,3 @@
-import json
 class EpiCtlAuth:
 
     def test_auth(self) -> bool:
@@ -7,7 +6,7 @@ class EpiCtlAuth:
         Returns:
             True if the authentication credentials are valid, False otherwise.
         """
-        
+
         # use the session to test the authentication credentials
         payload = {
             "sources": "",

@@ -1,6 +1,4 @@
-import typer
 import pathlib
-from typing import Annotated
 
 from ..interfaces import EpiCtlCliMutatorsInterface
 

@@ -1,6 +1,6 @@
 import requests
 import pathlib
-from .config import EpiCtlConfig, EpiCtlConfigClient
+from .config import EpiCtlConfig
 
 # from .queries import EpiCtlQueries
 # from .mutators import EpiCtlMutators

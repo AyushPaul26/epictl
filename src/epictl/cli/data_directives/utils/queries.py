@@ -1,5 +1,4 @@
 import typer
-import json
 from rich.syntax import Syntax
 from rich.console import Console
 from ..constants import TABLE_KEYS_TO_KEEP, BPM_KEYS_TO_KEEP
@@ -191,7 +190,6 @@ def remove_entity_keys_and_move_sysrowid(entity_data: list[dict]) -> list[dict]:
 
     # only keep the specified keys
     result = []
-    count = 0
     for entry in entity_data:
         new_entry = {}
         # skip the keys that are not needed
