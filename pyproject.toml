@@ -9,7 +9,7 @@ docstring-code-format = true
 [tool.poetry]
 name = "epictl"
 description = "A command line tool for interacting with Epicor."
-version = "0.1.0"
+version = "0.1.1-dev0"
 authors = ["Jacob Graham <jacobgraham@woosterbrush.com>"]
 readme = "README.md"
 license = "MIT"
