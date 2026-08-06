@@ -14,39 +14,34 @@ jobs:
                       artifact_name: epictl-linux-x86_64
                     - os: windows-latest
                       artifact_name: epictl-windows-x86_64.exe
+                    - os: macos-latest
+                      artifact_name: epictl-macos-arm64
         runs-on: ${{ matrix.os }}
         steps:
-            # 1. Fetch your repository code
             - name: Check out repository
               uses: actions/checkout@v4
 
-            # 2. Install pipx (used to safely install Poetry)
             - name: Install pipx
               run: pipx ensurepath
 
-            # 3. Install Poetry via pipx
             - name: Install Poetry
               run: pipx install poetry
 
-            # 4. Set up Python and automatically handle Poetry caching
             - name: Set up Python
               uses: actions/setup-python@v5
               with:
-                  python-version: "3.12" # Change to your required Python version
+                  python-version: "3.12"
                   cache: "poetry"
 
-            # 5. Install your project dependencies
             - name: Install dependencies
               run: poetry install --no-interaction --no-root
 
-            # 6. Run Linting
             - name: Run Code Linter
               if: runner.os == 'Linux'
               run: |
                   poetry run ruff check src
                   poetry run ruff format --check src
 
-            # 7. Build Binary
             - name: Build Binary
               run: |
                   poetry run pyinstaller run_epictl.py --onefile --name "${{ matrix.artifact_name }}" --paths=./src
