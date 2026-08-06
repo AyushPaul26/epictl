@@ -4,6 +4,7 @@ on:
     push:
         tags:
             - "v*"
+    workflow_dispatch:
 
 jobs:
     build:
@@ -58,6 +59,15 @@ jobs:
         permissions:
             contents: write
         steps:
+            # A release name comes from the ref, so a branch ref would publish
+            # a release named after the branch instead of a version.
+            - name: Require a tag ref
+              run: |
+                  if [ "${{ github.ref_type }}" != "tag" ]; then
+                    echo "Run this workflow from a version tag, not ${{ github.ref }}." >&2
+                    exit 1
+                  fi
+
             - name: Download Binaries
               uses: actions/download-artifact@v4
               with:
