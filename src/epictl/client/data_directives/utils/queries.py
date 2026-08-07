@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 from ..constants import TABLE_CODE_VALIDATION_FUNCTION_DEFINITION
 
-
 def validate_code(
     bpm_data: dict,
     session: requests.Session,
@@ -24,7 +23,6 @@ def validate_code(
     Returns:
         A json object containing the validation results.
     """
-    # update the code validation function defintion with specific values based on the bpm data
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data[
         "BpMethodCode"
     ]
@@ -68,7 +66,6 @@ def validate_code(
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
         "keyColumns"
     ] = manifest_data["epictl"]["keyColumns"]
-    # serialize the Type field value
     TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"] = (
         json.dumps(
             TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]
@@ -112,7 +109,6 @@ def validate_code(
         )
 
     return response.json()
-
 
 def find_entity(
     entities: list[dict], entity_id: str, key: str = "SysRowID"

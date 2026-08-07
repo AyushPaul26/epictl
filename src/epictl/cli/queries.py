@@ -8,7 +8,6 @@ from .factory import get_epictl_cli
 from ..client.factory import get_epictl_client
 from .constants import VALID_ENTITY_TYPES
 
-
 @app.command()
 def get(
     entity_type: str,
@@ -50,7 +49,6 @@ def get(
     except Exception as e:
         typer.secho(f"Error displaying {entity_type} data: {e}", err=True)
         raise typer.Exit(1)
-
 
 @app.command()
 def describe(
@@ -102,21 +100,18 @@ def describe(
         output: The output format to use.
     """
 
-    # if file is provided, load the manifest data
     manifest_data = None
     if file:
         if file.suffix != ".json":
             file = file.with_suffix(".json")
         file = file.absolute()
 
-        # load the manifest data if file is provided
         try:
             manifest_data = json.load(open(file))
         except Exception as e:
             typer.secho(f"Error reading {file} as JSON: {e}", err=True)
             raise typer.Exit(1)
 
-    # validate the entity type
     if entity_type.lower() in VALID_ENTITY_TYPES:
         entity_type = VALID_ENTITY_TYPES[entity_type]
     else:
@@ -128,7 +123,6 @@ def describe(
     else:
         parent_entity = parent_type if parent_type else entity_type
 
-    # get the entity data from the client
     try:
         client = get_epictl_client(parent_entity)
         entity = client.describe(
@@ -146,7 +140,6 @@ def describe(
         )
         raise typer.Exit(1)
 
-    # format the entity data in the cli
     try:
         cli = (
             get_epictl_cli(parent_entity)
@@ -169,7 +162,6 @@ def describe(
             f"Error formatting {entity_type} data in cli: {e}", err=True
         )
         raise typer.Exit(1)
-
 
 @app.command()
 def validate_code(

@@ -22,7 +22,6 @@ from .utils.mutators import (
 )
 from .utils.queries import validate_code
 
-
 class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
     def update(
         self,
@@ -42,13 +41,11 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled F --order 30
         """
 
-        # ensure bpm exists in the system and get parent id
         if manifest_data["bpmConfig"]["DirectiveID"] is None:
             raise Exception(
                 "No directive ID found in the manifest file, run 'epictl apply' to create one"
             )
 
-        # the bpm is not in a manifest file, get it from the system
         old_bpm = None
         if not manifest_file_path.exists():
             try:
@@ -70,8 +67,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 f"Could not find bpm: {manifest_data['bpmConfig']['DirectiveID']} for bom {manifest_data['epictl']['parent_type']} {manifest_data['epictl']['bomId']} in epicor."
             )
 
-        # check if we are updating the body, if yes get the body from the xml file or use the manifest body
-        # assuming already have the bpm data we want to update and validate the code
+
         updated_body = False
         if entity_data.get("Body"):
             try:
@@ -92,7 +88,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 )
             updated_body = True
 
-        # update the bpm data with the entity data
         body_payload = copy.deepcopy(BODY_PAYLOAD)
         new_bpm_data = copy.deepcopy(old_bpm)
         for key in entity_data:
@@ -103,7 +98,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 else:
                     new_bpm_data[key] = entity_data[key]
 
-        # copy new data into manifest file and write to file
         for key in new_bpm_data:
             manifest_data["bpmConfig"][key] = new_bpm_data[key]
         manifest_data["bpmConfig"]["RowMod"] = ""
@@ -135,31 +129,12 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         Returns:
             The bpm data and whether the bpm was created.
         """
-        # get both the bom and bpm data
         bom_data = self.describe(
             "bom", manifest_data["epictl"]["bomId"]
         )  # returns a list of lists, [0] is the bom data, [1] is the list of bpm dataS
 
-        # determine if manifest already has a corresponding bpm in the system
         is_created = True
         bpm_id = manifest_data["bpmConfig"].get("DirectiveID", "")
-        # --------------------------------
-        # Commented out for now, was blocking the creation of bpms made through init-manifest
-        # since a bpm created though init-manifest doesnt have a DirectiveID yet
-        # --------------------------------
-        # if bpm_id:  # if the bpm id is not empty
-        #     try:
-        #         bpm = self.describe(
-        #             entity_type=entity_type,
-        #             entity_id=bpm_id,
-        #             parent_type=parent_type,
-        #             parent_id=manifest_data["epictl"]["bomId"],
-        #         )
-        #     except Exception as e:
-        #         if "not found" in str(e):
-        #             is_created = False  # if error, bpm has not been created yet
-        #         else:
-        #             raise Exception(f"Error getting bpm to update: {e}")
         try:
             self.describe(
                 entity_type=entity_type,
@@ -174,7 +149,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 raise Exception(f"Error getting bpm to update: {e}")
 
         if not is_created:
-            # send api request to create a new bpm
             payload = {
                 "bpMethodCode": bom_data[0][0]["BpMethodCode"],
                 "directiveType": 1,
@@ -191,11 +165,8 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                     f"Failed to create new bpm: {initial_bpm_response.status_code} {initial_bpm_response.text}"
                 )
 
-            # get the new bpm object from the response
             new_bpm = None
-            for bpm in initial_bpm_response.json()["parameters"]["ds"][
-                "BpDirective"
-            ]:
+            for bpm in initial_bpm_response.json()["parameters"]["ds"]["BpDirective"]:
                 if bpm["RowMod"] == "A":
                     new_bpm = bpm
                     break
@@ -207,12 +178,10 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 new_bpm, self.session, self.config["base_url"]
             )
 
-            # get the bpm after the first update
-            bpm_after_first_update = first_update_response.json()[
-                "parameters"
-            ]["ds"]["BpDirective"][0]
+            bpm_after_first_update = first_update_response.json()["parameters"]["ds"][
+                "BpDirective"
+            ][0]
 
-            # update the manifest with the data from the bpm after the first update
             # This is where the body file is getting overridden with default body from epicor
             for key in NOT_IN_MANIFEST:
                 manifest_data["bpmConfig"][key] = bpm_after_first_update[key]
@@ -246,20 +215,15 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                     f"Second BPM Update Failed: {second_update_response.status_code} {second_update_response.text}"
                 )
 
-            # get the bpm after the second update
-            bpm_after_second_update = second_update_response.json()[
-                "parameters"
-            ]["ds"]["BpDirective"][0]
+            bpm_after_second_update = second_update_response.json()["parameters"]["ds"][
+                "BpDirective"
+            ][0]
 
-            # copy the new bpm data into the manifest
             manifest_data["bpmConfig"] = bpm_after_second_update
             manifest_data["epictl"]["parent_type"] = parent_type
 
-            # save the manifest to the file
             try:
-                manifest_file_path.write_text(
-                    json.dumps(manifest_data, indent=2)
-                )
+                manifest_file_path.write_text(json.dumps(manifest_data, indent=2))
             except Exception as e:
                 raise Exception(
                     f"Error writing manifest file for applying {entity_type}: {e}"
@@ -288,9 +252,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                         bodyfile.read_text()
                     )  # expected that full bodyfile is provided
                 except Exception as e:
-                    raise Exception(
-                        f"Could not read body file: {bodyfile}. Error: {e}"
-                    )
+                    raise Exception(f"Could not read body file: {bodyfile}. Error: {e}")
                 validation_results = validate_code(
                     bpm_data=manifest_data,
                     session=self.session,
@@ -333,11 +295,10 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 f"Failed to update bpm: {response.status_code} {response.text}"
             )
 
-        # update the manifest file with the new bpm data
         for key in new_bpm:
-            manifest_data["bpmConfig"][key] = response.json()["parameters"][
-                "ds"
-            ]["BpDirective"][0][key]
+            manifest_data["bpmConfig"][key] = response.json()["parameters"]["ds"][
+                "BpDirective"
+            ][0][key]
         manifest_data["bpmConfig"]["RowMod"] = ""
 
         try:
@@ -347,7 +308,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 f"Error writing manifest file for updating {entity_type}: {e}"
             )
 
-        # return the bpm after the update
         return (response.json()["parameters"]["ds"]["BpDirective"][0], True)
 
     def delete(
@@ -366,7 +326,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         Examples:
             epictl delete bpm --file manifest.json
         """
-        # check if the entity exists in the system
         try:
             bpm_data = self.describe(
                 entity_type=entity_type,
@@ -379,12 +338,9 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 f"BPM {manifest_data['bpmConfig']['DirectiveID']} not found in bom {manifest_data['epictl']['bomId']}: {e}"
             )
 
-        # delete the bpm from the system
         bpm_to_delete = copy.deepcopy(bpm_data)
         bpm_to_delete["RowMod"] = "D"
-        payload = {
-            "ds": {"BpDirective": [bpm_to_delete, bpm_data], "BpMethod": []}
-        }
+        payload = {"ds": {"BpDirective": [bpm_to_delete, bpm_data], "BpMethod": []}}
 
         response = self.session.post(
             f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
@@ -415,7 +371,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         if not bom:
             raise Exception(f"BOM {parent_id} not found")
 
-        # if a file is provided, use it
         if file:
             if file.is_dir():
                 manifest_file_path = file / METHOD_MANIFEST_FILE_NAME
@@ -425,7 +380,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 else:
                     manifest_file_path = file
 
-        # default to home directory if no file is provided
         # default is never used for vscode extension since file is always the manifest dir path
         if not file:
             manifest_file_path = Path.home() / METHOD_MANIFEST_FILE_NAME
@@ -443,9 +397,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 )
                 return (manifest_file_path, True, False)
             except Exception as e:
-                raise Exception(
-                    f"Error creating new method manifest file: {e}"
-                )
+                raise Exception(f"Error creating new method manifest file: {e}")
 
         return (manifest_file_path, False, True)
 
@@ -482,23 +434,17 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 parent_id=parent_id,
             )[1][0]
 
-            # default to the cloned bpm's name in the current directory
             if manifest_file is None:
                 manifest_file = Path.cwd() / f"{bpm_data['Name']}.json"
 
-            # Ensure the path to `file` exists and create if necessary
             manifest_file_parent = (
-                manifest_file
-                if manifest_file.is_dir()
-                else manifest_file.parent
+                manifest_file if manifest_file.is_dir() else manifest_file.parent
             )
             manifest_file_parent.mkdir(parents=True, exist_ok=True)
 
-            # Check if `file` is a folder, create manifest file in folder
             if manifest_file.is_dir():
                 manifest_file = manifest_file / f"{bpm_data['Name']}.json"
 
-            # check if the file already exists
             if manifest_file.exists():
                 return (manifest_file, [], bpm_data["Name"], False, True)
 
