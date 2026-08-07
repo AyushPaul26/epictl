@@ -1,9 +1,7 @@
 import requests
 import pathlib
-from .config import EpiCtlConfig
+from .config import EpiCtlConfig, EpiCtlConfigClient
 
-# from .queries import EpiCtlQueries
-# from .mutators import EpiCtlMutators
 from .auth import EpiCtlAuth
 
 from abc import ABC, abstractmethod
@@ -84,27 +82,24 @@ class EpiCtlClientBase(EpiCtlConfig, EpiCtlAuth):
                     "username": "admin",
                     "password": "password"
                     "api_key": "123e4567-e89b-12d3-a456-426614174000"
+                    "company": "123456"
                 },
                 ...
             ]
         }
         """
 
-        # load the configuration from the ~/.epictl.json file
         config = self.load_config()
 
-        # extract the active config
         if config["active_config"] is None:
             raise Exception("No active config found")
 
         active_config_id = config["active_config"]
 
-        # find the active config in the configs list
         self.config = next(
             (c for c in config["configs"] if c["id"] == active_config_id), None
         )
 
-        # create a session for connection pooling and cookie persistence
         self.session = requests.Session()
         self.session.auth = (self.config["username"], self.config["password"])
         # Epicor Cloud / REST v2: X-API-Key is required on every call.

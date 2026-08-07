@@ -82,11 +82,9 @@ def body_parser(body: str, start_tag: str, end_tag: str) -> dict:
     Returns:
         A dictionary representing the body of the BPM.
     """
-    # find the start and end tags for the body code
     start_index = body.find(start_tag)
     end_index = body.find(end_tag)
 
-    # return the body between the start and end tags
     return body[start_index:end_index]
 
 
@@ -99,7 +97,6 @@ def body_code_parser(body_code: str) -> list[str]:
     Returns:
         A list of strings representing lines of code of the BPM.
     """
-    # find the start of the code
     start_code_delimiter = (
         body_code.find("ilbma:CustomCodeAction")
         + len("ilbma:CustomCodeAction")
@@ -107,10 +104,8 @@ def body_code_parser(body_code: str) -> list[str]:
     )
     body_code = clean_code_line(body_code[start_code_delimiter:])
 
-    # get lines of code from the body code
     body_code_lines = body_code.split("\\n")
 
-    # return the body code lines
     return body_code_lines
 
 
@@ -123,7 +118,6 @@ def clean_code_line(code_line: str) -> str:
     Returns:
         A string representing the cleaned line of code.
     """
-    # create a lookup table of keys and values
     lookup_table = {
         "&#xA;": "\\n",
         "&quot;": '"',
@@ -133,16 +127,13 @@ def clean_code_line(code_line: str) -> str:
         "&apos;": "'",
         "&#xD;": "\r",
     }
-    # replace the keys with the values
     for key, value in lookup_table.items():
         code_line = code_line.replace(key, value)
 
-    # remove the ExecutionRule from the code line
     if "ExecutionRule" in code_line:
         idx = code_line.find('" ExecutionRule')
         code_line = code_line[:idx]
 
-    # return the cleaned code line
     return code_line
 
 
@@ -165,7 +156,6 @@ def display_code(
         syntax = Syntax(line, "c#", theme="github-dark", line_numbers=False)
         console.print(syntax)
         count += 1
-        # break if the number of lines of code to display is reached
         if count >= num_lines:
             break
     if num_lines != total_lines:
@@ -190,11 +180,9 @@ def remove_entity_keys_and_move_sysrowid(
         The entity with the keys removed.
     """
 
-    # only keep the specified keys
     result = []
     for entry in entity_data:
         new_entry = {}
-        # skip the keys that are not needed
         for key in entry:
             if key in TABLE_KEYS_TO_KEEP:
                 new_entry[key] = entry[key]
@@ -210,7 +198,6 @@ def convert_table_format(entity: list[dict]) -> list[list]:
     Returns:
         The entity in a table format.
     """
-    # convert the entity to a table format
     result = [["Field", "Value"]]
     for entry in entity:
         for key in entry:
@@ -226,7 +213,6 @@ def format_describe_BPM_data(entity: list[dict]) -> list[list]:
     Returns:
         The formatted describe BPM data.
     """
-    # map DirectiveType to the corresponding name
     map_directive_type = {
         1: "Pre",
         2: "Base",
@@ -249,7 +235,6 @@ def remove_BPM_keys(entity: list[dict]) -> list[dict]:
         0: "Standard",
         1: "In-Transaction",
     }
-    # remove the keys from the entity
     result = []
     for entry in entity:
         new_entry = {}
@@ -271,7 +256,6 @@ def format_description_data(description: str) -> str:
     Returns:
         The formatted description data.
     """
-    # format the description data
     if description is None:
         return None
     if len(description) > 25:
@@ -288,20 +272,7 @@ def sort_bpm_data(entity: list[dict]) -> list[dict]:
     Returns:
         The sorted bpm data.
     """
-    # sort the bpm data
     sort_by_directive_type = sorted(
         entity, key=lambda x: (-1 * x["DirectiveType"], x["Order"])
     )
     return sort_by_directive_type
-
-
-# def format_bpm_data(entity: list[dict]) -> list[dict]:
-#     """Format the bpm data.
-
-#     Args:
-#         entity: The bpm data to format.
-#     Returns:
-#         The formatted bpm data.
-#     """
-#     #format the bpm data
-#     return entity

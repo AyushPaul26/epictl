@@ -19,7 +19,7 @@ METHOD_MANIFEST_FILE_DEFAULT = {
         "ReenterMax": 1000,
         "PreventDeadloops": False,
         "VisibilityScope": 0,
-        "Company": "165371",
+        "Company": "",
         "DirectiveGroup": "",
         "IsUpToDate": True,
         "CGCCode": None,
@@ -151,7 +151,7 @@ BOM_CONTEXT_HEADER = {
                 "ProcessId": "ErpBpmStudioHome",
                 "AssemblyName": "Erp.ErpBpmStudioHome",
                 "CurrentUserId": "epicoredge",
-                "CurrentCompany": "165371",
+                "CurrentCompany": "",
                 "CurrentPlant": "MfgSys",
                 "CGCCode": "",
             }
@@ -191,7 +191,7 @@ INITIAL_BPM_BOM_UPDATE_CONFIG = {
     "Body": None,
     "BpMethodCode": "",  # update
     "CGCCode": None,
-    "Company": "165371",
+    "Company": "",
     "CompilerDiagnostics": "",
     "Description": "",
     "DirectiveGroup": "WBC",

@@ -8,6 +8,7 @@ from .factory import get_epictl_cli
 from ..client.factory import get_epictl_client
 from .constants import VALID_ENTITY_TYPES
 
+
 @app.command()
 def get(
     entity_type: str,
@@ -49,6 +50,7 @@ def get(
     except Exception as e:
         typer.secho(f"Error displaying {entity_type} data: {e}", err=True)
         raise typer.Exit(1)
+
 
 @app.command()
 def describe(
@@ -162,6 +164,7 @@ def describe(
             f"Error formatting {entity_type} data in cli: {e}", err=True
         )
         raise typer.Exit(1)
+
 
 @app.command()
 def validate_code(

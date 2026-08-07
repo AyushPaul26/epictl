@@ -11,6 +11,7 @@ def validate_code(
     bpm_data: dict,
     session: requests.Session,
     base_url: str,
+    company: str,
     code: str | None = None,
     bodyfile: Path | None = None,
 ) -> dict:
@@ -20,6 +21,7 @@ def validate_code(
         bpm_data: The data of the BPM to validate the code for.
         session: The session to use to validate the code.
         base_url: The base URL to use to validate the code.
+        company: The Epicor company ID used in OData paths.
         code: The code to validate.
         bodyfile: The body code file to validate.
     Returns:
@@ -72,7 +74,7 @@ def validate_code(
     }
 
     response = session.post(
-        f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/ValidateCustomCode",
+        f"{base_url}/api/v2/odata/{company}/Ice.BO.BpMethodSvc/ValidateCustomCode",
         json=payload,
     )
 

@@ -19,11 +19,9 @@ def config_set(
     Set the active config.
     """
 
-    # set the active config
     e = EpiCtlConfigClient()
     e.set_active_config(config_id)
 
-    # notify the user that the active config has been set
     typer.echo(f"Active config set to: {config_id}")
 
 
@@ -37,14 +35,11 @@ def config_get(
     """
     Get the active config.
     """
-    # get the configuration file contents
     e = EpiCtlConfigClient()
     configs = e.get_all_configs()
 
-    # output the configs as raw json for machine consumption
     if output == "json":
         typer.echo(json.dumps(configs, indent=2))
-    # output the configs as a table
     else:
         configs = [
             {
@@ -53,6 +48,7 @@ def config_get(
                 "Username": config["username"],
                 "Password": "********" if config["password"] else None,
                 "API Key": "********" if config["api_key"] else None,
+                "Company": config["company"],
             }
             for config in configs
         ]
@@ -72,7 +68,6 @@ def config_delete(
     """
     Delete a config.
     """
-    # delete the config
     e = EpiCtlConfigClient()
     try:
         success = e.delete_config(config_id)
@@ -114,6 +109,9 @@ def config_create(
     api_key: Annotated[
         str, typer.Option(..., help="The API key of the config.")
     ],
+    company: Annotated[
+        str, typer.Option(..., help="The company of the config.")
+    ],
     output: Annotated[
         str | None, typer.Option(help="Output the results in JSON format.")
     ] = "table",
@@ -121,7 +119,6 @@ def config_create(
     """
     Create a new config.
     """
-    # create the config
     e = EpiCtlConfigClient()
     success, config_id = e.upsert_config(
         {
@@ -129,6 +126,7 @@ def config_create(
             "username": username,
             "password": password,
             "api_key": api_key,
+            "company": company,
         }
     )
     if output == "json":
@@ -162,7 +160,6 @@ def config_active(
     """
     Get the active config.
     """
-    # get the active config
     e = EpiCtlConfigClient()
     try:
         config = e.load_config()

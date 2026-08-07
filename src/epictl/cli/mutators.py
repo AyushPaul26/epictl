@@ -9,16 +9,12 @@ from ..client.factory import get_epictl_client
 from .constants import VALID_ENTITY_TYPES
 
 
-# epictl update BPM 123e4567-e89b-12d3-a456-426614174000 --name "New BPM" --group "WBC"
 @app.command()
 def update(
     entity_type: str,
-    # entity_id: str,
     file: Annotated[
         Path, typer.Option(help="The manifest file to update the entity from.")
     ],
-    # parent_type: Annotated[str | None, typer.Option(help="The type of the parent entity.")] = None, -> would be used if we want to update bpms not tied to a manifest file
-    # parent_id: Annotated[str | None, typer.Option(help="The ID of the parent entity.")] = None,
     name: Annotated[
         str | None, typer.Option(help="The name of the entity.")
     ] = None,
@@ -110,7 +106,6 @@ def update(
         typer.echo(f"{file} not found: {e}")
         raise typer.Exit(1)
 
-    # consolidate the entity data
     entity_data = {
         "Name": name if name else None,
         "Group": group if group else None,

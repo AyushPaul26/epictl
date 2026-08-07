@@ -1,12 +1,17 @@
-import requests
+import copy
 import json
 from pathlib import Path
+
+import requests
+
 from ..constants import TABLE_CODE_VALIDATION_FUNCTION_DEFINITION
+
 
 def validate_code(
     bpm_data: dict,
     session: requests.Session,
     base_url: str,
+    company: str,
     code: str | None = None,
     bodyfile: Path | None = None,
     manifest_data: dict | None = None,
@@ -17,61 +22,59 @@ def validate_code(
         bpm_data: The data of the BPM to validate the code for.
         session: The session to use to validate the code.
         base_url: The base URL to use to validate the code.
+        company: The Epicor company ID used in OData paths.
         code: The code to validate.
         bodyfile: The body code file to validate.
         manifest_data: The manifest data to validate the code for.
     Returns:
         A json object containing the validation results.
     """
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["id"] = bpm_data[
-        "BpMethodCode"
-    ]
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["alias"] = bpm_data[
-        "BpMethodCode"
-    ].replace(".Update", "")
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"] = bpm_data[
-        "BpMethodCode"
-    ].split(".")[-2]
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["method"] = ""
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Name"] = (
-        "tt" + TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
+    if manifest_data is None:
+        raise Exception(
+            "manifest_data is required to validate data directive code"
+        )
+
+    function_definition = copy.deepcopy(
+        TABLE_CODE_VALIDATION_FUNCTION_DEFINITION
     )
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
-        "name"
-    ] = TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
-        "typeName"
-    ] = (
+    function_definition["Target"]["id"] = bpm_data["BpMethodCode"]
+    function_definition["Target"]["alias"] = bpm_data["BpMethodCode"].replace(
+        ".Update", ""
+    )
+    function_definition["Target"]["name"] = bpm_data["BpMethodCode"].split(
+        "."
+    )[-2]
+    function_definition["Target"]["method"] = ""
+    function_definition["Arguments"][0]["Name"] = (
+        "tt" + function_definition["Target"]["name"]
+    )
+    function_definition["Arguments"][0]["Type"]["name"] = function_definition[
+        "Target"
+    ]["name"]
+    function_definition["Arguments"][0]["Type"]["typeName"] = (
         "System.Collections.Generic.List"
         + "<Erp.Bpm.TempTables."
-        + TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
+        + function_definition["Target"]["name"]
         + "TempRow>"
     )
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
-        "rowTypeName"
-    ] = (
+    function_definition["Arguments"][0]["Type"]["rowTypeName"] = (
         "Erp.Bpm.TempTables."
-        + TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
+        + function_definition["Target"]["name"]
         + "TempRow"
     )
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
-        "linqRowTypeName"
-    ] = (
-        "Erp.Tables."
-        + TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Target"]["name"]
+    function_definition["Arguments"][0]["Type"]["linqRowTypeName"] = (
+        "Erp.Tables." + function_definition["Target"]["name"]
     )
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
-        "columns"
-    ] = manifest_data["epictl"]["columns"]
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"][
-        "keyColumns"
-    ] = manifest_data["epictl"]["keyColumns"]
-    TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"] = (
-        json.dumps(
-            TABLE_CODE_VALIDATION_FUNCTION_DEFINITION["Arguments"][0]["Type"]
-        )
+    function_definition["Arguments"][0]["Type"]["columns"] = manifest_data[
+        "epictl"
+    ]["columns"]
+    function_definition["Arguments"][0]["Type"]["keyColumns"] = manifest_data[
+        "epictl"
+    ]["keyColumns"]
+    function_definition["Arguments"][0]["Type"] = json.dumps(
+        function_definition["Arguments"][0]["Type"]
     )
-    final_json = json.dumps(TABLE_CODE_VALIDATION_FUNCTION_DEFINITION)
+    final_json = json.dumps(function_definition)
 
     if not final_json:
         raise Exception(
@@ -99,7 +102,7 @@ def validate_code(
     }
 
     response = session.post(
-        f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/ValidateCustomCode",
+        f"{base_url}/api/v2/odata/{company}/Ice.BO.BpMethodSvc/ValidateCustomCode",
         json=payload,
     )
 
@@ -109,6 +112,7 @@ def validate_code(
         )
 
     return response.json()
+
 
 def find_entity(
     entities: list[dict], entity_id: str, key: str = "SysRowID"

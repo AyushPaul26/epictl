@@ -1,5 +1,6 @@
 from ...client import EpiCtlClientQueriesInterface
 from pathlib import Path
+import copy
 import json
 from .constants import TABLE_CONTEXT_HEADER
 from .utils.queries import validate_code as validate_data_code, find_entity
@@ -21,8 +22,11 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
         Examples:
             epictl get tables
         """
-        # add the context header to the session
-        self.session.headers["Context"] = json.dumps(TABLE_CONTEXT_HEADER)
+        context = copy.deepcopy(TABLE_CONTEXT_HEADER)
+        context["Context"]["Client"][0]["CurrentCompany"] = self.config[
+            "company"
+        ]
+        self.session.headers["Context"] = json.dumps(context)
         payload = {
             "absolutePage": 1,
             "group": "",
@@ -31,9 +35,8 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
             "whereClause": "By BusinessObject",
         }
 
-        # get the first page of results
         response = self.session.post(
-            f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/GetDirectiveLandingPageList",
+            f"{self.config['base_url']}/api/v2/odata/{self.config['company']}/Ice.BO.BpMethodSvc/GetDirectiveLandingPageList",
             json=payload,
         )
 
@@ -42,7 +45,6 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
                 f"Failed to get entities: {response.status_code} {response.text}"
             )
 
-        # return the response json
         return response.json()
 
     def describe(
@@ -71,16 +73,14 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
             epictl describe bpm <bpm_id> --parent-type <parent_type> --parent-id <parent_id> --code <code:int>
         """
 
-        # entity to get is a table, not a bpm
         if entity_type != "bpm":
             tables = self.get("table")["returnObj"]["BpMethodList"]
             parent_entity = find_entity(tables, entity_id)
             if not parent_entity:
                 raise Exception(f"Entity '{entity_id}' not found")
 
-            # get the entity's bpms
             response = self.session.get(
-                f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/GetByID?source={parent_entity['Source']}&bpMethodCode={parent_entity['BpMethodCode']}",
+                f"{self.config['base_url']}/api/v2/odata/{self.config['company']}/Ice.BO.BpMethodSvc/GetByID?source={parent_entity['Source']}&bpMethodCode={parent_entity['BpMethodCode']}",
             )
             if response.status_code != 200:
                 raise Exception(
@@ -97,20 +97,16 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
                     bpm_data["code"] = ""
             return [[parent_entity], bpm_data]
 
-        # entity type is a bpm
-        # check if file data is provided, if so return the bpm config
         if file_data:
             return [[], [file_data["bpmConfig"]]]
 
-        # get the parent entity
         tables = self.get("table")["returnObj"]["BpMethodList"]
         parent_entity = find_entity(tables, parent_id)
         if not parent_entity:
             raise Exception(f"Parent Entity '{parent_id}' not found")
 
-        # get the entity's bpms
         response = self.session.get(
-            f"{self.config['base_url']}/api/v2/odata/165371/Ice.BO.BpMethodSvc/GetByID?source={parent_entity['Source']}&bpMethodCode={parent_entity['BpMethodCode']}",
+            f"{self.config['base_url']}/api/v2/odata/{self.config['company']}/Ice.BO.BpMethodSvc/GetByID?source={parent_entity['Source']}&bpMethodCode={parent_entity['BpMethodCode']}",
         )
 
         if response.status_code != 200:
@@ -152,6 +148,7 @@ class EpiCtlClientDataDirectivesQueries(EpiCtlClientQueriesInterface):
             bpm_data=bpm_data["bpmConfig"],
             session=self.session,
             base_url=self.config["base_url"],
+            company=self.config["company"],
             bodyfile=bodyfile,
             code=code,
             manifest_data=bpm_data,

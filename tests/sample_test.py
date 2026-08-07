@@ -1,10 +1,10 @@
 """Tests for epictl package."""
 
-import pytest
-import typer
 from typer.testing import CliRunner
 
 from epictl.cli import app
+
+# Deprecated tests
 
 
 def test_cli_help_exit_zero():

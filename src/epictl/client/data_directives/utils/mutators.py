@@ -36,26 +36,29 @@ def get_parent_data(parent_type, parent_id, describe_fn) -> dict:
             raise Exception(f"Invalid parent type: {parent_type}")
 
 
-def get_initial_table_bpm(new_bpm, session, base_url) -> dict:
+def get_initial_table_bpm(new_bpm, session, base_url, company) -> dict:
     """Get the initial Table BPM.
 
     Args:
         new_bpm: The new BPM.
         session: The session.
         base_url: The base URL.
+        company: The Epicor company ID used in OData paths.
     """
+    initial_bpm = copy.deepcopy(INITIAL_BPM_TABLE_UPDATE_CONFIG)
     for key in INITIAL_BPM_TABLE_UPDATE_CONFIG_KEYS:
-        INITIAL_BPM_TABLE_UPDATE_CONFIG[key] = new_bpm[key]
+        initial_bpm[key] = new_bpm[key]
+    initial_bpm["Company"] = company
 
     payload = {
         "ds": {
-            "BpDirective": [INITIAL_BPM_TABLE_UPDATE_CONFIG],
+            "BpDirective": [initial_bpm],
             "BpMethod": [],
         }
     }
 
     response = session.post(
-        f"{base_url}/api/v2/odata/165371/Ice.BO.BpMethodSvc/Update",
+        f"{base_url}/api/v2/odata/{company}/Ice.BO.BpMethodSvc/Update",
         json=payload,
     )
 
@@ -68,7 +71,7 @@ def get_initial_table_bpm(new_bpm, session, base_url) -> dict:
 
 
 def create_in_order_manifest(
-    bodyfile, bpm_after_first_update, manifest_data, session, base_url
+    bodyfile, bpm_after_first_update, manifest_data, session, base_url, company
 ) -> dict:
     """Create an in order manifest.
 
@@ -78,6 +81,7 @@ def create_in_order_manifest(
         manifest_data: The manifest data.
         session: The session.
         base_url: The base URL.
+        company: The Epicor company ID used in OData paths.
     Returns:
         The in order manifest.
     """
@@ -98,12 +102,16 @@ def create_in_order_manifest(
                     bpm_data=bpm_after_first_update,
                     session=session,
                     base_url=base_url,
+                    company=company,
                     code=code,
+                    manifest_data=manifest_data,
                 )
                 body_payload["Nodes"][0]["Action"]["Code"] = code
                 manifest_in_order[key] = json.dumps(body_payload)
             else:
                 manifest_in_order[key] = json.dumps(body_payload)
+        elif key == "Company":
+            manifest_in_order[key] = company
         else:
             manifest_in_order[key] = manifest_data["bpmConfig"][key]
 

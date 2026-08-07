@@ -75,17 +75,14 @@ class EpiCtlCliMethodDirectivesQueries(EpiCtlCliQueriesInterface):
             output: The output format to use.
         """
 
-        # output the entity
         if output == "json":
             if entity_type == "bpm":
                 return entity[1][0]
             else:
                 return entity
-        # output not json
         else:
             bomMessage = ""
             bpmMessage = ""
-            # format_data_for_display also print the code to the terminal
             formatted_entity = format_data_for_display(
                 entity_type=entity_type, entity=entity, code=code
             )
