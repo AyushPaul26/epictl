@@ -9,15 +9,22 @@ from ..client.factory import get_epictl_client
 from .constants import VALID_ENTITY_TYPES
 
 
+def describe_error(e: Exception) -> str:
+    """Render an exception for the user.
+
+    The client raises plain Exceptions with self-describing messages; anything
+    else (a KeyError, for instance) is unreadable without its type.
+    """
+    return str(e) if type(e) is Exception else f"{type(e).__name__}: {e}"
+
+
 @app.command()
 def update(
     entity_type: str,
     file: Annotated[
         Path, typer.Option(help="The manifest file to update the entity from.")
     ],
-    name: Annotated[
-        str | None, typer.Option(help="The name of the entity.")
-    ] = None,
+    name: Annotated[str | None, typer.Option(help="The name of the entity.")] = None,
     description: Annotated[
         str | None, typer.Option(help="The description of the entity.")
     ] = None,
@@ -26,16 +33,13 @@ def update(
     ] = None,
     isEnabled: Annotated[
         bool | None,
-        typer.Option(
-            "--enabled/--disabled", help="Whether the entity is enabled."
-        ),
+        typer.Option("--enabled/--disabled", help="Whether the entity is enabled."),
     ] = None,
     group: Annotated[
-        str | None, typer.Option(help="The group of the entity.")
+        str | None,
+        typer.Option(help="The directive group of the entity. (alias)"),
     ] = None,
-    order: Annotated[
-        int | None, typer.Option(help="The order of the entity.")
-    ] = None,
+    order: Annotated[int | None, typer.Option(help="The order of the entity.")] = None,
     source: Annotated[
         str | None, typer.Option(help="The source of the entity.")
     ] = None,
@@ -57,9 +61,7 @@ def update(
     ] = None,
     isUpToDate: Annotated[
         bool | None,
-        typer.Option(
-            "--updated/--outdated", help="Whether the entity is up to date."
-        ),
+        typer.Option("--updated/--outdated", help="Whether the entity is up to date."),
     ] = None,
     cgccode: Annotated[
         str | None, typer.Option(help="The CGCCode of the entity.")
@@ -94,7 +96,7 @@ def update(
         description: The description of the entity.
         body: The body of the entity.
         is_enabled: Whether the entity is enabled.
-        group: The group of the entity.
+        group: The directive group of the entity.
 
     Examples:
         epictl update bpm <bpm_id> --name "New BPM" --description "New BPM description" --is-enabled T
@@ -108,7 +110,6 @@ def update(
 
     entity_data = {
         "Name": name if name else None,
-        "Group": group if group else None,
         "Description": description if description else None,
         "Body": bodyFile.absolute() if bodyFile else None,
         "IsEnabled": isEnabled if isEnabled is not None else None,
@@ -117,29 +118,22 @@ def update(
         "ReenterMax": reenter_max if reenter_max and reenter_max > 0 else None,
         "PreventDeadloops": preventDeadloops,
         "VisibilityScope": (
-            visibilityScope
-            if visibilityScope and visibilityScope > 0
-            else None
+            visibilityScope if visibilityScope and visibilityScope > 0 else None
         ),
         "Company": company if company and company > 0 else None,
-        "DirectiveGroup": directiveGroup if directiveGroup else None,
+        # BpDirective has no "Group" field; --group is an alias for this one.
+        "DirectiveGroup": directiveGroup or group or None,
         "IsUpToDate": isUpToDate,
         "CGCCode": cgccode if cgccode else None,
         "Thumbnail": thumbnail if thumbnail else None,
-        "CompilerDiagnostics": compilerDiagnostics
-        if compilerDiagnostics
-        else None,
+        "CompilerDiagnostics": compilerDiagnostics if compilerDiagnostics else None,
         "BitFlag": bitFlag if bitFlag and bitFlag > 0 else None,
         "RowMod": rowMod if rowMod else None,
-        "DirectiveType": directiveType
-        if directiveType and directiveType > 0
-        else None,
+        "DirectiveType": directiveType if directiveType and directiveType > 0 else None,
     }
 
     if not entity_data:
-        typer.secho(
-            "No entity data provided, no updates will be made.", err=True
-        )
+        typer.secho("No entity data provided, no updates will be made.", err=True)
         raise typer.Exit(0)
 
     try:
@@ -151,14 +145,15 @@ def update(
             entity_data=entity_data,
         )
     except Exception as e:
-        typer.secho(f"Error updating entity with client: {e}", err=True)
+        typer.secho(
+            f"Error updating entity with client: {describe_error(e)}",
+            err=True,
+        )
         raise typer.Exit(1)
 
     try:
         cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
-        result = cli.update(
-            response=response, updated=updated, entity_type=entity_type
-        )
+        result = cli.update(response=response, updated=updated, entity_type=entity_type)
         if output == "json":
             typer.echo(json.dumps(result, indent=2))
         else:
@@ -171,9 +166,7 @@ def update(
 @app.command()
 def apply(
     entity_type: str,
-    file: Annotated[
-        Path, typer.Option(help="The file to apply the entity from.")
-    ],
+    file: Annotated[Path, typer.Option(help="The file to apply the entity from.")],
     bodyfile: Annotated[
         Path | None, typer.Option(help="The file path to the body code file.")
     ] = None,
@@ -210,22 +203,21 @@ def apply(
             bodyfile=bodyfile if bodyfile else None,
         )
     except Exception as e:
-        typer.secho(f"Error applying entity with client: {e}", err=True)
+        typer.secho(
+            f"Error applying entity with client: {describe_error(e)}",
+            err=True,
+        )
         raise typer.Exit(1)
 
     try:
         cli = get_epictl_cli(parent_type)
-        result = cli.apply(
-            response=response, updated=updated, entity_type=entity_type
-        )
+        result = cli.apply(response=response, updated=updated, entity_type=entity_type)
         if output == "json":
             typer.echo(json.dumps(result, indent=2))
         else:
             typer.echo(result["message"])
     except Exception as e:
-        typer.secho(
-            f"Error formatting response for application: {e}", err=True
-        )
+        typer.secho(f"Error formatting response for application: {e}", err=True)
         raise typer.Exit(1)
 
 
@@ -261,14 +253,15 @@ def delete(
             manifest_file_path=file,
         )
     except Exception as e:
-        typer.secho(f"Error deleting entity with client: {e}", err=True)
+        typer.secho(
+            f"Error deleting entity with client: {describe_error(e)}",
+            err=True,
+        )
         raise typer.Exit(1)
 
     try:
         cli = get_epictl_cli(manifest_data["epictl"]["parent_type"])
-        result = cli.delete(
-            file=file, deleted=deleted, entity_type=entity_type
-        )
+        result = cli.delete(file=file, deleted=deleted, entity_type=entity_type)
         if output == "json":
             typer.echo(json.dumps(result, indent=2))
         else:
@@ -321,7 +314,10 @@ def init_manifest(
             parent_id=parent_id, file=file
         )
     except Exception as e:
-        typer.secho(f"Error initializing manifest with client: {e}", err=True)
+        typer.secho(
+            f"Error initializing manifest with client: {describe_error(e)}",
+            err=True,
+        )
         raise typer.Exit(1)
 
     try:
@@ -337,9 +333,7 @@ def init_manifest(
         else:
             typer.echo(result["message"])
     except Exception as e:
-        typer.secho(
-            f"Error formatting response for initialization: {e}", err=True
-        )
+        typer.secho(f"Error formatting response for initialization: {e}", err=True)
         raise typer.Exit(1)
 
 
@@ -386,7 +380,10 @@ def clone_manifest(
             for_extension=for_extension,
         )
     except Exception as e:
-        typer.secho(f"Error cloning manifest with client: {e}", err=True)
+        typer.secho(
+            f"Error cloning manifest with client: {describe_error(e)}",
+            err=True,
+        )
         raise typer.Exit(1)
 
     if not duplicate:

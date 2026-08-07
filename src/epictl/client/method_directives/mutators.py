@@ -246,6 +246,10 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         for key in manifest_data["bpmConfig"]:
             if key in BPM_KEYS_TO_KEEP:
                 continue
+            # Manifests can carry keys BpDirective does not define; Epicor
+            # never echoes them back, so they must not enter the payload.
+            if key not in bpm_to_update:
+                continue
             if key == "Body" and bodyfile:
                 body_payload = copy.deepcopy(BODY_PAYLOAD)
                 try:
@@ -300,10 +304,10 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 f"Failed to update bpm: {response.status_code} {response.text}"
             )
 
+        updated_bpm = response.json()["parameters"]["ds"]["BpDirective"][0]
         for key in new_bpm:
-            manifest_data["bpmConfig"][key] = response.json()["parameters"][
-                "ds"
-            ]["BpDirective"][0][key]
+            if key in updated_bpm:
+                manifest_data["bpmConfig"][key] = updated_bpm[key]
         manifest_data["bpmConfig"]["RowMod"] = ""
 
         try:
@@ -313,7 +317,7 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
                 f"Error writing manifest file for updating {entity_type}: {e}"
             )
 
-        return (response.json()["parameters"]["ds"]["BpDirective"][0], True)
+        return (updated_bpm, True)
 
     def delete(
         self,
