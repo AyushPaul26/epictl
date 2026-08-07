@@ -69,7 +69,8 @@ epictl config-create \
   --base-url "https://<your-host>/api/v1" \
   --username "<username>" \
   --password "<password>" \
-  --api-key "<api-key>"
+  --api-key "<api-key>" \
+  --company "<company-id>"
 ```
 
 Manage configs with the following commands:
@@ -168,6 +169,7 @@ Most commands accept `--output table` (default) or `--output json`. JSON output 
 ## Troubleshooting
 
 - If authentication fails, run `epictl auth-test` and confirm the active config with `epictl config-active` / `epictl config-get`.
+- If API calls hit the wrong tenant data or 404 on OData paths, confirm `company` on the active config matches the Epicor company ID you intend to use.
 - If an update or apply fails, re-describe the BPM from Epicor (`epictl describe bpm --file <manifest>`) to restore awareness of current server values, then retry.
 - Ensure the manifest's `epictl.parent_type` matches the entity you are working with (`bom` or `table`).
 - Ensure body code paths exist and point to valid `.cs` files before validate or apply.
@@ -181,22 +183,28 @@ Once initialized, a BPM is permanently attached to the BOM or Table it was creat
 ## Requirements
 
 - Python 3.9–3.12
-- Access to an Epicor / Kinetic environment with REST API credentials (base URL, username, password, API key)
+- Access to an Epicor / Kinetic environment with REST API credentials (base URL, username, password, API key, company ID)
 - Poetry (for development installs) or a built epictl binary
 
 ## Configuration
 
 Epictl stores environment connections in `~/.epictl.json`.
 
-| Setting         | Description                                       |
-| --------------- | ------------------------------------------------- |
-| `base_url`      | Epicor REST API root for the environment          |
-| `username`      | Username for Basic (or equivalent) authentication |
-| `password`      | Password for the configured user                  |
-| `api_key`       | Epicor API key sent as `X-API-Key`                |
-| `active_config` | ID of the currently selected environment config   |
+| Setting         | Description                                                  |
+| --------------- | ------------------------------------------------------------ |
+| `base_url`      | Epicor REST API root for the environment                     |
+| `username`      | Username for Basic (or equivalent) authentication            |
+| `password`      | Password for the configured user                             |
+| `api_key`       | Epicor API key sent as `X-API-Key`                           |
+| `company`       | Epicor company ID used in OData paths and BPM company fields |
+| `active_config` | ID of the currently selected environment config              |
 
 ## Release Notes
+
+### 0.1.1
+
+- Require `--company` on `config-create` and store it in `~/.epictl.json`
+- Use the active config's company ID in REST OData paths and BPM payloads (no hardcoded company)
 
 ### 0.1.0
 
