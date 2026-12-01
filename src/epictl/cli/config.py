@@ -48,7 +48,7 @@ def config_get(
                 "Username": config["username"],
                 "Password": "********" if config["password"] else None,
                 "API Key": "********" if config["api_key"] else None,
-                "Company": config["company"],
+                "Company": config.get("company"),
             }
             for config in configs
         ]
