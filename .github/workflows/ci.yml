@@ -22,30 +22,26 @@ jobs:
             - name: Check out repository
               uses: actions/checkout@v4
 
-            - name: Install pipx
-              run: pipx ensurepath
-
-            - name: Install Poetry
-              run: pipx install poetry
+            - name: Install uv
+              uses: astral-sh/setup-uv@v6
+              with:
+                  enable-cache: true
 
             - name: Set up Python
-              uses: actions/setup-python@v5
-              with:
-                  python-version: "3.12"
-                  cache: "poetry"
+              run: uv python install 3.12
 
             - name: Install dependencies
-              run: poetry install --no-interaction --no-root
+              run: uv sync --frozen
 
             - name: Run Code Linter
               if: runner.os == 'Linux'
               run: |
-                  poetry run ruff check src
-                  poetry run ruff format --check src
+                  uv run ruff check src
+                  uv run ruff format --check src
 
             - name: Build Binary
               run: |
-                  poetry run pyinstaller run_epictl.py --onefile --name "${{ matrix.artifact_name }}" --paths=./src
+                  uv run pyinstaller run_epictl.py --onefile --name "${{ matrix.artifact_name }}" --paths=./src
 
             - name: Upload Binary
               uses: actions/upload-artifact@v4

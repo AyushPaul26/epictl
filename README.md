@@ -184,7 +184,7 @@ Once initialized, a BPM is permanently attached to the BOM or Table it was creat
 
 - Python 3.9–3.12
 - Access to an Epicor / Kinetic environment with REST API credentials (base URL, username, password, API key, company ID)
-- Poetry (for development installs) or a built epictl binary
+- uv (for development installs) or a built epictl binary
 
 ## Configuration
 

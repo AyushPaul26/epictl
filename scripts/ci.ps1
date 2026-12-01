@@ -1,3 +1,3 @@
-poetry run ruff format --check src/
-poetry run ruff check src
-poetry run pytest
+uv run ruff format --check src/
+uv run ruff check src
+uv run pytest
