@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from ...client import EpiCtlClientMutatorsInterface
 import pathlib
 from pathlib import Path
@@ -21,6 +23,14 @@ from .utils.mutators import (
     get_code_from_body,
 )
 from .utils.queries import validate_code, find_entity
+
+
+def _validate_directive_type(value: object) -> int:
+    if type(value) is not int or value not in (0, 1):
+        raise ValueError(
+            "Data directive type must be 0 (Standard) or 1 (In-Transaction)."
+        )
+    return value
 
 
 class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
@@ -159,6 +169,10 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
             )
 
         if existing_bpm is None:
+            directive_type = _validate_directive_type(
+                manifest_data["bpmConfig"].get("DirectiveType")
+            )
+
             new_bpm_method = copy.deepcopy(BP_TABLE_METHOD_TEMPLATE)
             for key in BP_TABLE_METHOD_TEMPLATE_KEYS:
                 new_bpm_method[key] = table_data[1]["returnObj"]["BpMethod"][
@@ -167,7 +181,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
 
             payload = {
                 "bpMethodCode": table_data[0][0]["BpMethodCode"],
-                "directiveType": 1,
+                "directiveType": directive_type,
                 "ds": {
                     "BpArgument": table_data[1]["returnObj"]["BpArgument"],
                     "BpDirective": table_data[1]["returnObj"]["BpDirective"],
@@ -197,6 +211,11 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
 
             if new_bpm is None:
                 raise Exception("New BPM is None: Failed to create new BPM")
+
+            if new_bpm.get("DirectiveType") != directive_type:
+                raise ValueError(
+                    "Epicor returned a different data directive type than requested."
+                )
 
             for key in NOT_IN_MANIFEST:
                 manifest_data["bpmConfig"][key] = new_bpm[key]
@@ -390,7 +409,10 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         return True
 
     def init_manifest(
-        self, parent_id: str | None = None, file: Path | None = None
+        self,
+        parent_id: str | None = None,
+        file: Path | None = None,
+        directive_type: int | None = None,
     ) -> tuple[pathlib.Path, bool, bool]:
         """Initialize a manifest for the given entity type.
 
@@ -399,6 +421,9 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         Returns:
             The initialized manifest. (path, success, duplicate)
         """
+
+        if directive_type is not None:
+            _validate_directive_type(directive_type)
 
         table_data = self.describe("table", parent_id)
         # table data is a list of lists, [0] is the table data, [1] is the bpm data
@@ -427,6 +452,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
             try:
                 manifest_file_path.touch()
                 manifest_default = copy.deepcopy(DATA_MANIFEST_FILE_DEFAULT)
+                manifest_default["bpmConfig"]["DirectiveType"] = directive_type
                 manifest_default["bpmConfig"]["Company"] = self.config[
                     "company"
                 ]

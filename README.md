@@ -109,10 +109,16 @@ Use `--output json` for machine-readable output, or `--with-code` / `--code` whe
 
 ```bash
 epictl init-manifest bom <parent_SysRowID>
-epictl init-manifest table <parent_SysRowID> --file ./manifests/my-bpm.json
+epictl init-manifest table <parent_SysRowID> --file ./manifests/my-bpm.json --directive-type 0
 ```
 
-1. Set preliminary fields with `epictl update`, then apply to create the BPM on the server.
+2. Set preliminary fields in the manifest, then apply to create the BPM on the server.
+
+For a new table (data) directive, select `0` for Standard or `1` for
+In-Transaction. If you omit the option during initialization, the table
+manifest leaves `bpmConfig.DirectiveType` unset, so you must select it before
+creating the directive. For a new BOM (method) directive, `1` is Pre (default),
+`2` is Base, and `3` is Post.
 
 ### Cloning an existing BPM
 
@@ -145,6 +151,10 @@ Apply local changes to Epicor:
 ```bash
 epictl apply bpm --file ./manifests/my-bpm.json --bodyfile ./code/my-bpm.cs
 ```
+
+An optional `--directive-type` on `apply` overrides the manifest's choice for
+a new directive. Applying changes to an existing directive preserves the
+server's directive type, even if the local manifest has a different value.
 
 ### Validating a BPM's Code File
 

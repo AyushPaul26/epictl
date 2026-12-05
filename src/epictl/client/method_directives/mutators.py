@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import pathlib
 from pathlib import Path
 import json
@@ -21,6 +23,14 @@ from .utils.mutators import (
     get_code_from_body,
 )
 from .utils.queries import validate_code, find_entity
+
+
+def _validate_directive_type(value: object) -> int:
+    if type(value) is not int or value not in (1, 2, 3):
+        raise ValueError(
+            "Method directive type must be 1 (Pre), 2 (Base), or 3 (Post)."
+        )
+    return value
 
 
 class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
@@ -146,9 +156,12 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             )
 
         if existing_bpm is None:
+            directive_type = _validate_directive_type(
+                manifest_data["bpmConfig"].get("DirectiveType", 1)
+            )
             payload = {
                 "bpMethodCode": bom_data[0][0]["BpMethodCode"],
-                "directiveType": 1,
+                "directiveType": directive_type,
                 "ds": bom_data[1],
                 "source": bom_data[0][0]["Source"],
             }
@@ -173,6 +186,11 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             if new_bpm is None:
                 raise Exception("New BPM is None: Failed to create new BPM")
 
+            if new_bpm.get("DirectiveType") != directive_type:
+                raise ValueError(
+                    "Epicor returned a different method directive type than requested."
+                )
+
             first_update_response = get_initial_bom_bpm(
                 new_bpm,
                 self.session,
@@ -183,6 +201,11 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             bpm_after_first_update = first_update_response.json()[
                 "parameters"
             ]["ds"]["BpDirective"][0]
+
+            if bpm_after_first_update.get("DirectiveType") != directive_type:
+                raise ValueError(
+                    "Epicor changed the method directive type during creation."
+                )
 
             # This is where the body file is getting overridden with default body from epicor
             for key in NOT_IN_MANIFEST:
@@ -366,7 +389,10 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         return True
 
     def init_manifest(
-        self, parent_id: str | None = None, file: Path | None = None
+        self,
+        parent_id: str | None = None,
+        file: Path | None = None,
+        directive_type: int | None = None,
     ) -> tuple[pathlib.Path, bool, bool]:
         """Initialize a manifest for the given entity type.
 
@@ -375,6 +401,9 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         Returns:
             The initialized manifest. (path, success, duplicate)
         """
+
+        if directive_type is not None:
+            _validate_directive_type(directive_type)
 
         bom_data = self.describe("bom", parent_id)
         bom = bom_data[0][0]
@@ -399,6 +428,8 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             try:
                 manifest_file_path.touch()
                 manifest_default = copy.deepcopy(METHOD_MANIFEST_FILE_DEFAULT)
+                if directive_type is not None:
+                    manifest_default["bpmConfig"]["DirectiveType"] = directive_type
                 manifest_default["bpmConfig"]["Company"] = self.config[
                     "company"
                 ]

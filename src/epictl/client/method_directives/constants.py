@@ -213,7 +213,7 @@ INITIAL_BPM_BOM_UPDATE_CONFIG = {
     "VisibilityScope": 0,
 }
 
-INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS = ["BpMethodCode", "DirectiveID"]
+INITIAL_BPM_BOM_UPDATE_CONFIG_KEYS = ["BpMethodCode", "DirectiveID", "DirectiveType"]
 
 
 NOT_IN_MANIFEST = [

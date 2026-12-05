@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from . import app
 import typer
 import json
@@ -129,7 +131,11 @@ def update(
         "CompilerDiagnostics": compilerDiagnostics if compilerDiagnostics else None,
         "BitFlag": bitFlag if bitFlag and bitFlag > 0 else None,
         "RowMod": rowMod if rowMod else None,
-        "DirectiveType": directiveType if directiveType and directiveType > 0 else None,
+        "DirectiveType": (
+            directiveType
+            if directiveType is not None and directiveType >= 0
+            else None
+        ),
     }
 
     if not entity_data:
@@ -170,6 +176,10 @@ def apply(
     bodyfile: Annotated[
         Path | None, typer.Option(help="The file path to the body code file.")
     ] = None,
+    directive_type: Annotated[
+        int | None,
+        typer.Option(help="Type for a new directive (table: 0/1; bom: 1/2/3)."),
+    ] = None,
     output: Annotated[
         str,
         typer.Option(help="The output format of the response. (json or text)"),
@@ -194,6 +204,8 @@ def apply(
     parent_type = manifest_data["epictl"]["parent_type"]
 
     try:
+        if directive_type is not None:
+            manifest_data["bpmConfig"]["DirectiveType"] = directive_type
         client = get_epictl_client(parent_type)
         response, updated = client.apply(
             entity_type=entity_type,
@@ -288,6 +300,10 @@ def init_manifest(
     file: Annotated[
         Path | None, typer.Option(help="The path to the manifest file.")
     ] = None,
+    directive_type: Annotated[
+        int | None,
+        typer.Option(help="Type for a new directive (table: 0/1; bom: 1/2/3)."),
+    ] = None,
     output: Annotated[
         str,
         typer.Option(help="The output format of the response. (json or text)"),
@@ -311,7 +327,7 @@ def init_manifest(
     try:
         client = get_epictl_client(entity_type)
         results, success, duplicate = client.init_manifest(
-            parent_id=parent_id, file=file
+            parent_id=parent_id, file=file, directive_type=directive_type
         )
     except Exception as e:
         typer.secho(
